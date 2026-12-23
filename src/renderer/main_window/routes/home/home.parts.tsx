@@ -1,143 +1,77 @@
 import clsx from "clsx";
-import { ComponentType, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
 import { DiscordIcon, TelegramIcon } from "@/assets/icons/brand";
-import { ArrowUpRightIcon, MegaphoneIcon } from "@/assets/icons/custom";
-import { ROUTES } from "@/renderer/main_window/constants/routes.constant";
 import { SOCIAL_LINKS } from "@/renderer/main_window/constants/social-links.constant";
 import { useLive } from "@/renderer/main_window/context/live.context";
-import { useLatestUpdate } from "@/renderer/main_window/hooks/latest-update.use";
-import { useOfflineReason } from "@/renderer/main_window/hooks/offline-reason.use";
-import { NewsRouteState } from "@/renderer/main_window/interfaces/news.interface";
 import styles from "@/renderer/main_window/routes/home/home.module.scss";
 import { TooltipWidget, WholePixelText } from "@/shared/widget";
 
-interface PromoProps {
-	icon: ComponentType<{ size?: number }>;
-	tone: "accent" | "discord" | "telegram";
-	title: string;
-	text: ReactNode;
-	button: string;
-	href?: string;
-	newsSlug?: string;
-	disabledReason?: string;
-}
+const SOCIALS = {
+	discord: { title: "Discord", icon: DiscordIcon },
+	telegram: { title: "Telegram", icon: TelegramIcon }
+} as const;
 
-const Promo = ({ icon: Icon, tone, title, text, button, href, newsSlug, disabledReason }: PromoProps) => {
+const Social = ({ name }: { name: keyof typeof SOCIALS }) => {
+	const { t } = useTranslation();
+	const { status } = useLive();
+	const { title, icon: Icon } = SOCIALS[name];
+	const link = SOCIAL_LINKS[name];
+	const offlineReason = status === "no-connection" ? t("home.no-connection") : undefined;
+	const disabledReason = link ? offlineReason : t("auth.soon");
+	const className = clsx(
+		styles["home__social"],
+		styles[`home__social--${name}`]
+	);
 	const label = (
 		<>
-			<WholePixelText>{button}</WholePixelText>
-			<ArrowUpRightIcon size={16} />
+			<Icon size={18} />
+			<WholePixelText>{title}</WholePixelText>
 		</>
 	);
 
+	if (!link || disabledReason !== undefined) {
+		return (
+			<TooltipWidget text={disabledReason ?? t("auth.soon")}>
+				<button
+					type="button"
+					aria-disabled
+					className={className}
+				>
+					{label}
+				</button>
+			</TooltipWidget>
+		);
+	}
+
 	return (
-		<div
-			className={clsx(
-				styles["home__promo"],
-				styles[`home__promo--${tone}`]
-			)}
+		<a
+			href={link}
+			target="_blank"
+			rel="noreferrer"
+			className={className}
 		>
-			<span className={styles["home__promo-mark"]}>
-				<Icon size={180} />
-			</span>
-			<span className={styles["home__promo-icon"]}>
-				<Icon size={28} />
-			</span>
-			<h2 className={styles["home__promo-title"]}>{title}</h2>
-			<div className={styles["home__promo-text"]}>{text}</div>
-			<div className={styles["home__promo-action"]}>
-				{disabledReason === undefined && newsSlug !== undefined && (
-					<Link
-						to={ROUTES.news}
-						state={{ slug: newsSlug } satisfies NewsRouteState}
-						className={styles["home__promo-button"]}
-					>
-						{label}
-					</Link>
-				)}
-				{disabledReason === undefined && newsSlug === undefined && (
-					<a
-						href={href}
-						target="_blank"
-						rel="noreferrer"
-						className={styles["home__promo-button"]}
-					>
-						{label}
-					</a>
-				)}
-				{disabledReason !== undefined && (
-					<TooltipWidget text={disabledReason}>
-						<button
-							type="button"
-							aria-disabled
-							className={styles["home__promo-button"]}
-						>
-							{label}
-						</button>
-					</TooltipWidget>
-				)}
-			</div>
-		</div>
-	);
-}
-
-Promo.displayName = "Home.Promo";
-
-const WhatsNew = () => {
-	const { t } = useTranslation();
-	const offlineReason = useOfflineReason();
-	const { news, state } = useLatestUpdate();
-	const noNewsReason = { loading: t("home.whats-new.loading"), ready: t("home.whats-new.empty"), failed: t("home.no-server") }[state];
-	const disabledReason = news ? undefined : offlineReason ?? noNewsReason;
-
-	return (
-		<Promo
-			icon={MegaphoneIcon}
-			tone="accent"
-			title={news?.version ? t("home.whats-new.version", { version: news.version }) : t("home.whats-new.title")}
-			text={state === "loading" ? <span className={styles["home__skeleton"]} /> : news?.summary ?? t("home.whats-new.text")}
-			button={t("home.whats-new.read")}
-			newsSlug={news?.slug}
-			disabledReason={disabledReason}
-		/>
-	);
-}
-
-WhatsNew.displayName = "Home.WhatsNew";
-
-const SOCIAL_ICONS = { discord: DiscordIcon, telegram: TelegramIcon }
-
-const Social = ({ name }: { name: "discord" | "telegram" }) => {
-	const { t } = useTranslation();
-	const { status } = useLive();
-	const link = SOCIAL_LINKS[name];
-	const offlineReason = status === "no-connection" ? t("home.no-connection") : undefined;
-
-	return (
-		<Promo
-			icon={SOCIAL_ICONS[name]}
-			tone={name}
-			title={t(`home.${name}.title`)}
-			text={t(`home.${name}.text`)}
-			button={t(`home.${name}.join`)}
-			href={link ?? undefined}
-			disabledReason={link ? offlineReason : t("auth.soon")}
-		/>
+			{label}
+		</a>
 	);
 }
 
 Social.displayName = "Home.Social";
 
-const Links = () => (
-	<div className={styles["home__promos"]}>
-		<WhatsNew />
-		<Social name="discord" />
-		<Social name="telegram" />
-	</div>
-);
+const Contacts = () => {
+	const { t } = useTranslation();
 
-Links.displayName = "Home.Links";
+	return (
+		<section className={styles["home__contacts"]}>
+			<div className={styles["home__contacts-text"]}>
+				<h2 className={styles["home__contacts-title"]}>{t("home.contacts.title")}</h2>
+				<p className={styles["home__contacts-hint"]}>{t("home.contacts.text")}</p>
+			</div>
+			<Social name="discord" />
+			<Social name="telegram" />
+		</section>
+	);
+}
 
-export const Home = { Promo, WhatsNew, Social, Links }
+Contacts.displayName = "Home.Contacts";
+
+export const Home = { Social, Contacts }

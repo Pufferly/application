@@ -5,6 +5,7 @@ import { PlayerProps } from "@/renderer/main_window/interfaces/account.interface
 import styles from "@/renderer/main_window/layout/route/home-route/home-sidebar.module.scss";
 import { HomeSidebar } from "@/renderer/main_window/layout/route/home-route/home-sidebar.parts";
 import { AccountMenuWidget } from "@/renderer/main_window/widget/account-menu/account-menu.widget";
+import { NewsCardWidget } from "@/renderer/main_window/widget/news-card/news-card.widget";
 import { TitleWidget } from "@/shared/widget";
 
 export const HomeSidebarLayout = ({ profile, skin }: PlayerProps) => {
@@ -36,10 +37,13 @@ export const HomeSidebarLayout = ({ profile, skin }: PlayerProps) => {
 					))}
 				</HomeSidebar.Group>
 			</nav>
-			<AccountMenuWidget
-				profile={profile}
-				skin={skin}
-			/>
+			<div className={styles["home-sidebar__bottom"]}>
+				<NewsCardWidget />
+				<AccountMenuWidget
+					profile={profile}
+					skin={skin}
+				/>
+			</div>
 		</aside>
 	);
 }

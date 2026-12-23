@@ -1,8 +1,9 @@
+use super::files::{read_json, save, save_json};
 use super::language::Language;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use tauri::{AppHandle, Manager};
 use uuid::Uuid;
 
@@ -12,21 +13,6 @@ const READS_FILE_NAME: &str = "reads.json";
 
 pub struct SavedNews {
     dir: PathBuf
-}
-
-fn read<T: DeserializeOwned>(path: &Path) -> Option<T> {
-    serde_json::from_slice(&fs::read(path).ok()?).ok()
-}
-
-fn save(path: &Path, content: impl AsRef<[u8]>) {
-    let _ = path.parent().map(fs::create_dir_all);
-    let _ = fs::write(path, content);
-}
-
-fn save_json<T: Serialize>(path: &Path, value: &T) {
-    if let Ok(text) = serde_json::to_vec(value) {
-        save(path, text);
-    }
 }
 
 impl SavedNews {
@@ -43,7 +29,7 @@ impl SavedNews {
     }
 
     pub fn page<T: DeserializeOwned>(&self, locale: Language) -> Option<T> {
-        read(&self.page_path(locale))
+        read_json(&self.page_path(locale))
     }
 
     pub fn save_page<T: Serialize>(&self, locale: Language, page: &T) {
@@ -51,7 +37,7 @@ impl SavedNews {
     }
 
     pub fn reads<T: DeserializeOwned>(&self) -> Option<T> {
-        read(&self.dir.join(READS_FILE_NAME))
+        read_json(&self.dir.join(READS_FILE_NAME))
     }
 
     pub fn save_reads<T: Serialize>(&self, reads: &T) {

@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useLocation } from "react-router";
 import { TickCircleIcon } from "@/assets/icons/iconly/bold";
 import { useUnreadNews } from "@/renderer/main_window/context/unread-news.context";
 import { useNewsArticle } from "@/renderer/main_window/hooks/news-article.use";
 import { useNewsFeed } from "@/renderer/main_window/hooks/news-feed.use";
 import { useOfflineReason } from "@/renderer/main_window/hooks/offline-reason.use";
-import { useRouteState } from "@/renderer/main_window/hooks/route-state.use";
 import { NewsFilter, NewsRouteState } from "@/renderer/main_window/interfaces/news.interface";
 import styles from "@/renderer/main_window/routes/news/news.module.scss";
 import { News } from "@/renderer/main_window/routes/news/news.parts";
@@ -13,8 +13,10 @@ import { ButtonWidget, WholePixelText } from "@/shared/widget";
 
 export const NewsRoute = () => {
 	const { t } = useTranslation();
+	const { state, key } = useLocation();
+	const wanted = (state as NewsRouteState | null)?.slug;
 	const [filter, setFilter] = useState<NewsFilter>("all");
-	const [chosen, setChosen] = useState(useRouteState<NewsRouteState>()?.slug);
+	const [chosen, setChosen] = useState(wanted);
 	const { slugs: unread, isKnown, markRead } = useUnreadNews();
 	const { feed, notice, retry, loadNext } = useNewsFeed(filter);
 	const { news, status } = feed;
@@ -22,6 +24,10 @@ export const NewsRoute = () => {
 	const slug = chosen ?? news[0]?.slug;
 	const { article, status: articleStatus, retry: retryArticle } = useNewsArticle(slug);
 	const card = news.find(item => item.slug === slug) ?? article;
+
+	useEffect(() => {
+		if (wanted) setChosen(wanted);
+	}, [key, wanted]);
 
 	useEffect(() => {
 		if (articleStatus === "missing") setChosen(undefined);

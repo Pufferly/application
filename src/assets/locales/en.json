@@ -221,10 +221,6 @@
 	"home": {
 		"title": "Home",
 		"online": "{{number}} online",
-		"maintenance": {
-			"title": "Maintenance in progress",
-			"hint": "Downloaded instances launch as usual"
-		},
 		"start": {
 			"caption": "Where to start",
 			"title": "Your first instance",
@@ -234,24 +230,15 @@
 		},
 		"no-connection": "No connection",
 		"no-server": "The Pufferly server is not responding",
-		"whats-new": {
-			"title": "What's new in Pufferly",
-			"version": "What's new in {{version}}",
-			"text": "The highlights of the latest launcher update.",
-			"empty": "No news yet",
-			"loading": "Loading news",
-			"read": "Read"
-		},
-		"discord": {
-			"title": "Pufferly Discord server",
-			"text": "News and updates first, people to play with, and help when something won't start.",
-			"join": "Join"
-		},
-		"telegram": {
-			"title": "Pufferly on Telegram",
-			"text": "Short news and announcements of updates and events, right in your messenger.",
-			"join": "Subscribe"
+		"contacts": {
+			"title": "Stay in touch",
+			"text": "News, help and people to play with"
 		}
+	},
+	"news-card": {
+		"until": "to {{time}}",
+		"maintenance": "Maintenance",
+		"hint": "Downloaded instances launch as usual."
 	},
 	"home-sidebar": {
 		"unread": "Unread news: {{count}}",

@@ -5,21 +5,21 @@ import { useLive } from "@/renderer/main_window/context/live.context";
 import { NewsCard } from "@/renderer/main_window/interfaces/news.interface";
 import { Locale } from "@/shared/interfaces/localization.interface";
 
-interface LatestUpdate {
+interface LatestNews {
 	news: NewsCard | null;
 	state: "loading" | "ready" | "failed";
 }
 
-export const useLatestUpdate = (): LatestUpdate => {
+export const useLatestNews = (): LatestNews => {
 	const { i18n } = useTranslation();
 	const { status, topics } = useLive();
-	const [latest, setLatest] = useState<LatestUpdate>({ news: null, state: "loading" });
+	const [latest, setLatest] = useState<LatestNews>({ news: null, state: "loading" });
 	const locale = i18n.language as Locale;
 
 	useEffect(() => {
 		if (status === "connecting") return;
 		let isActive = true;
-		newsApi.getLatestUpdate(locale)
+		newsApi.getLatest(locale)
 			.then(news => {
 				if (isActive) setLatest({ news, state: "ready" });
 			})

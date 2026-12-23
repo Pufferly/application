@@ -112,18 +112,9 @@ async fn load(app: &AppHandle, locale: Language, kind: Option<NewsKind>, number:
     }
 }
 
-fn latest_update(page: NewsPage) -> Option<NewsCard> {
-    page.news.into_iter().find(|card| card.kind == NewsKind::Update)
-}
-
 #[tauri::command]
-pub async fn get_latest_update(app: AppHandle, locale: Language) -> Result<Option<NewsCard>, ApiError> {
-    let page = load(&app, locale, None, 1).await?;
-    let has_more = page.has_more;
-    match latest_update(page) {
-        None if has_more => load(&app, locale, Some(NewsKind::Update), 1).await.map(latest_update),
-        update => Ok(update)
-    }
+pub async fn get_latest_news(app: AppHandle, locale: Language) -> Result<Option<NewsCard>, ApiError> {
+    Ok(load(&app, locale, None, 1).await?.news.into_iter().next())
 }
 
 #[tauri::command]

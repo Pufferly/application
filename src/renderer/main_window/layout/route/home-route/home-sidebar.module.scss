@@ -21,6 +21,12 @@
 		min-height: 0;
 	}
 
+	&__bottom {
+		display: flex;
+		flex-direction: column;
+		gap: var(--spacing-medium);
+	}
+
 	&__group {
 		display: flex;
 		flex-direction: column;

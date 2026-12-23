@@ -9,7 +9,7 @@ macro_rules! handler {
             crate::backend::account::sign_in,
             crate::backend::account::sign_out,
             crate::backend::live::get_live_state,
-            crate::backend::news::get_latest_update,
+            crate::backend::news::get_latest_news,
             crate::backend::news::get_news,
             crate::backend::news::get_news_article,
             crate::backend::news::get_news_image,

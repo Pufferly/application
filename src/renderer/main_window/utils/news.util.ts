@@ -10,17 +10,17 @@ const daysBetween = (date: Date, now: Date): number => Math.round((startOfDay(no
 
 const capitalized = (text: string, locale: Locale): string => text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);
 
-const calendarDate = (date: Date, now: Date, locale: Locale): string => {
+const calendarDate = (date: Date, now: Date, locale: Locale, month: "long" | "short"): string => {
 	const isThisYear = date.getFullYear() === now.getFullYear();
-	const parts = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", ...(!isThisYear && { year: "numeric" }) }).formatToParts(date);
+	const parts = new Intl.DateTimeFormat(locale, { day: "numeric", month, ...(!isThisYear && { year: "numeric" }) }).formatToParts(date);
 	const yearIndex = parts.findIndex(({ type }) => type === "year");
 	return parts.slice(0, isThisYear ? undefined : yearIndex + 1).map(({ value }) => value).join("");
 }
 
-export const newsDate = (publishedAt: string, now: Date, locale: Locale): string => {
+export const newsDate = (publishedAt: string, now: Date, locale: Locale, month: "long" | "short" = "long"): string => {
 	const date = new Date(publishedAt);
 	const days = daysBetween(date, now);
-	if (days !== 0 && days !== 1) return calendarDate(date, now, locale);
+	if (days !== 0 && days !== 1) return calendarDate(date, now, locale, month);
 	return capitalized(new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(-days, "day"), locale);
 }
 

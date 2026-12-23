@@ -16,101 +16,39 @@
 		line-height: 36px;
 	}
 
-	&__promos {
-		display: grid;
-		grid-template-columns: repeat(2, round(down, calc((100% - 2 * var(--spacing-large)) / 3), 1px)) 1fr;
-		gap: var(--spacing-large);
-
-		@media (max-width: 1000px) {
-			grid-template-columns: 1fr;
-		}
-	}
-
-	&__promo {
-		position: relative;
+	&__contacts {
 		display: flex;
-		flex-direction: column;
 		gap: var(--spacing-small);
-		align-items: flex-start;
-		padding: var(--spacing-extra-large);
-		border: 1px solid rgba(var(--promo-color-rgb), 0.24);
-		border-radius: var(--border-radius-12px);
-		background:
-			linear-gradient(135deg, rgba(var(--promo-color-rgb), 0.14), rgba(var(--promo-color-rgb), 0.02) 60%),
-			var(--base-color-bg-secondary);
-		overflow: hidden;
-
-		&--accent {
-			--promo-color: var(--base-color-accent);
-			--promo-color-rgb: var(--base-color-accent-rgb);
-			--promo-color-hover: var(--base-color-accent-mid);
-		}
-
-		&--discord {
-			--promo-color: var(--base-color-discord);
-			--promo-color-rgb: var(--base-color-discord-rgb);
-			--promo-color-hover: var(--base-color-discord-hover);
-		}
-
-		&--telegram {
-			--promo-color: var(--base-color-telegram);
-			--promo-color-rgb: var(--base-color-telegram-rgb);
-			--promo-color-hover: var(--base-color-telegram-hover);
-		}
-	}
-
-	&__promo-mark {
-		position: absolute;
-		right: -24px;
-		bottom: -48px;
-		display: flex;
-		color: var(--promo-color);
-		opacity: 0.08;
-		transform: rotate(-12deg);
-		pointer-events: none;
-	}
-
-	&__promo-icon {
-		display: flex;
 		align-items: center;
-		justify-content: center;
-		width: 52px;
-		height: 52px;
-		margin-bottom: var(--spacing-small);
+		padding: var(--spacing-medium) var(--spacing-medium) var(--spacing-medium) var(--spacing-large);
+		border: 1px solid var(--base-color-border-faint);
 		border-radius: var(--border-radius-12px);
-		background-color: var(--promo-color);
-		box-shadow: 0 6px 20px rgba(var(--promo-color-rgb), 0.4);
+		background-color: var(--base-color-bg-secondary);
 	}
 
-	&__promo-title {
-		font-size: 20px;
-		font-weight: 700;
-		line-height: 28px;
-		overflow-wrap: anywhere;
+	&__contacts-text {
+		flex: 1;
+		min-width: 0;
 	}
 
-	&__promo-text {
-		position: relative;
-		align-self: stretch;
-		max-width: 480px;
+	&__contacts-title {
 		font-size: 14px;
+		font-weight: 600;
 		line-height: 20px;
+	}
+
+	&__contacts-hint {
+		font-size: 12px;
+		line-height: 16px;
 		color: var(--base-color-text-secondary);
-		overflow-wrap: anywhere;
 	}
 
-	&__promo-action {
-		position: relative;
+	&__social {
 		display: flex;
-		margin-top: auto;
-		padding-top: var(--spacing-small);
-	}
-
-	&__promo-button {
-		display: flex;
+		flex-shrink: 0;
 		gap: var(--spacing-small);
 		align-items: center;
-		height: 40px;
+		height: 38px;
 		padding: 0 var(--spacing-large);
 		border: 0;
 		border-radius: var(--border-radius-pill);
@@ -119,12 +57,12 @@
 		line-height: 20px;
 		color: var(--base-color-text-primary);
 		text-decoration: none;
-		background-color: var(--promo-color);
+		background-color: var(--social-color);
 		cursor: pointer;
 		transition: background-color var(--ease-out-02s), transform var(--ease-out-strong-02s);
 
 		&:hover {
-			background-color: var(--promo-color-hover);
+			background-color: var(--social-color-hover);
 		}
 
 		&:active {
@@ -136,19 +74,20 @@
 		}
 
 		&[aria-disabled="true"] {
-			background-color: var(--promo-color);
-			opacity: 0.5;
+			background-color: var(--social-color);
+			opacity: 0.6;
 			transform: none;
 			cursor: not-allowed;
 		}
-	}
 
-	&__skeleton {
-		display: block;
-		width: 80%;
-		height: 14px;
-		margin: 3px 0;
-		border-radius: var(--border-radius-4px);
-		background-color: var(--base-color-skeleton);
+		&--discord {
+			--social-color: var(--base-color-discord);
+			--social-color-hover: var(--base-color-discord-hover);
+		}
+
+		&--telegram {
+			--social-color: var(--base-color-telegram);
+			--social-color-hover: var(--base-color-telegram-hover);
+		}
 	}
 }
