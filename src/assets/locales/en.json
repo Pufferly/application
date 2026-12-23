@@ -219,7 +219,21 @@
 		"minecraft-not-owned-email": "{{email}} has no Minecraft: Java Edition. Use another account."
 	},
 	"home": {
-		"signed-in": "You are signed in to Pufferly.",
+		"title": "Home"
+	},
+	"home-sidebar": {
+		"label": "Sections",
+		"home": "Home",
+		"news": "News",
+		"player": "Player",
+		"instances": "My instances",
+		"catalog": "Catalog",
+		"skins": "Skins",
+		"chats": "Chats"
+	},
+	"account-menu": {
+		"label": "Account menu",
+		"account": "Account",
 		"sign-out": "Sign out"
 	}
 }

@@ -1,7 +1,8 @@
-import { KeyboardEvent, useEffect, useRef, useState } from "react";
+import { KeyboardEvent, useCallback, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { languageApi } from "@/api/language.api";
 import { LOCALES } from "@/shared/constants/localization.constant";
+import { useCloseOutside } from "@/shared/hooks/close-outside.use";
 import { Locale } from "@/shared/interfaces/localization.interface";
 import { changeLocale } from "@/shared/utils/i18n.util";
 
@@ -11,26 +12,8 @@ export const useLanguageSelect = () => {
 	const [isOpen, setIsOpen] = useState(false);
 	const [activeIndex, setActiveIndex] = useState(-1);
 	const locale = i18n.language as Locale;
-
-	useEffect(() => {
-		if (!isOpen) return;
-		const isInside = (event: MouseEvent) => event.target instanceof Node && ref.current?.contains(event.target);
-		const closeOnClick = (event: MouseEvent) => {
-			if (isInside(event)) return;
-			event.preventDefault();
-			event.stopPropagation();
-			setIsOpen(false);
-		}
-		const closeOnMenu = (event: MouseEvent) => {
-			if (!isInside(event)) setIsOpen(false);
-		}
-		document.addEventListener("click", closeOnClick, true);
-		document.addEventListener("contextmenu", closeOnMenu, true);
-		return () => {
-			document.removeEventListener("click", closeOnClick, true);
-			document.removeEventListener("contextmenu", closeOnMenu, true);
-		}
-	}, [isOpen]);
+	const close = useCallback(() => setIsOpen(false), []);
+	useCloseOutside(ref, isOpen, close);
 
 	const open = () => {
 		setActiveIndex(LOCALES.indexOf(locale));

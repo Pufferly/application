@@ -1,7 +1,9 @@
-import { Navigate, Route, Routes } from "react-router";
+import { AnimatePresence } from "framer-motion";
+import { Navigate, Route, Routes, useLocation } from "react-router";
 import { ROUTES } from "@/renderer/main_window/constants/routes.constant";
 import { useAccount } from "@/renderer/main_window/context/account.context";
 import { AuthRouteLayout } from "@/renderer/main_window/layout/route/auth-route/auth-route.layout";
+import { HomeRouteLayout } from "@/renderer/main_window/layout/route/home-route/home-route.layout";
 import { AuthStartRoute } from "@/renderer/main_window/routes/auth/auth-start/auth-start.route";
 import { ForgotPasswordRoute } from "@/renderer/main_window/routes/auth/forgot-password/forgot-password.route";
 import { MicrosoftRoute } from "@/renderer/main_window/routes/auth/microsoft/microsoft.route";
@@ -12,70 +14,85 @@ import { SignInRoute } from "@/renderer/main_window/routes/auth/sign-in/sign-in.
 import { SignUpRoute } from "@/renderer/main_window/routes/auth/sign-up/sign-up.route";
 import { SignUpCodeRoute } from "@/renderer/main_window/routes/auth/sign-up-code/sign-up-code.route";
 import { HomeRoute } from "@/renderer/main_window/routes/home/home.route";
+import { ScaleRouteWidget } from "@/renderer/main_window/widget/scale-route/scale-route.widget";
+
+const redirectTo = (route: string) => (
+	<Route
+		path="*"
+		element={
+			<Navigate
+				to={route}
+				replace
+			/>
+		}
+	/>
+);
 
 export const AppRoutes = () => {
+	const location = useLocation();
 	const { isKnown, profile } = useAccount();
 	if (!isKnown) return null;
 
 	return (
-		<Routes>
-			<Route element={<AuthRouteLayout />}>
-				{profile ? (
-					<Route
-						path={ROUTES.home}
-						element={<HomeRoute />}
-					/>
-				) : (
-					<>
-						<Route
-							path={ROUTES.auth}
-							element={<AuthStartRoute />}
-						/>
-						<Route
-							path={ROUTES.signIn}
-							element={<SignInRoute />}
-						/>
-						<Route
-							path={ROUTES.forgotPassword}
-							element={<ForgotPasswordRoute />}
-						/>
-						<Route
-							path={ROUTES.resetCode}
-							element={<ResetCodeRoute />}
-						/>
-						<Route
-							path={ROUTES.newPassword}
-							element={<NewPasswordRoute />}
-						/>
-						<Route
-							path={ROUTES.signUp}
-							element={<SignUpRoute />}
-						/>
-						<Route
-							path={ROUTES.signUpCode}
-							element={<SignUpCodeRoute />}
-						/>
-						<Route
-							path={ROUTES.microsoft}
-							element={<MicrosoftRoute />}
-						/>
-						<Route
-							path={ROUTES.microsoftSignUp}
-							element={<MicrosoftSignUpRoute />}
-						/>
-					</>
-				)}
-			</Route>
-			<Route
-				path="*"
-				element={
-					<Navigate
-						to={profile ? ROUTES.home : ROUTES.auth}
-						replace
-					/>
-				}
-			/>
-		</Routes>
+		<AnimatePresence mode="wait">
+			{profile ? (
+				<ScaleRouteWidget key="home">
+					<Routes location={location}>
+						<Route element={<HomeRouteLayout profile={profile} />}>
+							<Route
+								path={ROUTES.home}
+								element={<HomeRoute />}
+							/>
+						</Route>
+						{redirectTo(ROUTES.home)}
+					</Routes>
+				</ScaleRouteWidget>
+			) : (
+				<ScaleRouteWidget key="auth">
+					<Routes location={location}>
+						<Route element={<AuthRouteLayout />}>
+							<Route
+								path={ROUTES.auth}
+								element={<AuthStartRoute />}
+							/>
+							<Route
+								path={ROUTES.signIn}
+								element={<SignInRoute />}
+							/>
+							<Route
+								path={ROUTES.forgotPassword}
+								element={<ForgotPasswordRoute />}
+							/>
+							<Route
+								path={ROUTES.resetCode}
+								element={<ResetCodeRoute />}
+							/>
+							<Route
+								path={ROUTES.newPassword}
+								element={<NewPasswordRoute />}
+							/>
+							<Route
+								path={ROUTES.signUp}
+								element={<SignUpRoute />}
+							/>
+							<Route
+								path={ROUTES.signUpCode}
+								element={<SignUpCodeRoute />}
+							/>
+							<Route
+								path={ROUTES.microsoft}
+								element={<MicrosoftRoute />}
+							/>
+							<Route
+								path={ROUTES.microsoftSignUp}
+								element={<MicrosoftSignUpRoute />}
+							/>
+						</Route>
+						{redirectTo(ROUTES.auth)}
+					</Routes>
+				</ScaleRouteWidget>
+			)}
+		</AnimatePresence>
 	);
 }
 

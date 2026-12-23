@@ -6,15 +6,21 @@ import { useTooltip } from "@/shared/hooks/base-widget/tooltip.use";
 
 type TooltipWidgetProps = PropsWithChildren<{
 	text: string;
+	isWide?: boolean;
 }>
 
-export const TooltipWidget = ({ text, children }: TooltipWidgetProps) => {
+export const TooltipWidget = ({ text, isWide = false, children }: TooltipWidgetProps) => {
 	const { anchorRef, tooltipRef, isShown, position, anchorProps } = useTooltip(text);
 
 	return (
 		<span
 			ref={anchorRef}
-			className={styles["tooltip__anchor"]}
+			className={clsx(
+				styles["tooltip__anchor"],
+				{
+					[styles["tooltip__anchor--wide"]]: isWide
+				}
+			)}
 			{...anchorProps}
 		>
 			{children}

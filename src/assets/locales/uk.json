@@ -219,7 +219,21 @@
 		"minecraft-not-owned-email": "В акаунта {{email}} немає Minecraft: Java Edition. Увійдіть іншим."
 	},
 	"home": {
-		"signed-in": "Ви увійшли в акаунт Pufferly.",
+		"title": "Головна"
+	},
+	"home-sidebar": {
+		"label": "Розділи",
+		"home": "Головна",
+		"news": "Новини",
+		"player": "Гравець",
+		"instances": "Мої збірки",
+		"catalog": "Каталог",
+		"skins": "Скіни",
+		"chats": "Чати"
+	},
+	"account-menu": {
+		"label": "Меню акаунта",
+		"account": "Акаунт",
 		"sign-out": "Вийти"
 	}
 }

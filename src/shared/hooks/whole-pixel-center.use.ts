@@ -17,10 +17,10 @@ export const useWholePixelCenter = <T extends HTMLElement>() => {
 		if (!element || !parent) return;
 
 		const place = () => {
-			const space = parent.getBoundingClientRect();
+			const space = getComputedStyle(parent);
 			const { width, height } = getComputedStyle(element);
-			element.style.left = toWholePixel(space.width - parseFloat(width));
-			element.style.top = toWholePixel(space.height - parseFloat(height));
+			element.style.left = toWholePixel(parseFloat(space.width) - parseFloat(width));
+			element.style.top = toWholePixel(parseFloat(space.height) - parseFloat(height));
 		}
 		const observer = new ResizeObserver(place);
 

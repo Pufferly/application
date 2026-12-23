@@ -34,6 +34,10 @@
 	&__anchor {
 		display: inline-flex;
 		flex-shrink: 0;
+
+		&--wide {
+			display: flex;
+		}
 	}
 
 	&__arrow {

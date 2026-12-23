@@ -1,10 +1,13 @@
 import title from "@/assets/media/title.webp";
 
-export const TitleWidget = () => (
+const WIDTH = 261;
+const HEIGHT = 52;
+
+export const TitleWidget = ({ height = HEIGHT }: { height?: number }) => (
 	<img
 		src={title}
-		width={261}
-		height={52}
+		width={Math.round(WIDTH * height / HEIGHT)}
+		height={height}
 		alt="Pufferly"
 		draggable={false}
 	/>

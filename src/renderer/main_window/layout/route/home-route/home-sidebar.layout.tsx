@@ -1,0 +1,41 @@
+import { useTranslation } from "react-i18next";
+import { MAIN_ITEMS, PLAYER_ITEMS } from "@/renderer/main_window/constants/home-sidebar.constant";
+import { Profile } from "@/renderer/main_window/interfaces/account.interface";
+import styles from "@/renderer/main_window/layout/route/home-route/home-sidebar.module.scss";
+import { HomeSidebar } from "@/renderer/main_window/layout/route/home-route/home-sidebar.parts";
+import { AccountMenuWidget } from "@/renderer/main_window/widget/account-menu/account-menu.widget";
+import { TitleWidget } from "@/shared/widget";
+
+export const HomeSidebarLayout = ({ profile }: { profile: Profile }) => {
+	const { t } = useTranslation();
+
+	return (
+		<aside className={styles["home-sidebar"]}>
+			<div className={styles["home-sidebar__title"]}>
+				<TitleWidget height={36} />
+			</div>
+			<nav
+				aria-label={t("home-sidebar.label")}
+				className={styles["home-sidebar__nav"]}
+			>
+				{MAIN_ITEMS.map(item => (
+					<HomeSidebar.Item
+						key={item.name}
+						{...item}
+					/>
+				))}
+				<HomeSidebar.Group label={t("home-sidebar.player")}>
+					{PLAYER_ITEMS.map(item => (
+						<HomeSidebar.Item
+							key={item.name}
+							{...item}
+						/>
+					))}
+				</HomeSidebar.Group>
+			</nav>
+			<AccountMenuWidget profile={profile} />
+		</aside>
+	);
+}
+
+HomeSidebarLayout.displayName = "HomeSidebarLayout";

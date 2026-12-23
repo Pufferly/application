@@ -1,0 +1,11 @@
+.home {
+	display: flex;
+	height: 100%;
+
+	&__content {
+		flex: 1;
+		min-width: 0;
+		padding: var(--spacing-extra-large) var(--spacing-page);
+		overflow: auto;
+	}
+}
