@@ -1,1 +1,1 @@
-export const ROUTES = { auth: "/auth", signIn: "/auth/sign-in" }
+export const ROUTES = { home: "/", auth: "/auth", signIn: "/auth/sign-in" }

@@ -13,11 +13,20 @@
 		border: 1px solid rgba(var(--base-color-warning-rgb), 0.25);
 		border-radius: var(--border-radius-12px);
 		background-color: rgba(var(--base-color-warning-rgb), 0.08);
+
+		&--error {
+			border-color: rgba(var(--base-color-danger-rgb), 0.25);
+			background-color: rgba(var(--base-color-danger-rgb), 0.08);
+		}
 	}
 
 	&__icon {
 		flex-shrink: 0;
 		color: var(--base-color-warning);
+	}
+
+	&__plate--error &__icon {
+		color: var(--base-color-danger);
 	}
 
 	&__text {

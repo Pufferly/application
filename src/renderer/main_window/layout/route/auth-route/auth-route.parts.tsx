@@ -7,6 +7,7 @@ import { useEscape } from "@/renderer/main_window/hooks/escape.use";
 import styles from "@/renderer/main_window/layout/route/auth-route/auth-route.module.scss";
 import { mojangRulesUrl } from "@/renderer/main_window/utils/mojang-rules.util";
 import { LanguageSelectWidget } from "@/renderer/main_window/widget/language-select/language-select.widget";
+import { useWholePixelCenter } from "@/shared/hooks/whole-pixel-center.use";
 import { Locale } from "@/shared/interfaces/localization.interface";
 import { TitleWidget, TooltipWidget } from "@/shared/widget";
 
@@ -19,10 +20,12 @@ type CardProps = PropsWithChildren<{
 const Card = ({ title, text, onBack, children }: CardProps) => {
 	const { t } = useTranslation();
 	const titleId = useId();
+	const ref = useWholePixelCenter<HTMLElement>();
 	useEscape(onBack);
 
 	return (
 		<motion.section
+			ref={ref}
 			variants={fadeSlideYAnimated}
 			initial="initial"
 			animate="animate"

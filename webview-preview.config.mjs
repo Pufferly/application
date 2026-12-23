@@ -29,6 +29,9 @@ export default {
 			retry_bootstrap: null,
 			open_offline: null,
 			show_window_menu: null,
+			get_account_state: { isKnown: true, profile: null },
+			sign_in: null,
+			sign_out: null,
 			get_language: "ru",
 			set_language: null,
 			get_live_state: { status: "online", topics: { maintenance: { isOn: false } } }
@@ -46,6 +49,7 @@ export default {
 		opening: showStage("opening", 100),
 		noConnection: showStage("server-connecting", 60, "no-connection"),
 		serverUnavailable: showStage("server-connecting", 60, "server-unavailable"),
+		signedIn: [`js:__webviewPreview.emit("account:state", { isKnown: true, profile: { id: "1", nickname: "Builder42", minecraftName: null } })`, "wait:600"],
 		liveOnline: showLive("online"),
 		liveMaintenance: showLive("online", maintenanceOf(TONIGHT, "Обновляем сервер. Скоро всё заработает.")),
 		liveMaintenanceLong: showLive("online", maintenanceOf("2027-01-02T10:00:00.000Z", "Переносим сервер на новое место. ".repeat(9).trim())),

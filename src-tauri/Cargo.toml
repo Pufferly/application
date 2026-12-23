@@ -18,7 +18,8 @@ tauri-plugin-single-instance = "2"
 tauri-plugin-updater = "2"
 fastrand = "2"
 futures-util = "0.3"
-reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }
+gethostname = "1"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sys-locale = "0.3"
@@ -30,6 +31,7 @@ uuid = { version = "1", features = ["v4"] }
 gtk = "0.19"
 
 [target.'cfg(windows)'.dependencies]
+keyring = { version = "3", default-features = false, features = ["windows-native"] }
 windows = { version = "0.62", features = [
     "Win32_Graphics_Gdi",
     "Win32_System_LibraryLoader",
@@ -37,6 +39,9 @@ windows = { version = "0.62", features = [
     "Win32_UI_HiDpi",
     "Win32_UI_WindowsAndMessaging"
 ] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+keyring = { version = "3", default-features = false, features = ["apple-native"] }
 
 [profile.dev.package."*"]
 opt-level = 2

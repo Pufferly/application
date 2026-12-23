@@ -1,0 +1,14 @@
+.loader-spinner {
+	&__circle {
+		stroke: currentColor;
+		stroke-linecap: round;
+		transform-origin: 50% 50%;
+		animation: loader-spinner 1s linear infinite;
+	}
+}
+
+@keyframes loader-spinner {
+	to {
+		transform: rotate(360deg);
+	}
+}

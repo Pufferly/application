@@ -54,13 +54,12 @@
 
 	&__label {
 		position: absolute;
-		top: 50%;
+		top: 13px;
 		left: var(--spacing-medium);
 		font-size: 16px;
 		line-height: 20px;
 		color: var(--base-color-text-secondary);
 		pointer-events: none;
-		transform: translateY(-50%);
 		transition:
 			top var(--ease-out-02s),
 			font-size var(--ease-out-02s),
@@ -69,7 +68,7 @@
 
 	&__input:focus + &__label,
 	&__input:not(:placeholder-shown) + &__label {
-		top: 12px;
+		top: 4px;
 		font-size: 12px;
 		line-height: 16px;
 	}

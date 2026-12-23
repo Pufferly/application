@@ -86,5 +86,21 @@
 			"today": "We’ll be done around {{time}}.",
 			"later": "We’ll be done around {{time}}."
 		}
+	},
+	"errors": {
+		"invalid-credentials": "Wrong email, nickname or password. Check your keyboard layout and Caps Lock.",
+		"too-many-attempts": "Too many attempts. Try again in {{minutes}} min.",
+		"no-connection": "Can’t reach the server. Check your internet and try again.",
+		"server-unavailable": "The server is not responding right now. Try again later.",
+		"maintenance": "Maintenance is in progress, so you can’t sign in yet.",
+		"switched-off": "Sign-in is temporarily off. Try again later.",
+		"blocked": "This account is blocked.",
+		"blocked-reason": "This account is blocked. Reason: {{reason}}",
+		"blocked-until": "This account is blocked until {{date}}.",
+		"blocked-until-reason": "This account is blocked until {{date}}. Reason: {{reason}}"
+	},
+	"home": {
+		"signed-in": "You are signed in to Pufferly.",
+		"sign-out": "Sign out"
 	}
 }

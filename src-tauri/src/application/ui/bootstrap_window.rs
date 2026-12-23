@@ -1,5 +1,6 @@
 use super::windows;
 use crate::application::updates::{self, FoundUpdate};
+use crate::backend::account;
 use crate::backend::live::{self, LiveStatus};
 use crate::backend::{self, ConnectionError};
 use serde::Serialize;
@@ -111,7 +112,7 @@ fn fail(app: &AppHandle, stage: Stage, error: BootstrapError) {
 async fn open(app: &AppHandle, status: LiveStatus) {
     live::start(app, status);
     enter(app, Stage::Opening);
-    sleep(FINISH_PAUSE).await;
+    tokio::join!(account::restore(app), sleep(FINISH_PAUSE));
     windows::show(app, windows::MAIN);
     if let Some(bootstrap) = app.get_webview_window(windows::BOOTSTRAP) {
         let _ = bootstrap.destroy();
