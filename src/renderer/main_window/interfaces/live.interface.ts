@@ -1,0 +1,18 @@
+import { Locale } from "@/shared/interfaces/localization.interface";
+
+export type LiveStatus = "connecting" | "online" | "no-connection" | "server-unavailable";
+
+export type Maintenance = { isOn: false } | { isOn: true; until: string | null; messages: Record<Locale, string> }
+
+export interface LiveTopics {
+	maintenance: Maintenance;
+	switches: Record<string, boolean>;
+	news: string;
+	holidays: string;
+	releases: string;
+}
+
+export interface LiveState {
+	status: LiveStatus;
+	topics: Partial<LiveTopics>;
+}

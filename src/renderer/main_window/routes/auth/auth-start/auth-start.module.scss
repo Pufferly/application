@@ -18,7 +18,7 @@
 	transition: background-color var(--ease-out-02s), border-color var(--ease-out-02s), transform var(--ease-out-strong-02s);
 	will-change: transform;
 
-	&:active {
+	&:not(.option--disabled):active {
 		transform: scale(0.98);
 	}
 
@@ -36,7 +36,7 @@
 			content: "";
 		}
 
-		&:hover::before {
+		&:not(.option--disabled):hover::before {
 			opacity: 0.08;
 		}
 	}
@@ -45,7 +45,7 @@
 		border-color: var(--base-color-border-faint);
 		background-color: rgba(var(--base-color-text-primary-rgb), 0.04);
 
-		&:hover {
+		&:not(.option--disabled):hover {
 			border-color: var(--base-color-border-light);
 			background-color: rgba(var(--base-color-text-primary-rgb), 0.08);
 		}
@@ -54,15 +54,6 @@
 	&--disabled {
 		opacity: 0.4;
 		cursor: not-allowed;
-
-		&:hover {
-			border-color: var(--base-color-border-faint);
-			background-color: rgba(var(--base-color-text-primary-rgb), 0.04);
-		}
-
-		&:active {
-			transform: none;
-		}
 	}
 
 	&__icon {

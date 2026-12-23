@@ -9,20 +9,21 @@ interface OptionProps {
 	title: string;
 	text: string;
 	isPrimary?: boolean;
+	isDisabled?: boolean;
 	disabledReason?: string;
 }
 
-const Option = ({ icon, tile, title, text, isPrimary = false, disabledReason }: OptionProps) => {
-	const isDisabled = disabledReason !== undefined;
+const Option = ({ icon, tile, title, text, isPrimary = false, isDisabled = false, disabledReason }: OptionProps) => {
+	const isOff = isDisabled || disabledReason !== undefined;
 	const button = (
 		<button
 			type="button"
-			aria-disabled={isDisabled}
+			aria-disabled={isOff}
 			className={clsx(
 				styles["option"],
 				styles[isPrimary ? "option--primary" : "option--secondary"],
 				{
-					[styles["option--disabled"]]: isDisabled
+					[styles["option--disabled"]]: isOff
 				}
 			)}
 		>
@@ -43,7 +44,7 @@ const Option = ({ icon, tile, title, text, isPrimary = false, disabledReason }: 
 		</button>
 	);
 
-	return isDisabled ? <TooltipWidget text={disabledReason}>{button}</TooltipWidget> : button;
+	return disabledReason === undefined ? button : <TooltipWidget text={disabledReason}>{button}</TooltipWidget>;
 }
 
 Option.displayName = "AuthStart.Option";

@@ -5,6 +5,7 @@ mod commands;
 use application::ui::window::navigation;
 use application::ui::window::restore::Restore;
 use application::ui::{bootstrap_window, platform, tray, windows};
+use backend::live::Live;
 use tauri::Manager;
 use tauri::webview::PageLoadEvent;
 
@@ -16,6 +17,7 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(bootstrap_window::Bootstrap::default())
         .manage(Restore::default())
+        .manage(Live::default())
         .invoke_handler(commands::handler::handler!())
         .setup(|app| {
             platform::text_rendering::use_grayscale_antialiasing();

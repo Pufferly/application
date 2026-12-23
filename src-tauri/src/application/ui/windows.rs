@@ -2,6 +2,7 @@
 use super::window::icon;
 use super::window::placement::{Area, placed_in};
 use super::window::{fixed_size, menu, restore, visibility};
+use crate::backend::live::Live;
 use tauri::{AppHandle, LogicalPosition, LogicalSize, Manager, WebviewWindow, WindowEvent};
 
 pub const BOOTSTRAP: &str = "bootstrap";
@@ -33,7 +34,12 @@ fn prepare_main(window: &WebviewWindow) {
     restore::track(window);
     let target = window.clone();
     window.on_window_event(move |event| match event {
-        WindowEvent::Focused(_) => visibility::sync(&target),
+        WindowEvent::Focused(is_focused) => {
+            visibility::sync(&target);
+            if *is_focused {
+                target.state::<Live>().wake();
+            }
+        }
         WindowEvent::Resized(_) => {
             if target.get_webview_window(BOOTSTRAP).is_none() {
                 visibility::sync(&target);

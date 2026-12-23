@@ -1,0 +1,29 @@
+.notice {
+	overflow: hidden;
+
+	&__space {
+		padding-bottom: var(--spacing-medium);
+	}
+
+	&__plate {
+		display: flex;
+		align-items: flex-start;
+		gap: var(--spacing-small);
+		padding: var(--spacing-medium);
+		border: 1px solid rgba(var(--base-color-warning-rgb), 0.25);
+		border-radius: var(--border-radius-12px);
+		background-color: rgba(var(--base-color-warning-rgb), 0.08);
+	}
+
+	&__icon {
+		flex-shrink: 0;
+		color: var(--base-color-warning);
+	}
+
+	&__text {
+		min-width: 0;
+		font-size: 14px;
+		line-height: 20px;
+		overflow-wrap: anywhere;
+	}
+}

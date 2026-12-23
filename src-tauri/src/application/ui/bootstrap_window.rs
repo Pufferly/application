@@ -1,5 +1,6 @@
 use super::windows;
 use crate::application::updates::{self, FoundUpdate};
+use crate::backend::live::{self, LiveStatus};
 use crate::backend::{self, ConnectionError};
 use serde::Serialize;
 use std::sync::{Mutex, MutexGuard, PoisonError};
@@ -51,6 +52,16 @@ impl From<ConnectionError> for BootstrapError {
     }
 }
 
+impl From<BootstrapError> for LiveStatus {
+    fn from(error: BootstrapError) -> Self {
+        match error {
+            BootstrapError::NoConnection => Self::NoConnection,
+            BootstrapError::ServerUnavailable => Self::ServerUnavailable,
+            BootstrapError::UpdateFailed => Self::Connecting
+        }
+    }
+}
+
 #[derive(Clone, Copy, Serialize)]
 struct Download {
     done: u64,
@@ -79,8 +90,8 @@ impl Bootstrap {
         self.0.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
-    fn take_error(&self) -> bool {
-        self.state().error.take().is_some()
+    fn take_error(&self) -> Option<BootstrapError> {
+        self.state().error.take()
     }
 }
 
@@ -97,7 +108,8 @@ fn fail(app: &AppHandle, stage: Stage, error: BootstrapError) {
     show(app, BootstrapState { stage, progress: stage.progress(), error: Some(error), ..Default::default() });
 }
 
-async fn open(app: &AppHandle) {
+async fn open(app: &AppHandle, status: LiveStatus) {
+    live::start(app, status);
     enter(app, Stage::Opening);
     sleep(FINISH_PAUSE).await;
     windows::show(app, windows::MAIN);
@@ -140,7 +152,7 @@ async fn run(app: AppHandle, pause: Duration) {
     {
         return fail(&app, Stage::UpdatesDownloading, BootstrapError::UpdateFailed);
     }
-    open(&app).await;
+    open(&app, LiveStatus::Connecting).await;
 }
 
 pub fn start(app: &AppHandle) {
@@ -154,14 +166,14 @@ pub fn get_bootstrap_state(bootstrap: State<Bootstrap>) -> BootstrapState {
 
 #[tauri::command]
 pub async fn retry_bootstrap(app: AppHandle) {
-    if app.state::<Bootstrap>().take_error() {
+    if app.state::<Bootstrap>().take_error().is_some() {
         run(app, RETRY_PAUSE).await;
     }
 }
 
 #[tauri::command]
 pub async fn open_offline(app: AppHandle) {
-    if app.state::<Bootstrap>().take_error() {
-        open(&app).await;
+    if let Some(error) = app.state::<Bootstrap>().take_error() {
+        open(&app, error.into()).await;
     }
 }

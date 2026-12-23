@@ -41,5 +41,13 @@
 			"update-failed": "The launcher could not be updated"
 		},
 		"downloaded": "Downloading the update: {{done}} of {{total}} MB"
+	},
+	"service": {
+		"no-connection": "No internet. You need it to sign in the first time, then downloaded instances work without it.",
+		"server-unavailable": "The Pufferly server is not responding. You can sign in once it is back.",
+		"maintenance": {
+			"today": "We’ll be done around {{time}}.",
+			"later": "We’ll be done around {{time}}."
+		}
 	}
 }
