@@ -221,15 +221,11 @@
 	"home": {
 		"title": "Home",
 		"start": {
+			"caption": "Where to start",
 			"title": "Your first instance",
-			"create": {
-				"title": "Build your own",
-				"text": "The version, loader and mods are up to you"
-			},
-			"catalog": {
-				"title": "Pick a ready one",
-				"text": "Ready instances from the catalog, installed for you"
-			}
+			"text": "Build your own: any version, loader and mods you like. Or pick a ready one from the catalog.",
+			"create": "Create instance",
+			"catalog": "Catalog"
 		},
 		"no-connection": "No connection",
 		"no-server": "The Pufferly server is not responding",

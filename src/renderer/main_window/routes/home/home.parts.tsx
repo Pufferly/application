@@ -3,8 +3,6 @@ import { ComponentType, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { DiscordIcon, TelegramIcon } from "@/assets/icons/brand";
 import { ArrowUpRightIcon, MegaphoneIcon } from "@/assets/icons/custom";
-import { BoxIcon, PlusIcon } from "@/assets/icons/iconly/bold";
-import { ArrowRightCircleIcon } from "@/assets/icons/iconly/bulk";
 import { SOCIAL_LINKS } from "@/renderer/main_window/constants/social-links.constant";
 import { useLive } from "@/renderer/main_window/context/live.context";
 import { useLatestUpdate } from "@/renderer/main_window/hooks/latest-update.use";
@@ -12,71 +10,6 @@ import styles from "@/renderer/main_window/routes/home/home.module.scss";
 import { newsUrl } from "@/renderer/main_window/utils/site-links.util";
 import { Locale } from "@/shared/interfaces/localization.interface";
 import { TooltipWidget, WholePixelText } from "@/shared/widget";
-
-interface TileProps {
-	name: "create" | "catalog";
-	icon: ComponentType<{ size?: number }>;
-	isMain?: boolean;
-}
-
-const Tile = ({ name, icon: Icon, isMain = false }: TileProps) => {
-	const { t } = useTranslation();
-
-	return (
-		<TooltipWidget
-			text={t("auth.soon")}
-			isWide
-		>
-			<button
-				type="button"
-				aria-disabled
-				className={styles["home__tile"]}
-			>
-				<span
-					className={clsx(
-						styles["home__tile-icon"],
-						{
-							[styles["home__tile-icon--main"]]: isMain
-						}
-					)}
-				>
-					<Icon size={24} />
-				</span>
-				<strong className={styles["home__tile-title"]}>{t(`home.start.${name}.title`)}</strong>
-				<span className={styles["home__tile-text"]}>{t(`home.start.${name}.text`)}</span>
-				<ArrowRightCircleIcon
-					size={24}
-					className={styles["home__tile-arrow"]}
-				/>
-			</button>
-		</TooltipWidget>
-	);
-}
-
-Tile.displayName = "Home.Tile";
-
-const Start = () => {
-	const { t } = useTranslation();
-
-	return (
-		<div className={styles["home__start"]}>
-			<h2 className={styles["home__heading"]}>{t("home.start.title")}</h2>
-			<div className={styles["home__tiles"]}>
-				<Tile
-					name="create"
-					icon={PlusIcon}
-					isMain
-				/>
-				<Tile
-					name="catalog"
-					icon={BoxIcon}
-				/>
-			</div>
-		</div>
-	);
-}
-
-Start.displayName = "Home.Start";
 
 interface PromoProps {
 	icon: ComponentType<{ size?: number }>;
@@ -194,4 +127,4 @@ const Links = () => (
 
 Links.displayName = "Home.Links";
 
-export const Home = { Tile, Start, Promo, WhatsNew, Social, Links }
+export const Home = { Promo, WhatsNew, Social, Links }

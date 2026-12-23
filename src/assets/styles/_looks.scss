@@ -7,6 +7,9 @@
 	--base-color-accent-light-rgb: 119, 179, 255;
 	--base-color-water: #10A4EE;
 	--base-color-water-deep: #0A5AE0;
+	--base-color-sea: #0E78C6;
+	--base-color-sea-deep: #0A4FC0;
+	--base-color-sea-shade: #042A70;
 }
 
 @mixin winter {
@@ -17,6 +20,9 @@
 	--base-color-accent-light-rgb: 159, 208, 247;
 	--base-color-water: #5BB4E8;
 	--base-color-water-deep: #2467B5;
+	--base-color-sea: #2F78B4;
+	--base-color-sea-deep: #1E559C;
+	--base-color-sea-shade: #0F2F5E;
 }
 
 @mixin gradient {
