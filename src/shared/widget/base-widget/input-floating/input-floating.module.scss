@@ -1,0 +1,85 @@
+.input-floating {
+	&__field {
+		position: relative;
+		border: 1px solid var(--base-color-border-faint);
+		border-radius: var(--border-radius-12px);
+		background-color: var(--base-color-bg-tertiary);
+		transition:
+			background-color var(--ease-out-02s),
+			box-shadow var(--ease-out-02s);
+
+		&:hover,
+		&:focus-within {
+			background-color: var(--base-color-border-light);
+		}
+
+		&:has(:focus-visible) {
+			box-shadow: var(--base-shadow-focus-ring);
+		}
+
+		&--error {
+			background-color: rgba(var(--base-color-danger-rgb), 0.12);
+		}
+
+		&--error:hover,
+		&--error:focus-within {
+			background-color: rgba(var(--base-color-danger-rgb), 0.18);
+		}
+	}
+
+	&__input {
+		display: block;
+		width: 100%;
+		height: 46px;
+		padding: var(--spacing-large) var(--spacing-medium) var(--spacing-small);
+		border: 0;
+		border-radius: inherit;
+		font-size: 16px;
+		line-height: 20px;
+		background-color: transparent;
+
+		&:focus-visible {
+			outline: 0;
+			animation: none;
+		}
+
+		&--with-action {
+			padding-right: 48px;
+		}
+
+		&::-ms-reveal {
+			display: none;
+		}
+	}
+
+	&__label {
+		position: absolute;
+		top: 50%;
+		left: var(--spacing-medium);
+		font-size: 16px;
+		line-height: 20px;
+		color: var(--base-color-text-secondary);
+		pointer-events: none;
+		transform: translateY(-50%);
+		transition:
+			top var(--ease-out-02s),
+			font-size var(--ease-out-02s),
+			line-height var(--ease-out-02s);
+	}
+
+	&__input:focus + &__label,
+	&__input:not(:placeholder-shown) + &__label {
+		top: 12px;
+		font-size: 12px;
+		line-height: 16px;
+	}
+
+	&__action {
+		position: absolute;
+		top: 0;
+		right: var(--spacing-extra-small);
+		display: flex;
+		align-items: center;
+		height: 100%;
+	}
+}

@@ -1,0 +1,1 @@
+export const ERROR_DELAY = 200;

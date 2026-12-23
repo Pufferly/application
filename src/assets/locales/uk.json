@@ -24,7 +24,14 @@
 		"label": "Мова"
 	},
 	"auth": {
+		"back": "Назад",
+		"back-hint": "Назад · Esc",
+		"soon": "Незабаром",
 		"mojang-rules": "© 2026 Pufferly не пов’язана з Mojang AB. Комерційна діяльність відповідає <rules>правилам Mojang AB</rules>."
+	},
+	"password-field": {
+		"show": "Показати пароль",
+		"hide": "Сховати пароль"
 	},
 	"auth-start": {
 		"title": "Ласкаво просимо",
@@ -39,9 +46,19 @@
 		},
 		"ely": {
 			"title": "Акаунт Ely.by",
-			"text": "Для серверів з Ely.by",
-			"soon": "Незабаром"
+			"text": "Для серверів з Ely.by"
 		}
+	},
+	"sign-in": {
+		"title": "З поверненням",
+		"text": "Введіть пошту або нік і пароль.",
+		"login": "Пошта або нік",
+		"password": "Пароль",
+		"forgot-password": "Забули пароль?",
+		"no-account": "Немає акаунта?",
+		"sign-up": "Зареєструватися",
+		"submit": "Увійти",
+		"not-filled": "Введіть пошту або нік і пароль"
 	},
 	"bootstrap": {
 		"label": "Запуск лаунчера",

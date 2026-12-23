@@ -1,0 +1,20 @@
+.field-error {
+	display: flex;
+	gap: var(--spacing-small);
+	padding-top: var(--spacing-small);
+	font-size: 14px;
+	line-height: 20px;
+	color: var(--base-color-danger);
+	animation: field-error var(--ease-out-02s);
+
+	&__icon {
+		flex-shrink: 0;
+		margin-top: 2px;
+	}
+}
+
+@keyframes field-error {
+	from {
+		opacity: 0;
+	}
+}

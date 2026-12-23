@@ -10,6 +10,7 @@ $card-width: 520px;
 		url("@/assets/media/background.webp") center / cover no-repeat;
 
 	&__card {
+		position: relative;
 		display: flex;
 		flex-direction: column;
 		gap: var(--spacing-extra-large);
@@ -21,6 +22,37 @@ $card-width: 520px;
 		border-radius: var(--border-radius-12px);
 		background-color: var(--base-color-bg-secondary);
 		box-shadow: var(--base-shadow-popup);
+	}
+
+	&__back-place {
+		position: absolute;
+		top: 20px;
+		left: 20px;
+	}
+
+	&__back {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 42px;
+		height: 42px;
+		border: 1px solid var(--base-color-border-faint);
+		border-radius: var(--border-radius-round);
+		background-color: rgba(var(--base-color-text-primary-rgb), 0.1);
+		cursor: pointer;
+		transition: background-color var(--ease-out-02s), transform var(--ease-out-strong-02s);
+
+		&:hover {
+			background-color: rgba(var(--base-color-text-primary-rgb), 0.15);
+		}
+
+		&:active {
+			transform: scale(0.98);
+		}
+
+		&:focus-visible {
+			border-radius: var(--border-radius-round);
+		}
 	}
 
 	&__header {

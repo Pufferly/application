@@ -24,7 +24,14 @@
 		"label": "Language"
 	},
 	"auth": {
+		"back": "Back",
+		"back-hint": "Back · Esc",
+		"soon": "Soon",
 		"mojang-rules": "© 2026 Pufferly is not affiliated with Mojang AB. Its commercial activity complies with the <rules>Mojang AB guidelines</rules>."
+	},
+	"password-field": {
+		"show": "Show password",
+		"hide": "Hide password"
 	},
 	"auth-start": {
 		"title": "Welcome",
@@ -39,9 +46,19 @@
 		},
 		"ely": {
 			"title": "Ely.by account",
-			"text": "For servers with Ely.by",
-			"soon": "Coming soon"
+			"text": "For servers with Ely.by"
 		}
+	},
+	"sign-in": {
+		"title": "Welcome back",
+		"text": "Enter your email or nickname and password.",
+		"login": "Email or nickname",
+		"password": "Password",
+		"forgot-password": "Forgot password?",
+		"no-account": "No account?",
+		"sign-up": "Sign up",
+		"submit": "Sign in",
+		"not-filled": "Enter your email or nickname and password"
 	},
 	"bootstrap": {
 		"label": "Starting the launcher",

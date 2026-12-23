@@ -1,0 +1,28 @@
+import React from "react";
+
+export const ArrowRightCircleIcon = React.memo<{
+	size?: number;
+	className?: string;
+}>(({ size = 24, className }) => (
+	<svg
+		width={size}
+		height={size}
+		viewBox="0 0 24 24"
+		fill="none"
+		aria-hidden
+		className={className}
+		xmlns="http://www.w3.org/2000/svg"
+	>
+		<path
+			fill="currentColor"
+			opacity={0.4}
+			d="M11.9999 1.99976C17.5149 1.99976 21.9999 6.48576 21.9999 11.9998C21.9999 17.5138 17.5149 21.9998 11.9999 21.9998C6.48588 21.9998 1.99988 17.5138 1.99988 11.9998C1.99988 6.48576 6.48588 1.99976 11.9999 1.99976Z"
+		/>
+		<path
+			fill="currentColor"
+			d="M10.5575 7.77905C10.7485 7.77905 10.9405 7.85205 11.0865 7.99805L14.5735 11.4681C14.7145 11.6091 14.7935 11.8001 14.7935 12.0001C14.7935 12.1991 14.7145 12.3901 14.5735 12.5311L11.0865 16.0031C10.7935 16.2951 10.3195 16.2951 10.0265 16.0011C9.73448 15.7071 9.73548 15.2321 10.0285 14.9401L12.9815 12.0001L10.0285 9.06005C9.73548 8.76805 9.73448 8.29405 10.0265 8.00005C10.1725 7.85205 10.3655 7.77905 10.5575 7.77905Z"
+		/>
+	</svg>
+));
+
+ArrowRightCircleIcon.displayName = "ArrowRightCircleIcon";

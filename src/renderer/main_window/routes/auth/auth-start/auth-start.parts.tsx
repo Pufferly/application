@@ -11,9 +11,10 @@ interface OptionProps {
 	isPrimary?: boolean;
 	isDisabled?: boolean;
 	disabledReason?: string;
+	onPress?: () => void;
 }
 
-const Option = ({ icon, tile, title, text, isPrimary = false, isDisabled = false, disabledReason }: OptionProps) => {
+const Option = ({ icon, tile, title, text, isPrimary = false, isDisabled = false, disabledReason, onPress }: OptionProps) => {
 	const isOff = isDisabled || disabledReason !== undefined;
 	const button = (
 		<button
@@ -26,6 +27,7 @@ const Option = ({ icon, tile, title, text, isPrimary = false, isDisabled = false
 					[styles["option--disabled"]]: isOff
 				}
 			)}
+			onClick={isOff ? undefined : onPress}
 		>
 			<span
 				className={clsx(

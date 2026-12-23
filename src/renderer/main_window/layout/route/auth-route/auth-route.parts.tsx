@@ -1,8 +1,65 @@
+import { motion } from "framer-motion";
+import { PropsWithChildren, useId } from "react";
 import { Trans, useTranslation } from "react-i18next";
+import { ArrowLeft2Icon } from "@/assets/icons/iconly/bold";
+import { fadeSlideYAnimated } from "@/renderer/main_window/animated/fade-slide-y.animated";
+import { useEscape } from "@/renderer/main_window/hooks/escape.use";
 import styles from "@/renderer/main_window/layout/route/auth-route/auth-route.module.scss";
 import { mojangRulesUrl } from "@/renderer/main_window/utils/mojang-rules.util";
 import { LanguageSelectWidget } from "@/renderer/main_window/widget/language-select/language-select.widget";
 import { Locale } from "@/shared/interfaces/localization.interface";
+import { TitleWidget, TooltipWidget } from "@/shared/widget";
+
+type CardProps = PropsWithChildren<{
+	title: string;
+	text: string;
+	onBack?: () => void;
+}>
+
+const Card = ({ title, text, onBack, children }: CardProps) => {
+	const { t } = useTranslation();
+	const titleId = useId();
+	useEscape(onBack);
+
+	return (
+		<motion.section
+			variants={fadeSlideYAnimated}
+			initial="initial"
+			animate="animate"
+			exit="exit"
+			aria-labelledby={titleId}
+			className={styles["auth__card"]}
+		>
+			{onBack && (
+				<div className={styles["auth__back-place"]}>
+					<TooltipWidget text={t("auth.back-hint")}>
+						<button
+							type="button"
+							aria-label={t("auth.back")}
+							className={styles["auth__back"]}
+							onClick={onBack}
+						>
+							<ArrowLeft2Icon size={24} />
+						</button>
+					</TooltipWidget>
+				</div>
+			)}
+			<header className={styles["auth__header"]}>
+				<TitleWidget />
+				<h1
+					id={titleId}
+					className={styles["auth__title"]}
+				>
+					{title}
+				</h1>
+				<p className={styles["auth__text"]}>{text}</p>
+			</header>
+			{children}
+		</motion.section>
+	);
+}
+
+Card.displayName = "AuthRoute.Card";
 
 const Footer = () => {
 	const { t, i18n } = useTranslation();
@@ -31,4 +88,4 @@ const Footer = () => {
 
 Footer.displayName = "AuthRoute.Footer";
 
-export const AuthRoute = { Footer }
+export const AuthRoute = { Card, Footer }

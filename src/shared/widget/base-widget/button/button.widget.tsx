@@ -8,7 +8,7 @@ interface ButtonWidgetProps {
 	text: string;
 	variant: "primary" | "secondary" | "danger";
 	type?: "button" | "submit";
-	size?: "small" | "large";
+	size?: "small" | "medium" | "large";
 	icon?: ComponentType<{ size?: number }>;
 	isWide?: boolean;
 	isDisabled?: boolean;
@@ -34,7 +34,7 @@ export const ButtonWidget = ({
 			aria-disabled={isOff}
 			onClick={isOff ? undefined : onPress}
 		>
-			{Icon && <Icon size={size === "large" ? 20 : 18} />}
+			{Icon && <Icon size={size === "small" ? 18 : 20} />}
 			<WholePixelText>{text}</WholePixelText>
 		</button>
 	);

@@ -1,0 +1,1 @@
+export * from "@/assets/icons/iconly/bulk/icons/arrow-right-circle.icon";

@@ -1,0 +1,1 @@
+export const ROUTES = { auth: "/auth", signIn: "/auth/sign-in" }
