@@ -13,6 +13,8 @@ macro_rules! handler {
             crate::backend::news::get_news,
             crate::backend::news::get_news_article,
             crate::backend::news::get_news_image,
+            crate::backend::news_reads::get_unread_news,
+            crate::backend::news_reads::read_news,
             crate::backend::password_reset::start_password_reset,
             crate::backend::password_reset::resend_password_reset,
             crate::backend::password_reset::verify_password_reset,

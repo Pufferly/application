@@ -90,7 +90,7 @@ const WhatsNew = () => {
 	const offlineReason = useOfflineReason();
 	const { news, state } = useLatestUpdate();
 	const noNewsReason = { loading: t("home.whats-new.loading"), ready: t("home.whats-new.empty"), failed: t("home.no-server") }[state];
-	const disabledReason = offlineReason ?? (news ? undefined : noNewsReason);
+	const disabledReason = news ? undefined : offlineReason ?? noNewsReason;
 
 	return (
 		<Promo

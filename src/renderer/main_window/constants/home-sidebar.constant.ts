@@ -3,7 +3,7 @@ import { ROUTES } from "@/renderer/main_window/constants/routes.constant";
 
 export const MAIN_ITEMS = [
 	{ name: "home", icon: HomeIcon, route: ROUTES.home },
-	{ name: "news", icon: NewsIcon, route: ROUTES.news, isOnlineOnly: true }
+	{ name: "news", icon: NewsIcon, route: ROUTES.news }
 ] as const;
 
 export const PLAYER_ITEMS = [

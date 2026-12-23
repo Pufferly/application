@@ -1,9 +1,12 @@
 import clsx from "clsx";
+import { AnimatePresence, motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
-import { NewsIcon } from "@/assets/icons/iconly/bold";
+import { DangerIcon, InfoCircleIcon, NewsIcon } from "@/assets/icons/iconly/bold";
+import { fadeAnimated } from "@/renderer/main_window/animated/fade.animated";
+import { noticeAnimated } from "@/renderer/main_window/animated/notice.animated";
 import { NEWS_FILTERS, SKELETON_ROWS } from "@/renderer/main_window/constants/news.constant";
 import { useNewsImage } from "@/renderer/main_window/hooks/news-image.use";
-import { NewsCard, NewsFeed, NewsFilter } from "@/renderer/main_window/interfaces/news.interface";
+import { NewsCard, NewsFeed, NewsFilter, NewsNotice } from "@/renderer/main_window/interfaces/news.interface";
 import styles from "@/renderer/main_window/routes/news/news.module.scss";
 import { newsDate, newsGroupsOf, newsTime } from "@/renderer/main_window/utils/news.util";
 import { RichTextWidget } from "@/renderer/main_window/widget/rich-text/rich-text.widget";
@@ -46,6 +49,75 @@ const Filters = ({ filter, onSelect }: FiltersProps) => {
 
 Filters.displayName = "News.Filters";
 
+const Saved = ({ reason }: { reason: string | undefined }) => {
+	const { t } = useTranslation();
+
+	return (
+		<AnimatePresence initial={false}>
+			{reason && (
+				<motion.div
+					variants={noticeAnimated}
+					initial="initial"
+					animate="animate"
+					exit="exit"
+					className={styles["news__notice"]}
+				>
+					<p className={styles["news__saved"]}>
+						<InfoCircleIcon size={16} />
+						{reason}. {t("news.saved")}
+					</p>
+				</motion.div>
+			)}
+		</AnimatePresence>
+	);
+}
+
+Saved.displayName = "News.Saved";
+
+interface NoticeProps {
+	notice: NewsNotice | null;
+	isOpen: boolean;
+	onOpen: (slug: string) => void;
+}
+
+const Notice = ({ notice, isOpen, onOpen }: NoticeProps) => {
+	const { t } = useTranslation();
+
+	return (
+		<AnimatePresence initial={false}>
+			{notice && (
+				<motion.div
+					variants={noticeAnimated}
+					initial="initial"
+					animate="animate"
+					exit="exit"
+					className={styles["news__notice"]}
+				>
+					<div className={styles["news__notice-space"]}>
+						<div className={styles["news__notice-plate"]}>
+							<DangerIcon size={20} />
+							<p
+								lang={notice.locale}
+								className={styles["news__notice-text"]}
+							>
+								<strong className={styles["news__notice-title"]}>{notice.title}</strong> · {notice.summary}
+							</p>
+							<ButtonWidget
+								text={t("news.pinned.read")}
+								variant="secondary"
+								disabledReason={isOpen ? t("news.pinned.open") : undefined}
+								onPress={() => onOpen(notice.slug)}
+							/>
+						</div>
+					</div>
+				</motion.div>
+			)}
+		</AnimatePresence>
+	);
+}
+
+Notice.displayName = "News.Notice";
+
 const Kind = ({ kind }: Pick<NewsCard, "kind">) => {
 	const { t } = useTranslation();
 
@@ -66,11 +138,12 @@ Kind.displayName = "News.Kind";
 interface RowProps {
 	card: NewsCard;
 	isOpen: boolean;
+	isUnread: boolean;
 	onOpen: (slug: string) => void;
 }
 
-const Row = ({ card: { slug, kind, publishedAt, title, locale }, isOpen, onOpen }: RowProps) => {
-	const { i18n } = useTranslation();
+const Row = ({ card: { slug, kind, publishedAt, title, locale }, isOpen, isUnread, onOpen }: RowProps) => {
+	const { t, i18n } = useTranslation();
 
 	return (
 		<li>
@@ -85,6 +158,19 @@ const Row = ({ card: { slug, kind, publishedAt, title, locale }, isOpen, onOpen 
 				)}
 				onClick={() => onOpen(slug)}
 			>
+				<AnimatePresence initial={false}>
+					{isUnread && (
+						<motion.span
+							variants={fadeAnimated}
+							initial="initial"
+							animate="animate"
+							exit="exit"
+							role="img"
+							aria-label={t("news.unread")}
+							className={styles["news__dot"]}
+						/>
+					)}
+				</AnimatePresence>
 				<span className={styles["news__meta"]}>
 					<Kind kind={kind} />
 					<time dateTime={publishedAt}>{newsDate(publishedAt, new Date(), i18n.language as Locale)}</time>
@@ -105,11 +191,12 @@ Row.displayName = "News.Row";
 interface ListProps {
 	feed: NewsFeed;
 	slug: string | undefined;
+	unread: string[];
 	onOpen: (slug: string) => void;
 	onMore: () => void;
 }
 
-const List = ({ feed: { news, hasMore, status }, slug, onOpen, onMore }: ListProps) => {
+const List = ({ feed: { news, hasMore, status }, slug, unread, onOpen, onMore }: ListProps) => {
 	const { t } = useTranslation();
 
 	return (
@@ -126,6 +213,7 @@ const List = ({ feed: { news, hasMore, status }, slug, onOpen, onMore }: ListPro
 								key={card.slug}
 								card={card}
 								isOpen={card.slug === slug}
+								isUnread={unread.includes(card.slug)}
 								onOpen={onOpen}
 							/>
 						))}
@@ -157,6 +245,7 @@ const Cover = ({ path }: { path: string }) => {
 				<img
 					src={image}
 					alt=""
+					decoding="sync"
 					className={styles["news__image"]}
 				/>
 			)}
@@ -243,7 +332,10 @@ Article.displayName = "News.Article";
 const Skeleton = () => (
 	<div
 		aria-hidden
-		className={styles["news__columns"]}
+		className={clsx(
+			styles["news__columns"],
+			styles["news__columns--loading"]
+		)}
 	>
 		<div className={styles["news__list"]}>
 			{SKELETON_ROWS.map(row => (
@@ -296,4 +388,4 @@ const Message = ({ title, text, button, onPress }: MessageProps) => (
 
 Message.displayName = "News.Message";
 
-export const News = { Filters, Kind, Row, List, Cover, TextSkeleton, Article, Skeleton, Message }
+export const News = { Filters, Saved, Notice, Kind, Row, List, Cover, TextSkeleton, Article, Skeleton, Message }

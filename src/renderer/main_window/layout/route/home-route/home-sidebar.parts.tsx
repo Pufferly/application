@@ -1,23 +1,47 @@
 import clsx from "clsx";
+import { AnimatePresence, motion } from "framer-motion";
 import { ComponentType, PropsWithChildren } from "react";
 import { useTranslation } from "react-i18next";
-import { NavLink, useMatch } from "react-router";
-import { useOfflineReason } from "@/renderer/main_window/hooks/offline-reason.use";
+import { NavLink } from "react-router";
+import { fadeAnimated } from "@/renderer/main_window/animated/fade.animated";
 import styles from "@/renderer/main_window/layout/route/home-route/home-sidebar.module.scss";
 import { TooltipWidget } from "@/shared/widget";
+
+const LARGEST_COUNT = 99;
+
+const Count = ({ count }: { count: number }) => {
+	const { t } = useTranslation();
+
+	return (
+		<AnimatePresence initial={false}>
+			{count > 0 && (
+				<motion.span
+					variants={fadeAnimated}
+					initial="initial"
+					animate="animate"
+					exit="exit"
+					role="img"
+					aria-label={t("home-sidebar.unread", { count })}
+					className={styles["home-sidebar__count"]}
+				>
+					{count > LARGEST_COUNT ? `${LARGEST_COUNT}+` : count}
+				</motion.span>
+			)}
+		</AnimatePresence>
+	);
+}
+
+Count.displayName = "HomeSidebar.Count";
 
 interface ItemProps {
 	name: string;
 	icon: ComponentType<{ size?: number }>;
 	route: string | null;
-	isOnlineOnly?: boolean;
+	count?: number;
 }
 
-const Item = ({ name, icon: Icon, route, isOnlineOnly = false }: ItemProps) => {
+const Item = ({ name, icon: Icon, route, count = 0 }: ItemProps) => {
 	const { t } = useTranslation();
-	const offlineReason = useOfflineReason();
-	const isCurrent = useMatch(route ?? "") !== null;
-	const disabledReason = isOnlineOnly && !isCurrent ? offlineReason : undefined;
 	const content = (
 		<>
 			<Icon size={20} />
@@ -25,10 +49,10 @@ const Item = ({ name, icon: Icon, route, isOnlineOnly = false }: ItemProps) => {
 		</>
 	);
 
-	if (route === null || disabledReason !== undefined) {
+	if (route === null) {
 		return (
 			<TooltipWidget
-				text={disabledReason ?? t("auth.soon")}
+				text={t("auth.soon")}
 				isWide
 			>
 				<span
@@ -56,6 +80,7 @@ const Item = ({ name, icon: Icon, route, isOnlineOnly = false }: ItemProps) => {
 			)}
 		>
 			{content}
+			<Count count={count} />
 		</NavLink>
 	);
 }
@@ -79,4 +104,4 @@ const Group = ({ label, children }: GroupProps) => (
 
 Group.displayName = "HomeSidebar.Group";
 
-export const HomeSidebar = { Item, Group }
+export const HomeSidebar = { Count, Item, Group }

@@ -18,9 +18,11 @@ const showLive = (status, maintenance = { isOn: false }) => [`js:__webviewPrevie
 const maintenanceOf = (until, message) => ({ isOn: true, until, messages: { ru: message, en: message, uk: message } });
 const TONIGHT = new Date(new Date().setHours(23, 30, 0, 0)).toISOString();
 
+const NEWS_TEXT = "Теперь друг может зайти в ваш мир **без сервера** и без настройки роутера.\n\n## Что ещё\n- Каталог модов, ресурспаков и шейдеров\n- Подсказка, какой мод уронил игру\n- Память для сборки выбирается ползунком\n\nПодробнее на [сайте](https://pufferly.net).";
 const newsOf = (slug, kind, days, title, image = null) => ({
 	slug, kind, version: null, image, publishedAt: new Date(Date.now() - days * 86_400_000).toISOString(), locale: "ru", title,
-	summary: "Друзья заходят в ваш мир без сервера: одна кнопка «Пригласить»."
+	summary: "Друзья заходят в ваш мир без сервера: одна кнопка «Пригласить».",
+	text: NEWS_TEXT
 });
 const NEWS_IMAGE = `data:image/webp;base64,${readFileSync("src/assets/media/boat.webp").toString("base64")}`;
 const NEWS = [
@@ -59,9 +61,11 @@ export default {
 			start_microsoft_sign_in: { userCode: "K7QM2XPA" },
 			open_microsoft_page: null,
 			get_latest_update: { slug: "update-1-0-0", version: "1.0.0", summary: "Друзья заходят в ваш мир без сервера: одна кнопка «Пригласить»." },
-			get_news: { news: NEWS, hasMore: true },
-			get_news_article: { ...NEWS[0], text: "Теперь друг может зайти в ваш мир **без сервера** и без настройки роутера.\n\n## Что ещё\n- Каталог модов, ресурспаков и шейдеров\n- Подсказка, какой мод уронил игру\n- Память для сборки выбирается ползунком\n\nПодробнее на [сайте](https://pufferly.net)." },
+			get_news: { notice: { slug: "works", locale: "ru", title: "Техработы в воскресенье с 10:00 до 11:00", summary: "Вход в аккаунт может не работать около часа." }, news: NEWS, hasMore: true },
+			get_news_article: NEWS[0],
 			get_news_image: NEWS_IMAGE,
+			get_unread_news: ["new-year", "works", "catalog"],
+			read_news: ["works", "catalog"],
 			wait_microsoft_sign_in: null,
 			finish_microsoft_sign_in: { name: "Notch_fan", email: "notch.fan@outlook.com", skinUrl: null },
 			sign_up_with_microsoft: null,

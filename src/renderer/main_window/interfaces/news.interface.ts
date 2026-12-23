@@ -19,8 +19,11 @@ export interface NewsArticle extends NewsCard {
 	text: string;
 }
 
+export interface NewsNotice extends Pick<NewsCard, "slug" | "locale" | "title" | "summary"> {}
+
 export interface NewsPage {
-	news: NewsCard[];
+	notice: NewsNotice | null;
+	news: NewsArticle[];
 	hasMore: boolean;
 }
 
@@ -37,6 +40,12 @@ export interface NewsGroup {
 export interface ArticleState {
 	article: NewsArticle | null;
 	status: "loading" | "ready" | "failed" | "missing";
+}
+
+export interface UnreadNews {
+	slugs: string[];
+	isKnown: boolean;
+	markRead: (slugs: string[]) => void;
 }
 
 export interface NewsRouteState {

@@ -7,11 +7,14 @@ use crate::microsoft::skin;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::sync::{Mutex, MutexGuard, PoisonError};
+use std::time::Duration;
 use tauri::{AppHandle, Emitter, Manager, State, async_runtime};
 use tokio::sync::watch;
+use tokio::time::timeout;
 
 const STATE_EVENT: &str = "account:state";
 const LONGEST_NAME: usize = 64;
+const TOKEN_LIMIT: Duration = Duration::from_secs(3);
 
 #[derive(Clone, Default, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -49,6 +52,16 @@ impl Account {
 
     pub fn watch_token(&self) -> watch::Receiver<Option<String>> {
         self.token.subscribe()
+    }
+
+    pub fn profile_id(&self) -> Option<String> {
+        self.state().profile.as_ref().map(|profile| profile.id.clone())
+    }
+
+    pub async fn token(&self) -> Result<String, ApiError> {
+        let mut token = self.watch_token();
+        let known = timeout(TOKEN_LIMIT, token.wait_for(Option::is_some)).await;
+        known.ok().and_then(Result::ok).and_then(|token| token.clone()).ok_or_else(|| ApiError::local("unauthorized"))
     }
 }
 

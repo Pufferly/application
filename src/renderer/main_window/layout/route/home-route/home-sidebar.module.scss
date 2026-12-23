@@ -75,4 +75,17 @@
 			}
 		}
 	}
+
+	&__count {
+		min-width: 20px;
+		margin-left: auto;
+		padding: 2px 6px;
+		border-radius: var(--border-radius-pill);
+		font-size: 12px;
+		font-variant-numeric: tabular-nums;
+		line-height: 16px;
+		color: var(--base-color-text-primary);
+		text-align: center;
+		background-color: var(--base-color-accent);
+	}
 }

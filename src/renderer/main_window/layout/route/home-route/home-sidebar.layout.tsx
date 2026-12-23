@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { MAIN_ITEMS, PLAYER_ITEMS } from "@/renderer/main_window/constants/home-sidebar.constant";
+import { useUnreadNews } from "@/renderer/main_window/context/unread-news.context";
 import { PlayerProps } from "@/renderer/main_window/interfaces/account.interface";
 import styles from "@/renderer/main_window/layout/route/home-route/home-sidebar.module.scss";
 import { HomeSidebar } from "@/renderer/main_window/layout/route/home-route/home-sidebar.parts";
@@ -8,6 +9,7 @@ import { TitleWidget } from "@/shared/widget";
 
 export const HomeSidebarLayout = ({ profile, skin }: PlayerProps) => {
 	const { t } = useTranslation();
+	const { slugs } = useUnreadNews();
 
 	return (
 		<aside className={styles["home-sidebar"]}>
@@ -22,6 +24,7 @@ export const HomeSidebarLayout = ({ profile, skin }: PlayerProps) => {
 					<HomeSidebar.Item
 						key={item.name}
 						{...item}
+						count={item.name === "news" ? slugs.length : 0}
 					/>
 				))}
 				<HomeSidebar.Group label={t("home-sidebar.player")}>

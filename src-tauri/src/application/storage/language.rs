@@ -15,7 +15,7 @@ pub enum Language {
 }
 
 impl Language {
-    fn code(self) -> &'static str {
+    pub fn code(self) -> &'static str {
         match self {
             Self::En => "en",
             Self::Ru => "ru",

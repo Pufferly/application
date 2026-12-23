@@ -1,18 +1,24 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { TickCircleIcon } from "@/assets/icons/iconly/bold";
+import { useUnreadNews } from "@/renderer/main_window/context/unread-news.context";
 import { useNewsArticle } from "@/renderer/main_window/hooks/news-article.use";
 import { useNewsFeed } from "@/renderer/main_window/hooks/news-feed.use";
+import { useOfflineReason } from "@/renderer/main_window/hooks/offline-reason.use";
 import { useRouteState } from "@/renderer/main_window/hooks/route-state.use";
 import { NewsFilter, NewsRouteState } from "@/renderer/main_window/interfaces/news.interface";
 import styles from "@/renderer/main_window/routes/news/news.module.scss";
 import { News } from "@/renderer/main_window/routes/news/news.parts";
+import { ButtonWidget, WholePixelText } from "@/shared/widget";
 
 export const NewsRoute = () => {
 	const { t } = useTranslation();
 	const [filter, setFilter] = useState<NewsFilter>("all");
 	const [chosen, setChosen] = useState(useRouteState<NewsRouteState>()?.slug);
-	const { feed, retry, loadNext } = useNewsFeed(filter);
+	const { slugs: unread, isKnown, markRead } = useUnreadNews();
+	const { feed, notice, retry, loadNext } = useNewsFeed(filter);
 	const { news, status } = feed;
+	const offlineReason = useOfflineReason();
 	const slug = chosen ?? news[0]?.slug;
 	const { article, status: articleStatus, retry: retryArticle } = useNewsArticle(slug);
 	const card = news.find(item => item.slug === slug) ?? article;
@@ -21,6 +27,14 @@ export const NewsRoute = () => {
 		if (articleStatus === "missing") setChosen(undefined);
 	}, [articleStatus]);
 
+	useEffect(() => {
+		if (status === "ready" && articleStatus === "ready") setChosen(slug);
+	}, [status, articleStatus, slug]);
+
+	useEffect(() => {
+		if (chosen && articleStatus === "ready" && unread.includes(chosen)) markRead([chosen]);
+	}, [chosen, articleStatus, unread, markRead]);
+
 	const showKind = (kind: NewsFilter) => {
 		setFilter(kind);
 		setChosen(undefined);
@@ -28,13 +42,34 @@ export const NewsRoute = () => {
 
 	return (
 		<section className={styles["news"]}>
-			<header className={styles["news__header"]}>
-				<h1 className={styles["news__title"]}>{t("news.title")}</h1>
-				<News.Filters
-					filter={filter}
-					onSelect={showKind}
+			<div>
+				<header className={styles["news__header"]}>
+					<h1 className={styles["news__title"]}>
+						<WholePixelText>{t("news.title")}</WholePixelText>
+					</h1>
+					<News.Filters
+						filter={filter}
+						onSelect={showKind}
+					/>
+					{isKnown && (
+						<div className={styles["news__read-all"]}>
+							<ButtonWidget
+								text={t("news.read-all")}
+								variant="secondary"
+								icon={TickCircleIcon}
+								disabledReason={unread.length === 0 ? t("news.all-read") : undefined}
+								onPress={() => markRead(unread)}
+							/>
+						</div>
+					)}
+				</header>
+				<News.Saved reason={news.length > 0 ? offlineReason : undefined} />
+				<News.Notice
+					notice={notice}
+					isOpen={notice !== null && notice.slug === slug}
+					onOpen={setChosen}
 				/>
-			</header>
+			</div>
 			{news.length === 0 && status === "loading" && <News.Skeleton />}
 			{news.length === 0 && status === "failed" && (
 				<News.Message
@@ -57,6 +92,7 @@ export const NewsRoute = () => {
 					<News.List
 						feed={feed}
 						slug={slug}
+						unread={unread}
 						onOpen={setChosen}
 						onMore={loadNext}
 					/>

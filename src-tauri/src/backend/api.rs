@@ -81,9 +81,17 @@ pub async fn image(path: &str) -> Result<String, ApiError> {
     Ok(format!("data:{kind};base64,{}", BASE64_STANDARD.encode(content)))
 }
 
-pub async fn post<T: DeserializeOwned>(path: &str, body: Value) -> Result<T, ApiError> {
-    let response = send(Method::POST, path, None, Some(body)).await?;
+async fn answer<T: DeserializeOwned>(path: &str, token: Option<&str>, body: Value) -> Result<T, ApiError> {
+    let response = send(Method::POST, path, token, Some(body)).await?;
     response.json().await.map_err(|_| ApiError::server_unavailable())
+}
+
+pub async fn post<T: DeserializeOwned>(path: &str, body: Value) -> Result<T, ApiError> {
+    answer(path, None, body).await
+}
+
+pub async fn post_signed<T: DeserializeOwned>(path: &str, token: &str, body: Value) -> Result<T, ApiError> {
+    answer(path, Some(token), body).await
 }
 
 pub async fn tell(path: &str, body: Value) -> Result<(), ApiError> {

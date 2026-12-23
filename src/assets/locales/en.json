@@ -254,6 +254,7 @@
 		}
 	},
 	"home-sidebar": {
+		"unread": "Unread news: {{count}}",
 		"label": "Sections",
 		"home": "Home",
 		"news": "News",
@@ -291,6 +292,14 @@
 			"week": "This week",
 			"month": "This month",
 			"earlier": "Earlier"
+		},
+		"unread": "Unread",
+		"saved": "Showing saved news.",
+		"read-all": "Mark all as read",
+		"all-read": "You have read all the news",
+		"pinned": {
+			"read": "Read",
+			"open": "This news is already open"
 		},
 		"more": "Show more",
 		"empty": {

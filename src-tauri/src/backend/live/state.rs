@@ -16,6 +16,12 @@ pub enum LiveStatus {
     ServerUnavailable
 }
 
+impl LiveStatus {
+    pub fn is_offline(self) -> bool {
+        matches!(self, Self::NoConnection | Self::ServerUnavailable)
+    }
+}
+
 impl From<ConnectionError> for LiveStatus {
     fn from(error: ConnectionError) -> Self {
         match error {

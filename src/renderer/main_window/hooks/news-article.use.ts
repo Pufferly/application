@@ -8,6 +8,10 @@ import { Locale } from "@/shared/interfaces/localization.interface";
 
 const loadedArticles = new Map<string, NewsArticle>();
 
+export const rememberArticles = (locale: Locale, articles: NewsArticle[]) => {
+	articles.forEach(article => loadedArticles.set(`${locale}/${article.slug}`, article));
+}
+
 const knownState = (key: string): ArticleState => {
 	const article = loadedArticles.get(key) ?? null;
 	return { article, status: article ? "ready" : "loading" }

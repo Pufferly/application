@@ -1,5 +1,5 @@
 import { NEWS_GROUPS } from "@/renderer/main_window/constants/news.constant";
-import { NewsCard, NewsGroup } from "@/renderer/main_window/interfaces/news.interface";
+import { NewsArticle, NewsCard, NewsGroup } from "@/renderer/main_window/interfaces/news.interface";
 import { Locale } from "@/shared/interfaces/localization.interface";
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -38,4 +38,4 @@ export const newsGroupsOf = (news: NewsCard[], now: Date): NewsGroup[] => {
 		.filter(group => group.news.length > 0);
 }
 
-export const withoutRepeats = (news: NewsCard[]): NewsCard[] => [...new Map(news.map(card => [card.slug, card])).values()];
+export const withoutRepeats = (news: NewsArticle[]): NewsArticle[] => [...new Map(news.map(card => [card.slug, card])).values()];
