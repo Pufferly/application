@@ -1,0 +1,9 @@
+{
+	"title-bar": {
+		"label": "Window",
+		"minimize": "Minimize",
+		"maximize": "Maximize",
+		"restore": "Restore size",
+		"close": "Close"
+	}
+}

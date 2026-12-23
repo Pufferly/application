@@ -1,0 +1,78 @@
+@use "looks";
+
+:root {
+	--font-family-body: "Inter", "Inter Fallback", system-ui, sans-serif;
+	--font-family-code: ui-monospace, "Cascadia Code", Consolas, monospace;
+
+	--base-color-bg-primary: #0A0A0A;
+	--base-color-bg-primary-rgb: 10, 10, 10;
+
+	--base-color-bg-secondary: #111111;
+	--base-color-bg-secondary-rgb: 17, 17, 17;
+
+	--base-color-bg-tertiary: #151515;
+	--base-color-bg-tertiary-rgb: 21, 21, 21;
+	--base-color-bg-tertiary-hover: #272727;
+
+	--base-color-border-light: #FFFFFF1F;
+	--base-color-border-faint: #FFFFFF0D;
+
+	--base-color-text-primary: #FFFFFF;
+	--base-color-text-primary-rgb: 255, 255, 255;
+
+	--base-color-text-secondary: #939393;
+	--base-color-text-secondary-rgb: 147, 147, 147;
+
+	--base-color-text-muted: #616161;
+	--base-color-text-muted-rgb: 97, 97, 97;
+
+	@include looks.usual;
+	@include looks.gradient;
+
+	--base-color-accent-warm: #F5B83D;
+	--base-color-accent-warm-light: #FFD27A;
+
+	--base-color-bubble: #4FC3F7;
+	--base-color-bubble-dark: #2196F3;
+	--base-color-bubble-shine: #B3E5FC;
+
+	--base-color-danger: #D9534F;
+	--base-color-danger-rgb: 217, 83, 79;
+
+	--base-color-success: #43B581;
+	--base-color-success-rgb: 67, 181, 129;
+
+	--base-color-warning: #E0A43A;
+	--base-color-warning-rgb: 224, 164, 58;
+
+	--base-color-window-close: #FE4D5F;
+
+	--base-color-overlay: rgba(0, 0, 0, 0.5);
+	--base-color-overlay-hover: rgba(0, 0, 0, 0.75);
+
+	--base-color-skeleton: #1A1A1A;
+	--base-color-skeleton-shine: #252525;
+
+	--base-shadow-dropdown: 0 6px 16px rgba(0, 0, 0, 0.4);
+	--base-shadow-popup: 0 8px 24px rgba(0, 0, 0, 0.4);
+	--base-shadow-card-hover: 0 6px 14px rgba(0, 0, 0, 0.45);
+	--base-shadow-focus-ring: 0 0 0 2px var(--base-color-bg-primary), 0 0 0 4px var(--base-color-accent-light);
+
+	--border-radius-4px: 4px;
+	--border-radius-8px: 8px;
+	--border-radius-12px: 12px;
+	--border-radius-pill: 40px;
+	--border-radius-round: 50%;
+
+	--spacing-extra-small: 4px;
+	--spacing-small: 8px;
+	--spacing-medium: 12px;
+	--spacing-large: 16px;
+	--spacing-extra-large: 24px;
+	--spacing-page: 32px;
+
+	--ease-out-02s: ease-out 0.2s;
+	--ease-out-strong-02s: cubic-bezier(0.23, 1, 0.32, 1) 0.2s;
+	--ease-in-out-strong-03s: cubic-bezier(0.77, 0, 0.175, 1) 0.3s;
+	--ease-count: cubic-bezier(0.23, 1, 0.32, 1) 1s;
+}

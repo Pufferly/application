@@ -1,0 +1,29 @@
+@mixin usual {
+	--base-color-accent: #0A77FF;
+	--base-color-accent-rgb: 10, 119, 255;
+
+	--base-color-accent-mid: #4095FF;
+	--base-color-accent-light: #77B3FF;
+	--base-color-accent-light-rgb: 119, 179, 255;
+	--base-color-water: #10A4EE;
+	--base-color-water-deep: #0A5AE0;
+}
+
+@mixin winter {
+	--base-color-accent: #2A74C4;
+	--base-color-accent-rgb: 42, 116, 196;
+	--base-color-accent-mid: #4C93DA;
+	--base-color-accent-light: #9FD0F7;
+	--base-color-accent-light-rgb: 159, 208, 247;
+	--base-color-water: #5BB4E8;
+	--base-color-water-deep: #2467B5;
+}
+
+@mixin gradient {
+	--base-gradient-accent: radial-gradient(
+		ellipse at 50% 50%,
+		var(--base-color-accent) 0%,
+		var(--base-color-accent-mid) 50%,
+		var(--base-color-accent-light) 100%
+	);
+}

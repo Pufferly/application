@@ -1,0 +1,57 @@
+.title-bar {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: space-between;
+	height: 36px;
+	padding-left: var(--spacing-medium);
+	background-color: var(--base-color-bg-secondary);
+	user-select: none;
+	cursor: default;
+
+	&__brand {
+		display: flex;
+		align-items: center;
+		gap: var(--spacing-small);
+		font-size: 14px;
+		line-height: 20px;
+	}
+
+	&__name {
+		font-weight: 600;
+	}
+
+	&__version {
+		font-size: 12px;
+		font-weight: 400;
+		color: var(--base-color-text-muted);
+	}
+
+	&__controls {
+		display: flex;
+		height: 100%;
+	}
+
+	&__control {
+		display: grid;
+		place-items: center;
+		width: 46px;
+		height: 100%;
+		border: 0;
+		color: var(--base-color-text-secondary);
+		background-color: transparent;
+		cursor: pointer;
+		transition:
+			color var(--ease-out-02s),
+			background-color var(--ease-out-02s);
+
+		&:hover {
+			color: var(--base-color-text-primary);
+			background-color: rgba(var(--base-color-text-primary-rgb), 0.08);
+		}
+
+		&--close:hover {
+			background-color: var(--base-color-window-close);
+		}
+	}
+}

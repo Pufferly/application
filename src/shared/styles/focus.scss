@@ -1,0 +1,7 @@
+:where(main, footer) :where(a, button, input, textarea, summary) {
+	scroll-margin: 96px 0 16px;
+}
+
+:where(dialog) :where(a, button, input, textarea) {
+	scroll-margin: 0;
+}
