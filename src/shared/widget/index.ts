@@ -2,6 +2,7 @@ export * from "@/shared/widget/base-widget/button/button.widget";
 export * from "@/shared/widget/base-widget/field-error/field-error.widget";
 export * from "@/shared/widget/base-widget/input-floating/input-floating.widget";
 export * from "@/shared/widget/base-widget/tooltip/tooltip.widget";
+export * from "@/shared/widget/base-widget/verification-code/verification-code.widget";
 export * from "@/shared/widget/linear-progress/linear-progress.widget";
 export * from "@/shared/widget/primitive/loader-spinner.widget";
 export * from "@/shared/widget/primitive/logo-mark.widget";

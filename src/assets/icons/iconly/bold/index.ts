@@ -4,3 +4,4 @@ export * from "@/assets/icons/iconly/bold/icons/danger.icon";
 export * from "@/assets/icons/iconly/bold/icons/hide.icon";
 export * from "@/assets/icons/iconly/bold/icons/info-circle.icon";
 export * from "@/assets/icons/iconly/bold/icons/show.icon";
+export * from "@/assets/icons/iconly/bold/icons/tick-circle.icon";

@@ -1,25 +1,30 @@
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
-import { ArrowRightCircleIcon } from "@/assets/icons/iconly/bulk";
 import { ROUTES } from "@/renderer/main_window/constants/routes.constant";
-import { useServiceNotice } from "@/renderer/main_window/hooks/service-notice.use";
+import { useAuthNotice } from "@/renderer/main_window/hooks/auth-notice.use";
+import { useRouteState } from "@/renderer/main_window/hooks/route-state.use";
 import { useSignInForm } from "@/renderer/main_window/hooks/sign-in-form.use";
+import { ForgotPasswordState, SignInState } from "@/renderer/main_window/interfaces/auth-state.interface";
+import { AuthForm } from "@/renderer/main_window/layout/route/auth-route/auth-form.parts";
 import { AuthRoute } from "@/renderer/main_window/layout/route/auth-route/auth-route.parts";
-import styles from "@/renderer/main_window/routes/auth/sign-in/sign-in.module.scss";
-import { SignIn } from "@/renderer/main_window/routes/auth/sign-in/sign-in.parts";
-import { apiErrorText } from "@/renderer/main_window/utils/api-error.util";
 import { NoticeWidget } from "@/renderer/main_window/widget/notice/notice.widget";
 import { PasswordFieldWidget } from "@/renderer/main_window/widget/password-field/password-field.widget";
-import { ButtonWidget, InputFloatingWidget } from "@/shared/widget";
+import { InputFloatingWidget } from "@/shared/widget";
 
 export const SignInRoute = () => {
-	const { t, i18n } = useTranslation();
+	const { t } = useTranslation();
 	const navigate = useNavigate();
-	const { notice, isOffline } = useServiceNotice();
-	const { login, password, error, isLoading, isFilled, changeLogin, changePassword, submit } = useSignInForm();
-	const shownError = isOffline ? null : error;
+	const initial = useRouteState<SignInState>();
+	const initialLogin = initial?.login ?? "";
+	const { login, password, error, isLoading, isFilled, changeLogin, changePassword, submit } = useSignInForm(initialLogin);
+	const { notice, isOffline } = useAuthNotice(error, initial?.isPasswordChanged ? t("sign-in.password-changed") : null);
 	const goBack = useCallback(() => void navigate(ROUTES.auth), [navigate]);
+
+	const openForgotPassword = () => {
+		const state: ForgotPasswordState = { email: login.includes("@") ? login.trim() : "", error: null }
+		void navigate(ROUTES.forgotPassword, { state });
+	}
 
 	return (
 		<AuthRoute.Card
@@ -28,22 +33,18 @@ export const SignInRoute = () => {
 			onBack={goBack}
 		>
 			<div>
-				<NoticeWidget
-					text={shownError ? apiErrorText(t, i18n.language, shownError) : notice}
-					isError={shownError !== null}
-				/>
-				<form
-					className={styles["sign-in__form"]}
-					noValidate
-					onSubmit={event => void submit(event)}
+				<NoticeWidget {...notice} />
+				<AuthForm.Root
+					isReady={isFilled && !isOffline}
+					onSubmit={submit}
 				>
-					<div className={styles["sign-in__fields"]}>
+					<AuthForm.Fields>
 						<InputFloatingWidget
 							label={t("sign-in.login")}
 							name="login"
 							value={login}
 							maxLength={254}
-							isAutoFocused
+							isAutoFocused={!initialLogin}
 							onChange={changeLogin}
 						/>
 						<PasswordFieldWidget
@@ -51,26 +52,29 @@ export const SignInRoute = () => {
 							name="password"
 							value={password}
 							maxLength={128}
+							isAutoFocused={initialLogin !== ""}
 							onChange={changePassword}
 						/>
-					</div>
-					<div className={styles["sign-in__forgot"]}>
-						<SignIn.SoonLink text={t("sign-in.forgot-password")} />
-					</div>
-					<div className={styles["sign-in__footer"]}>
-						<SignIn.SignUpOffer />
-						<ButtonWidget
-							type="submit"
-							text={t("sign-in.submit")}
-							variant="primary"
-							size="medium"
-							icon={ArrowRightCircleIcon}
-							isDisabled={isOffline}
-							isLoading={isLoading}
-							disabledReason={isFilled || isOffline ? undefined : t("sign-in.not-filled")}
+					</AuthForm.Fields>
+					<AuthForm.Aside>
+						<AuthForm.Link
+							text={t("sign-in.forgot-password")}
+							onPress={openForgotPassword}
 						/>
-					</div>
-				</form>
+					</AuthForm.Aside>
+					<AuthForm.Footer>
+						<AuthForm.Switch
+							question={t("sign-in.no-account")}
+							action={t("sign-in.sign-up")}
+						/>
+						<AuthForm.Submit
+							text={t("sign-in.submit")}
+							isOffline={isOffline}
+							isLoading={isLoading}
+							disabledReason={isFilled ? null : t("sign-in.not-filled")}
+						/>
+					</AuthForm.Footer>
+				</AuthForm.Root>
 			</div>
 		</AuthRoute.Card>
 	);

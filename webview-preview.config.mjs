@@ -32,6 +32,11 @@ export default {
 			get_account_state: { isKnown: true, profile: null, ended: null },
 			sign_in: null,
 			sign_out: null,
+			start_password_reset: { resetToken: "preview" },
+			resend_password_reset: null,
+			verify_password_reset: null,
+			complete_password_reset: null,
+			cancel_password_reset: null,
 			get_language: "ru",
 			set_language: null,
 			get_live_state: { status: "online", topics: { maintenance: { isOn: false } } }

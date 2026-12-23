@@ -9,6 +9,11 @@ macro_rules! handler {
             crate::backend::account::sign_in,
             crate::backend::account::sign_out,
             crate::backend::live::get_live_state,
+            crate::backend::password_reset::start_password_reset,
+            crate::backend::password_reset::resend_password_reset,
+            crate::backend::password_reset::verify_password_reset,
+            crate::backend::password_reset::complete_password_reset,
+            crate::backend::password_reset::cancel_password_reset,
             crate::commands::language::get_language,
             crate::commands::language::set_language
         ]

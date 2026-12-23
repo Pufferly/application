@@ -3,6 +3,9 @@ import { ROUTES } from "@/renderer/main_window/constants/routes.constant";
 import { useAccount } from "@/renderer/main_window/context/account.context";
 import { AuthRouteLayout } from "@/renderer/main_window/layout/route/auth-route/auth-route.layout";
 import { AuthStartRoute } from "@/renderer/main_window/routes/auth/auth-start/auth-start.route";
+import { ForgotPasswordRoute } from "@/renderer/main_window/routes/auth/forgot-password/forgot-password.route";
+import { NewPasswordRoute } from "@/renderer/main_window/routes/auth/new-password/new-password.route";
+import { ResetCodeRoute } from "@/renderer/main_window/routes/auth/reset-code/reset-code.route";
 import { SignInRoute } from "@/renderer/main_window/routes/auth/sign-in/sign-in.route";
 import { HomeRoute } from "@/renderer/main_window/routes/home/home.route";
 
@@ -27,6 +30,18 @@ export const AppRoutes = () => {
 						<Route
 							path={ROUTES.signIn}
 							element={<SignInRoute />}
+						/>
+						<Route
+							path={ROUTES.forgotPassword}
+							element={<ForgotPasswordRoute />}
+						/>
+						<Route
+							path={ROUTES.resetCode}
+							element={<ResetCodeRoute />}
+						/>
+						<Route
+							path={ROUTES.newPassword}
+							element={<NewPasswordRoute />}
 						/>
 					</>
 				)}

@@ -74,7 +74,13 @@ $card-width: 520px;
 		font-weight: 500;
 		line-height: 22px;
 		color: var(--base-color-text-secondary);
+		overflow-wrap: anywhere;
 		text-wrap: balance;
+
+		b {
+			font-weight: 600;
+			color: var(--base-color-text-primary);
+		}
 	}
 
 	&__footer {

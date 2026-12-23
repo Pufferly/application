@@ -3,20 +3,18 @@ import { useNavigate } from "react-router";
 import { ElyIcon, MicrosoftIcon } from "@/assets/icons/brand";
 import { ROUTES } from "@/renderer/main_window/constants/routes.constant";
 import { useAccount } from "@/renderer/main_window/context/account.context";
-import { useServiceNotice } from "@/renderer/main_window/hooks/service-notice.use";
+import { useAuthNotice } from "@/renderer/main_window/hooks/auth-notice.use";
 import { AuthRoute } from "@/renderer/main_window/layout/route/auth-route/auth-route.parts";
 import styles from "@/renderer/main_window/routes/auth/auth-start/auth-start.module.scss";
 import { AuthStart } from "@/renderer/main_window/routes/auth/auth-start/auth-start.parts";
-import { apiErrorText } from "@/renderer/main_window/utils/api-error.util";
 import { NoticeWidget } from "@/renderer/main_window/widget/notice/notice.widget";
 import { LogoMarkWidget } from "@/shared/widget";
 
 export const AuthStartRoute = () => {
-	const { t, i18n } = useTranslation();
+	const { t } = useTranslation();
 	const navigate = useNavigate();
 	const { ended } = useAccount();
-	const { notice, isOffline } = useServiceNotice();
-	const shownError = isOffline ? null : ended;
+	const { notice, isOffline } = useAuthNotice(ended);
 
 	return (
 		<AuthRoute.Card
@@ -24,10 +22,7 @@ export const AuthStartRoute = () => {
 			text={t("auth-start.text")}
 		>
 			<div>
-				<NoticeWidget
-					text={shownError ? apiErrorText(t, i18n.language, shownError) : notice}
-					isError={shownError !== null}
-				/>
+				<NoticeWidget {...notice} />
 				<div className={styles["options"]}>
 					<AuthStart.Option
 						icon={<LogoMarkWidget size={24} />}

@@ -1,0 +1,26 @@
+.resend-code {
+	display: flex;
+	justify-content: center;
+	margin-top: var(--spacing-medium);
+
+	&__button {
+		padding: 0;
+		border: 0;
+		font-size: 14px;
+		font-variant-numeric: tabular-nums;
+		line-height: 20px;
+		color: var(--base-color-text-secondary);
+		background-color: transparent;
+		cursor: pointer;
+		transition: color var(--ease-out-02s);
+
+		&:hover {
+			color: var(--base-color-text-primary);
+		}
+
+		&[aria-disabled="true"] {
+			color: var(--base-color-text-muted);
+			cursor: default;
+		}
+	}
+}

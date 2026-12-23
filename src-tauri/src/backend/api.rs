@@ -68,6 +68,10 @@ pub async fn post<T: DeserializeOwned>(path: &str, body: Value) -> Result<T, Api
     response.json().await.map_err(|_| ApiError::server_unavailable())
 }
 
+pub async fn tell(path: &str, body: Value) -> Result<(), ApiError> {
+    send(Method::POST, path, None, Some(body)).await.map(|_| ())
+}
+
 pub async fn notify(path: &str, token: &str) -> Result<(), ApiError> {
     send(Method::POST, path, Some(token), None).await.map(|_| ())
 }

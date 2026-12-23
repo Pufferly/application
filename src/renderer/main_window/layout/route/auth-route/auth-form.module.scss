@@ -1,8 +1,6 @@
-.sign-in {
-	&__form {
-		display: flex;
-		flex-direction: column;
-	}
+.auth-form {
+	display: flex;
+	flex-direction: column;
 
 	&__fields {
 		display: flex;
@@ -10,7 +8,7 @@
 		gap: var(--spacing-small);
 	}
 
-	&__forgot {
+	&__aside {
 		display: flex;
 		justify-content: flex-end;
 		margin-top: var(--spacing-small);
@@ -24,7 +22,7 @@
 		margin-top: var(--spacing-extra-large);
 	}
 
-	&__offer {
+	&__switch {
 		display: flex;
 		flex-direction: column;
 		align-items: flex-start;
@@ -45,12 +43,6 @@
 
 		&:hover {
 			color: var(--base-color-text-primary);
-		}
-
-		&--underlined {
-			@extend .sign-in__link;
-
-			text-decoration: underline;
 		}
 
 		&[aria-disabled="true"] {

@@ -1,6 +1,7 @@
 pub mod account;
 mod api;
 mod connection;
+pub mod password_reset;
 pub mod live;
 
 pub use connection::{ConnectionError, check};

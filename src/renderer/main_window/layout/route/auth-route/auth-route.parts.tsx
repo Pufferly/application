@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { PropsWithChildren, useId } from "react";
+import { PropsWithChildren, ReactNode, useId } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { ArrowLeft2Icon } from "@/assets/icons/iconly/bold";
 import { fadeSlideYAnimated } from "@/renderer/main_window/animated/fade-slide-y.animated";
@@ -13,7 +13,7 @@ import { TitleWidget, TooltipWidget } from "@/shared/widget";
 
 type CardProps = PropsWithChildren<{
 	title: string;
-	text: string;
+	text: ReactNode;
 	onBack?: () => void;
 }>
 
