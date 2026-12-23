@@ -4,7 +4,21 @@
 		"minimize": "Свернуть",
 		"maximize": "Развернуть",
 		"restore": "Вернуть размер",
-		"close": "Закрыть"
+		"close": "Закрыть",
+		"badge": {
+			"no-connection": {
+				"label": "Offline",
+				"hint": "Нет подключения к интернету. Доступны скачанные сборки."
+			},
+			"server-unavailable": {
+				"label": "Offline",
+				"hint": "Нет связи с сервером Pufferly. Скачанные сборки работают."
+			},
+			"maintenance": {
+				"label": "Идут работы",
+				"hint": "Сервер Pufferly на обслуживании. Скачанные сборки работают."
+			}
+		}
 	},
 	"auth-start": {
 		"title": "Добро пожаловать",

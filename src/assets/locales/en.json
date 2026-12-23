@@ -4,7 +4,21 @@
 		"minimize": "Minimize",
 		"maximize": "Maximize",
 		"restore": "Restore size",
-		"close": "Close"
+		"close": "Close",
+		"badge": {
+			"no-connection": {
+				"label": "Offline",
+				"hint": "No internet connection. Downloaded instances are available."
+			},
+			"server-unavailable": {
+				"label": "Offline",
+				"hint": "Can’t reach the Pufferly server. Downloaded instances work."
+			},
+			"maintenance": {
+				"label": "Maintenance",
+				"hint": "The Pufferly server is under maintenance. Downloaded instances work."
+			}
+		}
 	},
 	"auth-start": {
 		"title": "Welcome",

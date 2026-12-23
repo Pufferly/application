@@ -28,6 +28,39 @@
 		color: var(--base-color-text-muted);
 	}
 
+	&__badge-place {
+		display: flex;
+		margin-left: var(--spacing-extra-small);
+		-webkit-app-region: no-drag;
+	}
+
+	&__badge {
+		display: flex;
+		align-items: center;
+		gap: var(--spacing-small);
+		height: 22px;
+		padding: 0 var(--spacing-small);
+		border-radius: var(--border-radius-8px);
+		font-size: 12px;
+		font-weight: 600;
+		line-height: 16px;
+		white-space: nowrap;
+		color: var(--base-color-text-secondary);
+		background-color: rgba(var(--base-color-text-primary-rgb), 0.06);
+	}
+
+	&__badge-dot {
+		flex-shrink: 0;
+		width: 6px;
+		height: 6px;
+		border-radius: var(--border-radius-round);
+		background-color: var(--base-color-text-muted);
+
+		&--maintenance {
+			background-color: var(--base-color-warning);
+		}
+	}
+
 	&__controls {
 		display: flex;
 		height: 100%;

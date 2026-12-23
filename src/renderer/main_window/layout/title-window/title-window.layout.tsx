@@ -1,12 +1,16 @@
 import clsx from "clsx";
+import { AnimatePresence, motion } from "framer-motion";
 import { ComponentType } from "react";
 import { useTranslation } from "react-i18next";
 import { windowApi } from "@/api/window.api";
 import { CloseIcon, MaximizeIcon, MinimizeIcon, RestoreIcon } from "@/assets/icons/custom";
+import { fadeRiseAnimated } from "@/renderer/main_window/animated/fade-rise.animated";
+import { useServiceStatus } from "@/renderer/main_window/hooks/service-status.use";
 import { useMaximized } from "@/renderer/main_window/hooks/title-window/maximized.use";
+import { ServiceStatus } from "@/renderer/main_window/interfaces/live.interface";
 import styles from "@/renderer/main_window/layout/title-window/title-window.module.scss";
 import { VERSION } from "@/shared/constants/version.constant";
-import { LogoMarkWidget, WholePixelText } from "@/shared/widget";
+import { LogoMarkWidget, TooltipWidget, WholePixelText } from "@/shared/widget";
 
 interface ControlProps {
 	icon: ComponentType<{ size?: number }>;
@@ -35,9 +39,32 @@ const Control = ({ icon: Icon, size, label, isClose = false, onPress }: ControlP
 
 Control.displayName = "TitleWindow.Control";
 
+const Badge = ({ status }: { status: ServiceStatus }) => {
+	const { t } = useTranslation();
+
+	return (
+		<TooltipWidget text={t(`title-window.badge.${status}.hint`)}>
+			<span className={styles["title-window__badge"]}>
+				<span
+					className={clsx(
+						styles["title-window__badge-dot"],
+						{
+							[styles["title-window__badge-dot--maintenance"]]: status === "maintenance"
+						}
+					)}
+				/>
+				<WholePixelText>{t(`title-window.badge.${status}.label`)}</WholePixelText>
+			</span>
+		</TooltipWidget>
+	);
+}
+
+Badge.displayName = "TitleWindow.Badge";
+
 export const TitleWindowLayout = () => {
 	const { t } = useTranslation();
 	const isMaximized = useMaximized();
+	const status = useServiceStatus();
 
 	return (
 		<header
@@ -50,7 +77,22 @@ export const TitleWindowLayout = () => {
 				<span className={styles["title-window__name"]}>
 					<WholePixelText>Pufferly</WholePixelText>
 				</span>
-				<span className={styles["title-window__version"]}>{VERSION}</span>
+				<span className={styles["title-window__version"]}>
+					<WholePixelText>{VERSION}</WholePixelText>
+				</span>
+				<AnimatePresence initial={false}>
+					{status && (
+						<motion.span
+							variants={fadeRiseAnimated}
+							initial="initial"
+							animate="animate"
+							exit="exit"
+							className={styles["title-window__badge-place"]}
+						>
+							<Badge status={status} />
+						</motion.span>
+					)}
+				</AnimatePresence>
 			</div>
 			<div
 				role="group"
