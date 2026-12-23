@@ -8,7 +8,20 @@
 	},
 	"auth-start": {
 		"title": "Ласкаво просимо",
-		"text": "Виберіть, як увійти в Pufferly."
+		"text": "Виберіть, як увійти в Pufferly.",
+		"pufferly": {
+			"title": "Акаунт Pufferly",
+			"text": "Вхід за поштою або ніком"
+		},
+		"microsoft": {
+			"title": "Акаунт Microsoft",
+			"text": "Якщо Minecraft куплено в Mojang"
+		},
+		"ely": {
+			"title": "Акаунт Ely.by",
+			"text": "Для серверів з Ely.by",
+			"soon": "Незабаром"
+		}
 	},
 	"bootstrap": {
 		"label": "Запуск лаунчера",

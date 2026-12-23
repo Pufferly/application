@@ -1,0 +1,113 @@
+.options {
+	display: grid;
+	gap: var(--spacing-medium);
+}
+
+.option {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: var(--spacing-large);
+	width: 100%;
+	min-height: 68px;
+	padding: var(--spacing-medium) var(--spacing-large);
+	border: 1px solid transparent;
+	border-radius: var(--border-radius-12px);
+	text-align: left;
+	cursor: pointer;
+	transition: background-color var(--ease-out-02s), border-color var(--ease-out-02s), transform var(--ease-out-strong-02s);
+	will-change: transform;
+
+	&:active {
+		transform: scale(0.98);
+	}
+
+	&--primary {
+		background: var(--base-gradient-accent) border-box;
+
+		&::before {
+			position: absolute;
+			inset: -1px;
+			border-radius: inherit;
+			background-color: var(--base-color-text-primary);
+			opacity: 0;
+			pointer-events: none;
+			transition: opacity var(--ease-out-02s);
+			content: "";
+		}
+
+		&:hover::before {
+			opacity: 0.08;
+		}
+	}
+
+	&--secondary {
+		border-color: var(--base-color-border-faint);
+		background-color: rgba(var(--base-color-text-primary-rgb), 0.04);
+
+		&:hover {
+			border-color: var(--base-color-border-light);
+			background-color: rgba(var(--base-color-text-primary-rgb), 0.08);
+		}
+	}
+
+	&--disabled {
+		opacity: 0.4;
+		cursor: not-allowed;
+
+		&:hover {
+			border-color: var(--base-color-border-faint);
+			background-color: rgba(var(--base-color-text-primary-rgb), 0.04);
+		}
+
+		&:active {
+			transform: none;
+		}
+	}
+
+	&__icon {
+		display: flex;
+		flex-shrink: 0;
+		align-items: center;
+		justify-content: center;
+		width: 40px;
+		height: 40px;
+		border-radius: var(--border-radius-8px);
+		overflow: hidden;
+
+		&--dark {
+			background-color: var(--base-color-bg-primary);
+		}
+
+		&--light {
+			background-color: var(--base-color-text-primary);
+		}
+	}
+
+	&__texts {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		min-width: 0;
+	}
+
+	&__title {
+		font-size: 16px;
+		font-weight: 600;
+		line-height: 22px;
+	}
+
+	&__text {
+		font-size: 14px;
+		line-height: 20px;
+		color: var(--base-color-text-secondary);
+	}
+
+	&--primary &__title {
+		text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+	}
+
+	&--primary &__text {
+		color: rgba(var(--base-color-text-primary-rgb), 0.85);
+	}
+}

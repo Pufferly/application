@@ -8,7 +8,20 @@
 	},
 	"auth-start": {
 		"title": "Welcome",
-		"text": "Choose how to sign in to Pufferly."
+		"text": "Choose how to sign in to Pufferly.",
+		"pufferly": {
+			"title": "Pufferly account",
+			"text": "Sign in with email or nickname"
+		},
+		"microsoft": {
+			"title": "Microsoft account",
+			"text": "If you bought Minecraft from Mojang"
+		},
+		"ely": {
+			"title": "Ely.by account",
+			"text": "For servers with Ely.by",
+			"soon": "Coming soon"
+		}
 	},
 	"bootstrap": {
 		"label": "Starting the launcher",
