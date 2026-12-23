@@ -11,9 +11,9 @@ import { SignUpState } from "@/renderer/main_window/interfaces/auth-state.interf
 import { SignUpField } from "@/renderer/main_window/interfaces/sign-up.interface";
 import { AuthForm } from "@/renderer/main_window/layout/route/auth-route/auth-form.parts";
 import { AuthRoute } from "@/renderer/main_window/layout/route/auth-route/auth-route.parts";
-import { SignUp } from "@/renderer/main_window/routes/auth/sign-up/sign-up.parts";
 import { NoticeWidget } from "@/renderer/main_window/widget/notice/notice.widget";
 import { PasswordFieldWidget } from "@/renderer/main_window/widget/password-field/password-field.widget";
+import { TermsWidget } from "@/renderer/main_window/widget/terms/terms.widget";
 import { InputFloatingWidget } from "@/shared/widget";
 
 export const SignUpRoute = () => {
@@ -70,7 +70,8 @@ export const SignUpRoute = () => {
 							maxLength={NEW_PASSWORD_LENGTH}
 						/>
 					</AuthForm.Fields>
-					<SignUp.Terms
+					<TermsWidget
+						text="terms.accept"
 						isAccepted={isAccepted}
 						onChange={accept}
 					/>

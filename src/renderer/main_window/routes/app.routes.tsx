@@ -4,6 +4,8 @@ import { useAccount } from "@/renderer/main_window/context/account.context";
 import { AuthRouteLayout } from "@/renderer/main_window/layout/route/auth-route/auth-route.layout";
 import { AuthStartRoute } from "@/renderer/main_window/routes/auth/auth-start/auth-start.route";
 import { ForgotPasswordRoute } from "@/renderer/main_window/routes/auth/forgot-password/forgot-password.route";
+import { MicrosoftRoute } from "@/renderer/main_window/routes/auth/microsoft/microsoft.route";
+import { MicrosoftSignUpRoute } from "@/renderer/main_window/routes/auth/microsoft-sign-up/microsoft-sign-up.route";
 import { NewPasswordRoute } from "@/renderer/main_window/routes/auth/new-password/new-password.route";
 import { ResetCodeRoute } from "@/renderer/main_window/routes/auth/reset-code/reset-code.route";
 import { SignInRoute } from "@/renderer/main_window/routes/auth/sign-in/sign-in.route";
@@ -52,6 +54,14 @@ export const AppRoutes = () => {
 						<Route
 							path={ROUTES.signUpCode}
 							element={<SignUpCodeRoute />}
+						/>
+						<Route
+							path={ROUTES.microsoft}
+							element={<MicrosoftRoute />}
+						/>
+						<Route
+							path={ROUTES.microsoftSignUp}
+							element={<MicrosoftSignUpRoute />}
 						/>
 					</>
 				)}

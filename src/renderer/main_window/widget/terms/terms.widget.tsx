@@ -1,10 +1,17 @@
 import { Trans, useTranslation } from "react-i18next";
-import styles from "@/renderer/main_window/routes/auth/sign-up/sign-up.module.scss";
+import { MIN_AGE } from "@/renderer/main_window/constants/sign-up.constant";
 import { legalUrl } from "@/renderer/main_window/utils/legal-links.util";
+import styles from "@/renderer/main_window/widget/terms/terms.module.scss";
 import { Locale } from "@/shared/interfaces/localization.interface";
 import { CheckboxWidget } from "@/shared/widget";
 
-const Terms = ({ isAccepted, onChange }: { isAccepted: boolean; onChange: (isAccepted: boolean) => void }) => {
+interface TermsWidgetProps {
+	text: "terms.accept" | "terms.accept-with-age";
+	isAccepted: boolean;
+	onChange: (isAccepted: boolean) => void;
+}
+
+export const TermsWidget = ({ text, isAccepted, onChange }: TermsWidgetProps) => {
 	const { t, i18n } = useTranslation();
 	const locale = i18n.language as Locale;
 
@@ -17,14 +24,15 @@ const Terms = ({ isAccepted, onChange }: { isAccepted: boolean; onChange: (isAcc
 	);
 
 	return (
-		<div className={styles["sign-up__terms"]}>
+		<div className={styles["terms"]}>
 			<CheckboxWidget
 				isChecked={isAccepted}
 				onChange={onChange}
 			>
 				<Trans
 					t={t}
-					i18nKey="sign-up.terms"
+					i18nKey={text}
+					values={{ age: MIN_AGE }}
 					components={{ terms: linkTo("terms"), privacy: linkTo("privacy") }}
 				/>
 			</CheckboxWidget>
@@ -32,6 +40,4 @@ const Terms = ({ isAccepted, onChange }: { isAccepted: boolean; onChange: (isAcc
 	);
 }
 
-Terms.displayName = "SignUp.Terms";
-
-export const SignUp = { Terms }
+TermsWidget.displayName = "TermsWidget";

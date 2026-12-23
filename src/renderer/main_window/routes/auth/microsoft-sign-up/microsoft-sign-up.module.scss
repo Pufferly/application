@@ -1,0 +1,31 @@
+.player {
+	display: flex;
+	gap: var(--spacing-large);
+	align-items: center;
+	padding: var(--spacing-large);
+	border: 1px solid var(--base-color-border-faint);
+	border-radius: var(--border-radius-12px);
+	background-color: rgba(var(--base-color-text-primary-rgb), 0.04);
+
+	&__texts {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		min-width: 0;
+	}
+
+	&__name {
+		font-size: 16px;
+		font-weight: 600;
+		line-height: 22px;
+	}
+
+	&__email {
+		font-size: 14px;
+		line-height: 20px;
+		color: var(--base-color-text-secondary);
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		overflow: hidden;
+	}
+}

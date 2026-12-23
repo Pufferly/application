@@ -3,10 +3,11 @@ import { useTranslation } from "react-i18next";
 import { signUpApi } from "@/api/sign-up.api";
 import { RESEND_DELAY } from "@/renderer/main_window/constants/auth.constant";
 import { ROUTES } from "@/renderer/main_window/constants/routes.constant";
-import { EMPTY_DRAFT, TERMS_VERSION } from "@/renderer/main_window/constants/sign-up.constant";
+import { ACCOUNT_LOCALES, EMPTY_DRAFT } from "@/renderer/main_window/constants/sign-up.constant";
 import { useAuthRequest } from "@/renderer/main_window/hooks/auth-request.use";
 import { useNicknameCheck } from "@/renderer/main_window/hooks/nickname-check.use";
 import { useRouteNavigate } from "@/renderer/main_window/hooks/route-navigate.use";
+import { useTerms } from "@/renderer/main_window/hooks/terms.use";
 import { ApiError } from "@/renderer/main_window/interfaces/api-error.interface";
 import { SignUpCodeState, SignUpState } from "@/renderer/main_window/interfaces/auth-state.interface";
 import { SignUpErrors, SignUpField, SignUpValues } from "@/renderer/main_window/interfaces/sign-up.interface";
@@ -14,8 +15,6 @@ import { formatBirthDate, isoDateOf } from "@/renderer/main_window/utils/birth-d
 import { secondsAfter } from "@/renderer/main_window/utils/countdown.util";
 import { birthDateErrorOf, emailErrorOf, nicknameErrorOf, passwordErrorOf } from "@/renderer/main_window/utils/field-errors.util";
 import { Locale } from "@/shared/interfaces/localization.interface";
-
-const MAIL_LOCALES: Record<Locale, string> = { en: "en_US", ru: "ru_RU", uk: "uk_UA" }
 
 const errorsOf = ({ email, nickname, birthDate, password }: SignUpValues): SignUpErrors => ({
 	email: emailErrorOf(email),
@@ -38,8 +37,7 @@ export const useSignUpForm = (initial: SignUpState | null) => {
 	const navigate = useRouteNavigate();
 	const [values, setValues] = useState<SignUpValues>({ ...EMPTY_DRAFT, ...initial?.draft, password: "" });
 	const [errors, setErrors] = useState(() => fieldErrorsFrom(initial?.error?.code));
-	const [termsVersion, setTermsVersion] = useState(TERMS_VERSION);
-	const [isAccepted, setIsAccepted] = useState(false);
+	const { termsVersion, isAccepted, setIsAccepted, askAgain } = useTerms();
 	const { error, setError, isLoading, send } = useAuthRequest(isFieldError(initial?.error?.code) ? null : initial?.error);
 	const isNicknameTaken = useNicknameCheck(values.nickname.trim());
 
@@ -51,7 +49,7 @@ export const useSignUpForm = (initial: SignUpState | null) => {
 			nickname,
 			password: values.password,
 			birthDate: isoDateOf(values.birthDate) ?? "",
-			locale: MAIL_LOCALES[i18n.language as Locale],
+			locale: ACCOUNT_LOCALES[i18n.language as Locale],
 			termsVersion
 		});
 		const draft = { email, nickname, birthDate: values.birthDate }
@@ -64,10 +62,7 @@ export const useSignUpForm = (initial: SignUpState | null) => {
 			setErrors(fieldErrorsFrom(problem.code));
 			return;
 		}
-		if (problem.code === "terms-outdated" && problem.version) {
-			setTermsVersion(problem.version);
-			setIsAccepted(false);
-		}
+		askAgain(problem);
 		setError(problem);
 	}
 

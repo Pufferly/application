@@ -42,6 +42,12 @@ export default {
 			resend_sign_up: null,
 			verify_sign_up: null,
 			cancel_sign_up: null,
+			start_microsoft_sign_in: { userCode: "K7QM2XPA" },
+			open_microsoft_page: null,
+			wait_microsoft_sign_in: null,
+			finish_microsoft_sign_in: { name: "Notch_fan", email: "notch.fan@outlook.com", skinUrl: null },
+			sign_up_with_microsoft: null,
+			cancel_microsoft_sign_in: null,
 			get_language: "ru",
 			set_language: null,
 			get_live_state: { status: "online", topics: { maintenance: { isOn: false } } }

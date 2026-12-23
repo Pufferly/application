@@ -20,7 +20,13 @@ macro_rules! handler {
             crate::backend::sign_up::verify_sign_up,
             crate::backend::sign_up::cancel_sign_up,
             crate::commands::language::get_language,
-            crate::commands::language::set_language
+            crate::commands::language::set_language,
+            crate::microsoft::sign_in::start_microsoft_sign_in,
+            crate::microsoft::sign_in::open_microsoft_page,
+            crate::microsoft::sign_in::wait_microsoft_sign_in,
+            crate::microsoft::sign_in::finish_microsoft_sign_in,
+            crate::microsoft::sign_in::sign_up_with_microsoft,
+            crate::microsoft::sign_in::cancel_microsoft_sign_in
         ]
     };
 }

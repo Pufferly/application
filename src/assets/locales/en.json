@@ -112,6 +112,10 @@
 		"mismatch": "The passwords don’t match",
 		"changed-mind": "Changed your mind?"
 	},
+	"terms": {
+		"accept": "I accept the <terms>Terms</terms> and the <privacy>Privacy Policy</privacy>",
+		"accept-with-age": "I am {{age}} or older and accept the <terms>Terms</terms> and the <privacy>Privacy Policy</privacy>"
+	},
 	"sign-up": {
 		"title": "Create an account",
 		"text": "Email, nickname and password. It takes a minute.",
@@ -120,7 +124,6 @@
 		"birth-date": "Date of birth",
 		"birth-date-hint": "DD.MM.YYYY",
 		"password": "Password",
-		"terms": "I accept the <terms>Terms</terms> and the <privacy>Privacy Policy</privacy>",
 		"have-account": "Already have an account?",
 		"sign-in": "Sign in",
 		"submit": "Create account",
@@ -133,6 +136,26 @@
 		"question": "Wrong email?",
 		"action": "Fix it",
 		"submit": "Confirm"
+	},
+	"microsoft": {
+		"title": "Sign in with Microsoft",
+		"text": "Open the Microsoft page, paste the code and confirm the sign-in.",
+		"loading": "Getting a code from Microsoft…",
+		"signing": "Signing in…",
+		"code": "Your code",
+		"copy": "Copy code",
+		"copied": "Copied",
+		"open": "Open the page",
+		"waiting": "Waiting for confirmation…",
+		"retry": "Try again",
+		"new-code": "Get a new code",
+		"other-account": "Another account"
+	},
+	"microsoft-sign-up": {
+		"title": "New account",
+		"text": "This account is not in Pufferly yet. Accept the terms to create it.",
+		"question": "Wrong account?",
+		"other-way": "Sign in another way"
 	},
 	"bootstrap": {
 		"label": "Starting the launcher",
@@ -178,7 +201,22 @@
 		"reset-expired": "This code is no longer valid. Request a new one.",
 		"sign-up-expired": "This code is no longer valid. Create the account again.",
 		"terms-outdated": "The terms have changed. Read and accept them again.",
-		"email-taken": "There is already an account with this email. Sign in or reset the password."
+		"email-taken": "There is already an account with this email. Sign in or reset the password.",
+		"account-created": "Account created, but the sign-in did not work. Try again.",
+		"microsoft-late": "More than 15 minutes have passed. Try signing in again.",
+		"microsoft-unavailable": "Signing in with Microsoft is not available yet.",
+		"microsoft-down": "Microsoft is not responding. Try again later.",
+		"microsoft-declined": "The sign-in was cancelled on the Microsoft page.",
+		"microsoft-expired": "The code has expired. Get a new one.",
+		"microsoft-rejected": "Microsoft did not confirm the sign-in. Try again.",
+		"mojang-unavailable": "Mojang is not responding. Try again later.",
+		"minecraft-refused": "Mojang refused the sign-in. Check that multiplayer is allowed in the Xbox settings.",
+		"minecraft-not-owned": "This account has no Minecraft: Java Edition. Use another one.",
+		"xbox-banned": "This Xbox account is banned. Use another one.",
+		"xbox-child": "This is a child account. An adult has to add it to a Microsoft family group.",
+		"xbox-country": "Xbox is not available in this account's country. Use another one.",
+		"xbox-no-account": "This account has no Xbox profile. Create one at xbox.com or use another account.",
+		"minecraft-not-owned-email": "{{email}} has no Minecraft: Java Edition. Use another account."
 	},
 	"home": {
 		"signed-in": "You are signed in to Pufferly.",

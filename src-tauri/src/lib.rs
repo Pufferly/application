@@ -1,12 +1,14 @@
 mod application;
 mod backend;
 mod commands;
+mod microsoft;
 
 use application::ui::window::navigation;
 use application::ui::window::restore::Restore;
 use application::ui::{bootstrap_window, platform, tray, windows};
 use backend::account::Account;
 use backend::live::Live;
+use microsoft::sign_in::Microsoft;
 use tauri::Manager;
 use tauri::webview::PageLoadEvent;
 
@@ -21,6 +23,7 @@ pub fn run() {
         .manage(Restore::default())
         .manage(Live::default())
         .manage(Account::default())
+        .manage(Microsoft::default())
         .invoke_handler(commands::handler::handler!())
         .setup(|app| {
             platform::text_rendering::use_grayscale_antialiasing();

@@ -1,5 +1,5 @@
 pub mod account;
-mod api;
+pub mod api;
 mod connection;
 pub mod password_reset;
 pub mod sign_up;

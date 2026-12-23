@@ -1,14 +1,19 @@
 import { TFunction } from "i18next";
 import { ApiError } from "@/renderer/main_window/interfaces/api-error.interface";
 
-const KNOWN = ["invalid-credentials", "no-connection", "maintenance", "switched-off", "unauthorized", "reset-expired", "sign-up-expired", "terms-outdated", "email-taken"];
+const KNOWN = [
+	"invalid-credentials", "no-connection", "maintenance", "switched-off", "unauthorized", "reset-expired", "sign-up-expired", "terms-outdated", "email-taken",
+	"account-created", "microsoft-late", "microsoft-unavailable", "microsoft-down", "microsoft-declined", "microsoft-expired", "microsoft-rejected",
+	"mojang-unavailable", "minecraft-refused", "minecraft-not-owned", "xbox-banned", "xbox-child", "xbox-country", "xbox-no-account"
+];
 
 export const apiErrorOf = (error: unknown): ApiError => (
 	typeof error === "object" && error !== null && "code" in error ? error as ApiError : { code: "server-unavailable" }
 );
 
-export const apiErrorText = (t: TFunction, language: string, { code, retryAfter, attemptsLeft, until, reason }: ApiError): string => {
+export const apiErrorText = (t: TFunction, language: string, { code, retryAfter, attemptsLeft, until, reason, email }: ApiError): string => {
 	if (code === "invalid-input") return t("errors.invalid-credentials");
+	if (code === "minecraft-not-owned" && email) return t("errors.minecraft-not-owned-email", { email });
 	if (code === "wrong-code" && attemptsLeft) return t("errors.wrong-code", { left: attemptsLeft });
 	if (code === "wrong-code" || code === "too-many-attempts" && !retryAfter) return t("errors.no-attempts");
 	if (code === "too-many-attempts" && retryAfter) return t("errors.too-many-attempts", { minutes: Math.ceil(retryAfter / 60) });

@@ -6,12 +6,14 @@ export const useRouteNavigate = () => {
 	const { pathname } = useLocation();
 	const [ownPathname] = useState(pathname);
 	const hasLeftRef = useRef(false);
+	const navigateRef = useRef(navigate);
 
 	useLayoutEffect(() => {
+		navigateRef.current = navigate;
 		if (pathname !== ownPathname) hasLeftRef.current = true;
-	}, [pathname, ownPathname]);
+	}, [navigate, pathname, ownPathname]);
 
 	return useCallback((to: string, options?: NavigateOptions) => {
-		if (!hasLeftRef.current) void navigate(to, options);
-	}, [navigate]);
+		if (!hasLeftRef.current) void navigateRef.current(to, options);
+	}, []);
 }

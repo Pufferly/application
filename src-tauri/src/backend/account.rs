@@ -1,6 +1,6 @@
 use super::api::{self, ApiError};
 use crate::application::storage::profile::{self, Profile};
-use crate::application::storage::token;
+use crate::application::storage::token::{self, Secret};
 use crate::application::ui::windows;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -74,7 +74,8 @@ async fn forget(app: &AppHandle, ended: Option<ApiError>) {
     app.state::<Account>().token.send_replace(None);
     show(app, AccountState { ended, ..Default::default() });
     profile::remove(app);
-    token::remove(app).await;
+    token::remove(app, Secret::Account).await;
+    token::remove(app, Secret::Microsoft).await;
 }
 
 pub async fn confirm(app: AppHandle, token: String) {
@@ -99,7 +100,7 @@ pub async fn end(app: AppHandle, token: String, error: ApiError) {
 }
 
 pub async fn restore(app: &AppHandle) {
-    let (token, profile) = token::read(app).await.zip(profile::read(app)).unzip();
+    let (token, profile) = token::read(app, Secret::Account).await.zip(profile::read(app)).unzip();
     show(app, AccountState { profile, ..Default::default() });
     app.state::<Account>().token.send_replace(token);
 }
@@ -117,7 +118,7 @@ pub async fn open(app: &AppHandle, token: String) -> Result<(), ApiError> {
             return Err(error);
         }
     };
-    token::save(app, token.clone()).await;
+    token::save(app, Secret::Account, token.clone()).await;
     show_signed_in(app, profile);
     app.state::<Account>().token.send_replace(Some(token));
     Ok(())

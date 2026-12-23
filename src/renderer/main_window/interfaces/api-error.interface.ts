@@ -4,5 +4,6 @@ export interface ApiError {
 	attemptsLeft?: number;
 	until?: number | null;
 	version?: string;
+	email?: string;
 	reason?: string | null;
 }

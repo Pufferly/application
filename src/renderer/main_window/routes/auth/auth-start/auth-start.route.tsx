@@ -39,6 +39,7 @@ export const AuthStartRoute = () => {
 						title={t("auth-start.microsoft.title")}
 						text={t("auth-start.microsoft.text")}
 						isDisabled={isOffline}
+						onPress={() => void navigate(ROUTES.microsoft)}
 					/>
 					<AuthStart.Option
 						icon={<ElyIcon size={40} />}

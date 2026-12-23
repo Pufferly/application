@@ -10,13 +10,13 @@ export const useAsyncLoading = () => {
 	const isLoadingRef = useRef(false);
 	const [isLoading, setIsLoading] = useState(false);
 
-	const load = useCallback(async (action: () => Promise<void>) => {
-		if (isLoadingRef.current) return;
+	const load = useCallback(async <Result>(action: () => Promise<Result>): Promise<Result | undefined> => {
+		if (isLoadingRef.current) return undefined;
 		isLoadingRef.current = true;
 		setIsLoading(true);
 		const shortest = delay(SHORTEST_LOADING);
 		try {
-			await action();
+			return await action();
 		} finally {
 			await shortest;
 			isLoadingRef.current = false;

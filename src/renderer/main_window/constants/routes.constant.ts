@@ -6,5 +6,7 @@ export const ROUTES = {
 	resetCode: "/auth/reset-code",
 	newPassword: "/auth/new-password",
 	signUp: "/auth/sign-up",
-	signUpCode: "/auth/sign-up-code"
+	signUpCode: "/auth/sign-up-code",
+	microsoft: "/auth/microsoft",
+	microsoftSignUp: "/auth/microsoft-sign-up"
 }

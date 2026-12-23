@@ -1,0 +1,28 @@
+$size: 48px;
+
+.player-head {
+	position: relative;
+	flex-shrink: 0;
+	width: $size;
+	height: $size;
+	border-radius: var(--border-radius-8px);
+	background-color: var(--base-color-skeleton);
+	overflow: hidden;
+
+	&__face,
+	&__hat {
+		position: absolute;
+		top: -$size;
+		width: $size * 8;
+		max-width: none;
+		image-rendering: pixelated;
+	}
+
+	&__face {
+		left: -$size;
+	}
+
+	&__hat {
+		left: $size * -5;
+	}
+}
