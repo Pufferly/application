@@ -23,7 +23,7 @@ impl Stage {
     fn progress(self) -> u8 {
         match self {
             Self::Starting => 0,
-            Self::ServerConnecting => 60,
+            Self::ServerConnecting => 85,
             Self::Opening => 100
         }
     }

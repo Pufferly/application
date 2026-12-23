@@ -16,12 +16,12 @@ const showStage = (stage, progress, error = null) => [`js:__webviewPreview.emit(
 export default {
 	baseUrl: "http://localhost:5171",
 	server: {
-		command: "node node_modules/vite/bin/vite.js --port 5171 --strictPort",
+		command: "node node_modules/vite/bin/vite.js --port 5171 --strictPort --bypass-lock",
 		port: 5171
 	},
 	tauri: {
 		commands: {
-			get_bootstrap_state: { stage: "server-connecting", progress: 60, error: null },
+			get_bootstrap_state: { stage: "server-connecting", progress: 85, error: null },
 			retry_bootstrap: null,
 			open_offline: null,
 			show_window_menu: null
@@ -33,8 +33,8 @@ export default {
 	macros: {
 		starting: showStage("starting", 0),
 		opening: showStage("opening", 100),
-		noConnection: showStage("server-connecting", 60, "no-connection"),
-		serverUnavailable: showStage("server-connecting", 60, "server-unavailable"),
+		noConnection: showStage("server-connecting", 85, "no-connection"),
+		serverUnavailable: showStage("server-connecting", 85, "server-unavailable"),
 		fractionalButtons: [`print:${BUTTONS_OFF_PIXEL_GRID}`],
 		wrappedButtons: [`print:${WRAPPED_BUTTONS}`]
 	},

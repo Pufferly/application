@@ -5,7 +5,7 @@ import { DangerIcon } from "@/assets/icons/iconly/bold";
 import styles from "@/renderer/bootstrap_window/app.module.scss";
 import { useBootstrapStages } from "@/renderer/bootstrap_window/hooks/bootstrap-stages.use";
 import { VERSION } from "@/shared/constants/version.constant";
-import { ButtonWidget, LinearProgressWidget, TitleWidget } from "@/shared/widget";
+import { ButtonWidget, PageProgressWidget, TitleWidget } from "@/shared/widget";
 
 export const BootstrapWindow = () => {
 	const { t } = useTranslation();
@@ -46,10 +46,9 @@ export const BootstrapWindow = () => {
 					</div>
 				</div>
 			) : (
-				<div className={styles["bootstrap-window__footer"]}>
-					<LinearProgressWidget
+				<>
+					<PageProgressWidget
 						value={progress}
-						max={100}
 						label={t("bootstrap.label")}
 					/>
 					<p
@@ -58,7 +57,7 @@ export const BootstrapWindow = () => {
 					>
 						{t(`bootstrap.stages.${stage}`)}
 					</p>
-				</div>
+				</>
 			)}
 			<span className={styles["bootstrap-window__version"]}>{VERSION}</span>
 		</main>
