@@ -5,7 +5,9 @@ macro_rules! handler {
             crate::application::ui::bootstrap_window::get_bootstrap_state,
             crate::application::ui::bootstrap_window::retry_bootstrap,
             crate::application::ui::bootstrap_window::open_offline,
-            crate::backend::live::get_live_state
+            crate::backend::live::get_live_state,
+            crate::commands::language::get_language,
+            crate::commands::language::set_language
         ]
     };
 }

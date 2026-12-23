@@ -29,6 +29,8 @@ export default {
 			retry_bootstrap: null,
 			open_offline: null,
 			show_window_menu: null,
+			get_language: "ru",
+			set_language: null,
 			get_live_state: { status: "online", topics: { maintenance: { isOn: false } } }
 		}
 	},

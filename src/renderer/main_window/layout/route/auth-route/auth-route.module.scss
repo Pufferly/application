@@ -1,4 +1,7 @@
+$card-width: 520px;
+
 .auth {
+	position: relative;
 	display: flex;
 	min-height: 100%;
 	padding: var(--spacing-medium);
@@ -11,7 +14,7 @@
 		flex-direction: column;
 		gap: var(--spacing-extra-large);
 		width: 100%;
-		max-width: 520px;
+		max-width: $card-width;
 		margin: auto;
 		padding: calc(var(--spacing-page) + var(--spacing-small)) calc(var(--spacing-page) + var(--spacing-large));
 		border: 1px solid var(--base-color-border-faint);
@@ -40,5 +43,38 @@
 		line-height: 22px;
 		color: var(--base-color-text-secondary);
 		text-wrap: balance;
+	}
+
+	&__footer {
+		position: absolute;
+		right: var(--spacing-extra-large);
+		bottom: 20px;
+		left: var(--spacing-extra-large);
+		display: flex;
+		align-items: flex-end;
+		justify-content: space-between;
+		pointer-events: none;
+
+		> * {
+			pointer-events: auto;
+		}
+	}
+
+	&__rules {
+		max-width: min(420px, calc((100vw - $card-width) / 2 - var(--spacing-extra-large) - var(--spacing-large)));
+		font-size: 12px;
+		font-weight: 500;
+		line-height: 18px;
+		color: var(--base-color-text-muted);
+
+		a {
+			color: var(--base-color-text-secondary);
+			text-decoration: none;
+			transition: color var(--ease-out-02s);
+
+			&:hover {
+				color: var(--base-color-text-primary);
+			}
+		}
 	}
 }

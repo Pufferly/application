@@ -1,0 +1,22 @@
+import React from "react";
+
+export const FlagRuIcon = React.memo<{
+	size?: number;
+	className?: string;
+}>(({ size = 24, className }) => (
+	<svg
+		width={size}
+		height={size}
+		viewBox="0 0 512 512"
+		fill="none"
+		aria-hidden
+		className={className}
+		xmlns="http://www.w3.org/2000/svg"
+	>
+		<path fill="#fff" d="M0 0h512v170.7H0z"/>
+		<path fill="#0039a6" d="M0 170.7h512v170.6H0z"/>
+		<path fill="#d52b1e" d="M0 341.3h512V512H0z"/>
+	</svg>
+));
+
+FlagRuIcon.displayName = "FlagRuIcon";

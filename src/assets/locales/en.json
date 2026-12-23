@@ -20,6 +20,12 @@
 			}
 		}
 	},
+	"language": {
+		"label": "Language"
+	},
+	"auth": {
+		"mojang-rules": "© 2026 Pufferly is not affiliated with Mojang AB. Its commercial activity complies with the <rules>Mojang AB guidelines</rules>."
+	},
 	"auth-start": {
 		"title": "Welcome",
 		"text": "Choose how to sign in to Pufferly.",

@@ -1,0 +1,111 @@
+.language-select {
+	position: relative;
+	flex-shrink: 0;
+
+	&__control {
+		display: flex;
+		align-items: center;
+		gap: var(--spacing-extra-small);
+		height: 36px;
+		padding: 0 var(--spacing-small);
+		border: 1px solid var(--base-color-border-faint);
+		border-radius: var(--border-radius-12px);
+		color: var(--base-color-text-secondary);
+		background-color: var(--base-color-bg-tertiary);
+		cursor: pointer;
+		transition:
+			color var(--ease-out-strong-02s),
+			background-color var(--ease-out-strong-02s),
+			transform var(--ease-out-strong-02s);
+
+		&:hover,
+		&--open {
+			color: var(--base-color-text-primary);
+			background-color: var(--base-color-bg-tertiary-hover);
+		}
+
+		&:active {
+			transform: scale(0.98);
+		}
+
+		&:focus-visible {
+			border-radius: var(--border-radius-12px);
+		}
+	}
+
+	&__flag {
+		flex-shrink: 0;
+		clip-path: circle(50%);
+	}
+
+	&__arrow {
+		flex-shrink: 0;
+		transition: transform var(--ease-out-strong-02s);
+
+		&--open {
+			transform: rotate(180deg);
+		}
+	}
+
+	&__menu {
+		position: absolute;
+		right: 0;
+		bottom: calc(100% + var(--spacing-small));
+		display: flex;
+		flex-direction: column;
+		gap: var(--spacing-extra-small);
+		width: 180px;
+		padding: var(--spacing-extra-small);
+		border: 1px solid var(--base-color-border-light);
+		border-radius: var(--border-radius-12px);
+		list-style: none;
+		background-color: var(--base-color-bg-tertiary);
+		box-shadow: var(--base-shadow-dropdown);
+		visibility: hidden;
+		opacity: 0;
+		transform: scale(0.96);
+		transform-origin: bottom center;
+		transition:
+			opacity var(--ease-out-strong-02s),
+			transform var(--ease-out-strong-02s),
+			visibility 0s 0.2s;
+
+		&--open {
+			visibility: visible;
+			opacity: 1;
+			transform: none;
+			transition:
+				opacity var(--ease-out-strong-02s),
+				transform var(--ease-out-strong-02s),
+				visibility 0s;
+		}
+	}
+
+	&__option {
+		display: flex;
+		align-items: center;
+		gap: var(--spacing-small);
+		height: 36px;
+		padding: 0 var(--spacing-small);
+		border-radius: var(--border-radius-8px);
+		font-size: 14px;
+		line-height: 20px;
+		color: var(--base-color-text-secondary);
+		cursor: pointer;
+		transition:
+			color var(--ease-out-strong-02s),
+			background-color var(--ease-out-strong-02s);
+
+		&--active {
+			color: var(--base-color-text-primary);
+			background-color: rgba(var(--base-color-text-primary-rgb), 0.06);
+		}
+
+		&--selected {
+			font-weight: 600;
+			color: var(--base-color-text-primary);
+			background: var(--base-gradient-accent);
+			cursor: default;
+		}
+	}
+}

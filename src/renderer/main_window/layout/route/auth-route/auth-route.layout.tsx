@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { ReactNode } from "react";
 import styles from "@/renderer/main_window/layout/route/auth-route/auth-route.module.scss";
+import { AuthRoute } from "@/renderer/main_window/layout/route/auth-route/auth-route.parts";
 import { fadeSlideYAnimated } from "@/renderer/main_window/animated/fade-slide-y.animated";
 import { TitleWidget } from "@/shared/widget";
 
@@ -31,6 +32,7 @@ export const AuthRouteLayout = ({ title, text, children }: AuthRouteLayoutProps)
 			</header>
 			{children}
 		</motion.section>
+		<AuthRoute.Footer />
 	</div>
 );
 

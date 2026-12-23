@@ -1,28 +1,32 @@
 use super::windows::{focus_current, toggle_current};
+use crate::application::storage::language::{self, Language};
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
-use tauri::{AppHandle, Result};
+use tauri::{AppHandle, Manager, Result, Wry};
 
 const OPEN: &str = "open";
 const QUIT: &str = "quit";
 
-fn texts(locale: &str) -> (&'static str, &'static str) {
-    match locale.get(..2) {
-        Some("ru") => ("Открыть приложение", "Выйти"),
-        Some("uk") => ("Відкрити застосунок", "Вийти"),
-        _ => ("Open app", "Quit")
+struct TrayItems {
+    open: MenuItem<Wry>,
+    quit: MenuItem<Wry>
+}
+
+fn texts(language: Language) -> (&'static str, &'static str) {
+    match language {
+        Language::En => ("Open app", "Quit"),
+        Language::Ru => ("Открыть приложение", "Выйти"),
+        Language::Uk => ("Відкрити застосунок", "Вийти")
     }
 }
 
 pub fn create(app: &AppHandle) -> Result<()> {
-    let (open, quit) = texts(&sys_locale::get_locale().unwrap_or_default());
-    let menu = Menu::with_items(
-        app,
-        &[
-            &MenuItem::with_id(app, OPEN, open, true, None::<&str>)?,
-            &MenuItem::with_id(app, QUIT, quit, true, None::<&str>)?
-        ]
-    )?;
+    let (open, quit) = texts(language::current(app));
+    let items = TrayItems {
+        open: MenuItem::with_id(app, OPEN, open, true, None::<&str>)?,
+        quit: MenuItem::with_id(app, QUIT, quit, true, None::<&str>)?
+    };
+    let menu = Menu::with_items(app, &[&items.open, &items.quit])?;
     let mut tray = TrayIconBuilder::new()
         .tooltip("Pufferly")
         .menu(&menu)
@@ -41,18 +45,13 @@ pub fn create(app: &AppHandle) -> Result<()> {
         tray = tray.icon(icon.clone());
     }
     tray.build(app)?;
+    app.manage(items);
     Ok(())
 }
 
-#[cfg(test)]
-mod tests {
-    use super::texts;
-
-    #[test]
-    fn speaks_the_language_of_the_system() {
-        assert_eq!(texts("ru-RU").1, "Выйти");
-        assert_eq!(texts("uk").1, "Вийти");
-        assert_eq!(texts("pl-PL").1, "Quit");
-        assert_eq!(texts("").1, "Quit");
-    }
+pub fn set_language(app: &AppHandle, language: Language) {
+    let Some(items) = app.try_state::<TrayItems>() else { return };
+    let (open, quit) = texts(language);
+    let _ = items.open.set_text(open);
+    let _ = items.quit.set_text(quit);
 }

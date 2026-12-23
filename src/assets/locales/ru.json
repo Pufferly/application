@@ -20,6 +20,12 @@
 			}
 		}
 	},
+	"language": {
+		"label": "Язык"
+	},
+	"auth": {
+		"mojang-rules": "© 2026 Pufferly не связана с Mojang AB. Коммерческая деятельность соответствует <rules>правилам Mojang AB</rules>."
+	},
 	"auth-start": {
 		"title": "Добро пожаловать",
 		"text": "Выберите, как войти в Pufferly.",
