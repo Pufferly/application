@@ -7,7 +7,7 @@ use std::time::Duration;
 
 const ANSWER_LIMIT: Duration = Duration::from_secs(15);
 
-#[derive(Debug, PartialEq, Deserialize, Serialize)]
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
 pub struct ApiError {
     pub code: String,
     #[serde(flatten)]

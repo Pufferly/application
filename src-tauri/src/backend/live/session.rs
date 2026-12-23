@@ -1,5 +1,7 @@
 use super::state::{Live, LiveStatus};
 use crate::backend;
+use crate::backend::account::{self, Account};
+use crate::backend::api::ApiError;
 use futures_util::{SinkExt, StreamExt};
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
@@ -30,6 +32,11 @@ enum ServerMessage {
         topic: String,
         value: Value,
         within: u64
+    },
+    Account {
+        #[serde(rename = "isSignedIn")]
+        is_signed_in: bool,
+        error: Option<ApiError>
     },
     #[serde(other)]
     Other
@@ -67,10 +74,27 @@ fn request(base: &str) -> Option<Request> {
     Some(request)
 }
 
-fn receive(app: &AppHandle, text: &str, delayed: &mut Delayed) -> bool {
+fn hello(token: Option<&str>) -> Message {
+    Message::text(json!({ "token": token }).to_string())
+}
+
+fn answer(app: &AppHandle, token: Option<&str>, is_signed_in: bool, error: Option<ApiError>) {
+    let Some(token) = token.map(String::from) else { return };
+    if is_signed_in {
+        tauri::async_runtime::spawn(account::confirm(app.clone(), token));
+    } else if let Some(error) = error {
+        tauri::async_runtime::spawn(account::end(app.clone(), token, error));
+    }
+}
+
+fn receive(app: &AppHandle, text: &str, token: Option<&str>, delayed: &mut Delayed) -> bool {
     let (topics, within, is_ready) = match serde_json::from_str(text) {
         Ok(ServerMessage::Ready { state, within }) => (state, within, true),
         Ok(ServerMessage::Changed { topic, value, within }) => (Map::from_iter([(topic, value)]), within, false),
+        Ok(ServerMessage::Account { is_signed_in, error }) => {
+            answer(app, token, is_signed_in, error);
+            return false;
+        }
         Ok(ServerMessage::Other) | Err(_) => return false
     };
     let live = app.state::<Live>();
@@ -89,7 +113,9 @@ fn receive(app: &AppHandle, text: &str, delayed: &mut Delayed) -> bool {
 pub async fn run(app: &AppHandle) -> bool {
     let Some(request) = request(&backend::url()) else { return false };
     let Ok(Ok((mut stream, _))) = timeout(CONNECT_LIMIT, connect_async(request)).await else { return false };
-    if stream.send(Message::text(json!({ "token": null }).to_string())).await.is_err() {
+    let mut tokens = app.state::<Account>().watch_token();
+    let mut token = tokens.borrow_and_update().clone();
+    if stream.send(hello(token.as_deref())).await.is_err() {
         return false;
     }
     let live = app.state::<Live>();
@@ -100,12 +126,18 @@ pub async fn run(app: &AppHandle) -> bool {
         tokio::select! {
             frame = stream.next() => {
                 match frame {
-                    Some(Ok(Message::Text(text))) => is_ready |= receive(app, &text, &mut delayed),
+                    Some(Ok(Message::Text(text))) => is_ready |= receive(app, &text, token.as_deref(), &mut delayed),
                     Some(Ok(Message::Close(_)) | Err(_)) | None => return is_ready,
                     Some(Ok(_)) => {}
                 }
                 if is_ready {
                     deadline = Instant::now() + SILENCE_LIMIT;
+                }
+            }
+            Ok(()) = tokens.changed() => {
+                token = tokens.borrow_and_update().clone();
+                if stream.send(hello(token.as_deref())).await.is_err() {
+                    return is_ready;
                 }
             }
             () = live.woken() => {
@@ -153,7 +185,13 @@ mod tests {
     fn understands_the_server() {
         let read = |text| serde_json::from_str::<ServerMessage>(text);
         assert!(matches!(read(r#"{"type":"ready","state":{"news":"a"},"within":0}"#), Ok(ServerMessage::Ready { .. })));
-        assert!(matches!(read(r#"{"type":"account","isSignedIn":true}"#), Ok(ServerMessage::Other)));
+        assert!(matches!(
+            read(r#"{"type":"account","isSignedIn":true}"#),
+            Ok(ServerMessage::Account { is_signed_in: true, error: None })
+        ));
+        let blocked = read(r#"{"type":"account","isSignedIn":false,"error":{"code":"account-blocked","reason":"x"}}"#);
+        assert!(matches!(blocked, Ok(ServerMessage::Account { error: Some(error), .. }) if error.details["reason"] == "x"));
+        assert!(matches!(read(r#"{"type":"friends"}"#), Ok(ServerMessage::Other)));
     }
 
     #[test]

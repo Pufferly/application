@@ -97,7 +97,8 @@
 		"blocked": "This account is blocked.",
 		"blocked-reason": "This account is blocked. Reason: {{reason}}",
 		"blocked-until": "This account is blocked until {{date}}.",
-		"blocked-until-reason": "This account is blocked until {{date}}. Reason: {{reason}}"
+		"blocked-until-reason": "This account is blocked until {{date}}. Reason: {{reason}}",
+		"unauthorized": "You were signed out: the password was changed or the sign-in was ended on another device. Sign in again."
 	},
 	"home": {
 		"signed-in": "You are signed in to Pufferly.",

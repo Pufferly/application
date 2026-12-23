@@ -6,6 +6,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use tauri::{AppHandle, Emitter, Manager, State};
+use tokio::sync::watch;
 
 const STATE_EVENT: &str = "account:state";
 const LONGEST_NAME: usize = 64;
@@ -15,16 +16,28 @@ const LONGEST_NAME: usize = 64;
 pub struct AccountState {
     is_known: bool,
     profile: Option<Profile>,
+    ended: Option<ApiError>,
     #[serde(skip)]
-    token: Option<String>
+    is_fresh: bool
 }
 
 #[derive(Default)]
-pub struct Account(Mutex<AccountState>);
+pub struct Account {
+    state: Mutex<AccountState>,
+    token: watch::Sender<Option<String>>
+}
 
 impl Account {
     fn state(&self) -> MutexGuard<'_, AccountState> {
-        self.0.lock().unwrap_or_else(PoisonError::into_inner)
+        self.state.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    fn has(&self, token: &str) -> bool {
+        self.token.borrow().as_deref() == Some(token)
+    }
+
+    pub fn watch_token(&self) -> watch::Receiver<Option<String>> {
+        self.token.subscribe()
     }
 }
 
@@ -33,11 +46,15 @@ struct SignedIn {
     token: String
 }
 
-fn show(app: &AppHandle, signed_in: Option<(String, Profile)>) {
-    let (token, profile) = signed_in.unzip();
-    let state = AccountState { is_known: true, profile, token };
+fn show(app: &AppHandle, state: AccountState) {
+    let state = AccountState { is_known: true, ..state };
     *app.state::<Account>().state() = state.clone();
     let _ = app.emit_to(windows::MAIN, STATE_EVENT, state);
+}
+
+fn show_signed_in(app: &AppHandle, profile: Profile) {
+    profile::save(app, &profile);
+    show(app, AccountState { profile: Some(profile), is_fresh: true, ..Default::default() });
 }
 
 fn device_name(host: &str) -> String {
@@ -53,34 +70,38 @@ fn device() -> Value {
     })
 }
 
-async fn forget(app: &AppHandle) {
-    show(app, None);
+async fn forget(app: &AppHandle, ended: Option<ApiError>) {
+    app.state::<Account>().token.send_replace(None);
+    show(app, AccountState { ended, ..Default::default() });
     profile::remove(app);
     token::remove(app).await;
 }
 
-async fn refresh(app: AppHandle, token: String) {
+pub async fn confirm(app: AppHandle, token: String) {
+    if app.state::<Account>().state().is_fresh {
+        return;
+    }
     let answer = api::get::<Profile>("me", &token).await;
-    if app.state::<Account>().state().token.as_ref() != Some(&token) {
+    if !app.state::<Account>().has(&token) {
         return;
     }
     match answer {
-        Ok(profile) => {
-            profile::save(&app, &profile);
-            show(&app, Some((token, profile)));
-        }
-        Err(error) if error.ends_session() => forget(&app).await,
+        Ok(profile) => show_signed_in(&app, profile),
+        Err(error) if error.ends_session() => forget(&app, Some(error)).await,
         Err(_) => {}
     }
 }
 
-pub async fn restore(app: &AppHandle) {
-    let saved = token::read(app).await.zip(profile::read(app));
-    let token = saved.as_ref().map(|(token, _)| token.clone());
-    show(app, saved);
-    if let Some(token) = token {
-        tauri::async_runtime::spawn(refresh(app.clone(), token));
+pub async fn end(app: AppHandle, token: String, error: ApiError) {
+    if error.ends_session() && app.state::<Account>().has(&token) {
+        forget(&app, Some(error)).await;
     }
+}
+
+pub async fn restore(app: &AppHandle) {
+    let (token, profile) = token::read(app).await.zip(profile::read(app)).unzip();
+    show(app, AccountState { profile, ..Default::default() });
+    app.state::<Account>().token.send_replace(token);
 }
 
 #[tauri::command]
@@ -100,15 +121,15 @@ pub async fn sign_in(app: AppHandle, login: String, password: String) -> Result<
         }
     };
     token::save(&app, token.clone()).await;
-    profile::save(&app, &profile);
-    show(&app, Some((token, profile)));
+    show_signed_in(&app, profile);
+    app.state::<Account>().token.send_replace(Some(token));
     Ok(())
 }
 
 #[tauri::command]
 pub async fn sign_out(app: AppHandle) {
-    let token = app.state::<Account>().state().token.take();
-    forget(&app).await;
+    let token = app.state::<Account>().token.send_replace(None);
+    forget(&app, None).await;
     if let Some(token) = token {
         let _ = api::notify("auth/sign-out", &token).await;
     }
@@ -126,9 +147,9 @@ mod tests {
     }
 
     #[test]
-    fn never_shows_the_token_to_the_page() {
-        let profile = Profile { id: "1".into(), nickname: Some("Steve".into()), minecraft_name: None };
-        let state = AccountState { is_known: true, profile: Some(profile), token: Some("secret".into()) };
-        assert!(!serde_json::to_string(&state).unwrap().contains("secret"));
+    fn tells_the_page_why_the_sign_in_ended() {
+        let error = serde_json::from_value(json!({ "code": "account-blocked", "until": null, "reason": "x" })).unwrap();
+        let state = AccountState { ended: Some(error), ..Default::default() };
+        assert_eq!(serde_json::to_value(state).unwrap()["ended"]["reason"], "x");
     }
 }
