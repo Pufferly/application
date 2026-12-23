@@ -17,11 +17,16 @@
 		"stages": {
 			"starting": "Starting…",
 			"server-connecting": "Connecting to the server…",
+			"updates-checking": "Checking for updates…",
+			"updates-downloading": "Downloading the update…",
+			"updates-installing": "Installing the update…",
 			"opening": "Opening the launcher…"
 		},
 		"errors": {
 			"no-connection": "No internet connection",
-			"server-unavailable": "The Pufferly server isn’t responding"
-		}
+			"server-unavailable": "The Pufferly server isn’t responding",
+			"update-failed": "The launcher could not be updated"
+		},
+		"downloaded": "Downloading the update: {{done}} of {{total}} MB"
 	}
 }

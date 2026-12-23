@@ -17,11 +17,16 @@
 		"stages": {
 			"starting": "Запуск…",
 			"server-connecting": "Підключення до сервера…",
+			"updates-checking": "Перевірка оновлень…",
+			"updates-downloading": "Завантаження оновлення…",
+			"updates-installing": "Встановлення оновлення…",
 			"opening": "Відкриваємо лаунчер…"
 		},
 		"errors": {
 			"no-connection": "Немає підключення до інтернету",
-			"server-unavailable": "Сервер Pufferly не відповідає"
-		}
+			"server-unavailable": "Сервер Pufferly не відповідає",
+			"update-failed": "Не вдалося оновити лаунчер"
+		},
+		"downloaded": "Завантаження оновлення: {{done}} з {{total}} МБ"
 	}
 }

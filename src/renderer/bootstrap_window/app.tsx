@@ -4,12 +4,13 @@ import { windowApi } from "@/api/window.api";
 import { DangerIcon } from "@/assets/icons/iconly/bold";
 import styles from "@/renderer/bootstrap_window/app.module.scss";
 import { useBootstrapStages } from "@/renderer/bootstrap_window/hooks/bootstrap-stages.use";
+import { isUpdating, megabytesOf } from "@/renderer/bootstrap_window/utils/bootstrap.util";
 import { VERSION } from "@/shared/constants/version.constant";
 import { ButtonWidget, LinearProgressWidget, TitleWidget } from "@/shared/widget";
 
 export const BootstrapWindow = () => {
 	const { t } = useTranslation();
-	const { stage, progress, error } = useBootstrapStages();
+	const { stage, progress, download, error } = useBootstrapStages();
 
 	return (
 		<main
@@ -48,6 +49,7 @@ export const BootstrapWindow = () => {
 			) : (
 				<div className={styles["bootstrap-window__footer"]}>
 					<LinearProgressWidget
+						key={isUpdating(stage) ? "update" : "launch"}
 						value={progress}
 						max={100}
 						label={t("bootstrap.label")}
@@ -56,7 +58,7 @@ export const BootstrapWindow = () => {
 						key={stage}
 						className={styles["bootstrap-window__status"]}
 					>
-						{t(`bootstrap.stages.${stage}`)}
+						{download ? t("bootstrap.downloaded", megabytesOf(download)) : t(`bootstrap.stages.${stage}`)}
 					</p>
 				</div>
 			)}

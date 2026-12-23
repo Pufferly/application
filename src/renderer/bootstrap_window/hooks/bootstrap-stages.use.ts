@@ -3,7 +3,7 @@ import { bootstrapApi } from "@/api/bootstrap.api";
 import { BootstrapState } from "@/renderer/bootstrap_window/interfaces/bootstrap.interface";
 
 export const useBootstrapStages = (): BootstrapState => {
-	const [state, setState] = useState<BootstrapState>({ stage: "starting", progress: 0, error: null });
+	const [state, setState] = useState<BootstrapState>({ stage: "starting", progress: 0, download: null, error: null });
 
 	useEffect(() => {
 		let isActive = true;

@@ -11,7 +11,7 @@ const KEEP_NOTES_EDITABLE = `["contextmenu", "keydown", "copy", "cut", "selectst
 	if (event.target instanceof Element && event.target.localName === "webview-preview-annotate") Object.defineProperty(event, "preventDefault", { value: () => undefined });
 }))`;
 
-const showStage = (stage, progress, error = null) => [`js:__webviewPreview.emit("bootstrap:state", ${JSON.stringify({ stage, progress, error })})`];
+const showStage = (stage, progress, error = null, download = null) => [`js:__webviewPreview.emit("bootstrap:state", ${JSON.stringify({ stage, progress, download, error })})`];
 
 export default {
 	baseUrl: "http://localhost:5171",
@@ -21,7 +21,7 @@ export default {
 	},
 	tauri: {
 		commands: {
-			get_bootstrap_state: { stage: "server-connecting", progress: 85, error: null },
+			get_bootstrap_state: { stage: "server-connecting", progress: 60, download: null, error: null },
 			retry_bootstrap: null,
 			open_offline: null,
 			show_window_menu: null
@@ -32,9 +32,13 @@ export default {
 	annotate: { keepOpen: true, mentions: { include: ["src/**/*.{ts,tsx}"] } },
 	macros: {
 		starting: showStage("starting", 0),
+		checking: showStage("updates-checking", 85),
+		downloading: showStage("updates-downloading", 45, null, { done: 8.6 * 1024 * 1024, total: 18 * 1024 * 1024 }),
+		installing: showStage("updates-installing", 100),
+		updateFailed: showStage("updates-downloading", 0, "update-failed"),
 		opening: showStage("opening", 100),
-		noConnection: showStage("server-connecting", 85, "no-connection"),
-		serverUnavailable: showStage("server-connecting", 85, "server-unavailable"),
+		noConnection: showStage("server-connecting", 60, "no-connection"),
+		serverUnavailable: showStage("server-connecting", 60, "server-unavailable"),
 		fractionalButtons: [`print:${BUTTONS_OFF_PIXEL_GRID}`],
 		wrappedButtons: [`print:${WRAPPED_BUTTONS}`]
 	},

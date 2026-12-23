@@ -13,6 +13,7 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _, _| windows::focus_current(app)))
         .plugin(navigation::guard())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(bootstrap_window::Bootstrap::default())
         .manage(Restore::default())
         .invoke_handler(commands::handler::handler!())

@@ -1,4 +1,5 @@
 use super::windows;
+use crate::application::updates::{self, FoundUpdate};
 use crate::backend::{self, ConnectionError};
 use serde::Serialize;
 use std::sync::{Mutex, MutexGuard, PoisonError};
@@ -16,16 +17,49 @@ enum Stage {
     #[default]
     Starting,
     ServerConnecting,
+    UpdatesChecking,
+    UpdatesDownloading,
+    UpdatesInstalling,
     Opening
 }
 
 impl Stage {
     fn progress(self) -> u8 {
         match self {
-            Self::Starting => 0,
-            Self::ServerConnecting => 85,
-            Self::Opening => 100
+            Self::Starting | Self::UpdatesDownloading => 0,
+            Self::ServerConnecting => 60,
+            Self::UpdatesChecking => 85,
+            Self::UpdatesInstalling | Self::Opening => 100
         }
+    }
+}
+
+#[derive(Clone, Copy, Serialize)]
+#[serde(rename_all = "kebab-case")]
+enum BootstrapError {
+    NoConnection,
+    ServerUnavailable,
+    UpdateFailed
+}
+
+impl From<ConnectionError> for BootstrapError {
+    fn from(error: ConnectionError) -> Self {
+        match error {
+            ConnectionError::NoConnection => Self::NoConnection,
+            ConnectionError::ServerUnavailable => Self::ServerUnavailable
+        }
+    }
+}
+
+#[derive(Clone, Copy, Serialize)]
+struct Download {
+    done: u64,
+    total: u64
+}
+
+impl Download {
+    fn progress(self) -> u8 {
+        (self.done.min(self.total) * 100 / self.total.max(1)) as u8
     }
 }
 
@@ -33,7 +67,8 @@ impl Stage {
 pub struct BootstrapState {
     stage: Stage,
     progress: u8,
-    error: Option<ConnectionError>
+    download: Option<Download>,
+    error: Option<BootstrapError>
 }
 
 #[derive(Default)]
@@ -49,14 +84,21 @@ impl Bootstrap {
     }
 }
 
-fn enter(app: &AppHandle, stage: Stage, error: Option<ConnectionError>) {
-    let state = BootstrapState { stage, progress: stage.progress(), error };
+fn show(app: &AppHandle, state: BootstrapState) {
     *app.state::<Bootstrap>().state() = state.clone();
     let _ = app.emit_to(windows::BOOTSTRAP, STATE_EVENT, state);
 }
 
+fn enter(app: &AppHandle, stage: Stage) {
+    show(app, BootstrapState { stage, progress: stage.progress(), ..Default::default() });
+}
+
+fn fail(app: &AppHandle, stage: Stage, error: BootstrapError) {
+    show(app, BootstrapState { stage, progress: stage.progress(), error: Some(error), ..Default::default() });
+}
+
 async fn open(app: &AppHandle) {
-    enter(app, Stage::Opening, None);
+    enter(app, Stage::Opening);
     sleep(FINISH_PAUSE).await;
     windows::show(app, windows::MAIN);
     if let Some(bootstrap) = app.get_webview_window(windows::BOOTSTRAP) {
@@ -64,13 +106,41 @@ async fn open(app: &AppHandle) {
     }
 }
 
+async fn install(app: &AppHandle, found: &FoundUpdate) -> tauri_plugin_updater::Result<()> {
+    enter(app, Stage::UpdatesDownloading);
+    let mut shown = 0;
+    let package = found
+        .download(|done, total| {
+            let Some(total) = total else { return };
+            let download = Download { done, total };
+            let progress = download.progress();
+            if progress > shown {
+                shown = progress;
+                let stage = Stage::UpdatesDownloading;
+                show(app, BootstrapState { stage, progress, download: Some(download), error: None });
+            }
+        })
+        .await?;
+    enter(app, Stage::UpdatesInstalling);
+    sleep(FINISH_PAUSE).await;
+    found.install(&package)?;
+    app.restart()
+}
+
 async fn run(app: AppHandle, pause: Duration) {
-    enter(&app, Stage::ServerConnecting, None);
+    enter(&app, Stage::ServerConnecting);
     sleep(pause).await;
-    match backend::check().await {
-        Ok(()) => open(&app).await,
-        Err(error) => enter(&app, Stage::ServerConnecting, Some(error))
+    if let Err(error) = backend::check().await {
+        return fail(&app, Stage::ServerConnecting, error.into());
     }
+    enter(&app, Stage::UpdatesChecking);
+    if let Ok(Some(found)) = updates::find(&app).await
+        && install(&app, &found).await.is_err()
+        && found.is_required
+    {
+        return fail(&app, Stage::UpdatesDownloading, BootstrapError::UpdateFailed);
+    }
+    open(&app).await;
 }
 
 pub fn start(app: &AppHandle) {
