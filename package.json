@@ -8,7 +8,8 @@
 		"build": "tauri build",
 		"dev:page": "vite",
 		"build:page": "tsc && vite build",
-		"typecheck": "tsc"
+		"typecheck": "tsc",
+		"preview:ui": "webview-preview"
 	},
 	"dependencies": {
 		"@tauri-apps/api": "^2",
@@ -25,8 +26,10 @@
 		"@types/react": "^19.3.4",
 		"@types/react-dom": "^19",
 		"@vitejs/plugin-react": "^6.4.0",
+		"playwright-core": "^1.66.1",
 		"sass": "^1.109.0",
 		"typescript": "^7.1.2",
-		"vite": "^8.4.5"
+		"vite": "^8.4.5",
+		"webview-preview": "^1.3.0"
 	}
 }

@@ -1,0 +1,44 @@
+const BUTTONS_OFF_PIXEL_GRID = `[...document.querySelectorAll("button")]
+	.map(button => ({ button, rect: button.getBoundingClientRect() }))
+	.filter(({ rect }) => rect.width > 0 && (!Number.isInteger(rect.left) || !Number.isInteger(rect.top)))
+	.map(({ button, rect }) => (button.getAttribute("aria-label") || button.textContent || "button").trim().slice(0, 16) + "@" + rect.left + "," + rect.top)
+	.join(" ; ") || "all integer"`;
+const WRAPPED_BUTTONS = `[...document.querySelectorAll("button")]
+	.filter(button => button.getBoundingClientRect().height > 0 && [...button.querySelectorAll("span")].some(span => span.getClientRects().length > 1))
+	.map(button => (button.getAttribute("aria-label") || button.textContent || "button").trim().slice(0, 16))
+	.join(" ; ") || "none wrapped"`;
+const KEEP_NOTES_EDITABLE = `["contextmenu", "keydown", "copy", "cut", "selectstart", "dragstart"].forEach(name => window.addEventListener(name, event => {
+	if (event.target instanceof Element && event.target.localName === "webview-preview-annotate") Object.defineProperty(event, "preventDefault", { value: () => undefined });
+}))`;
+
+const showStage = (stage, progress, error = null) => [`js:__webviewPreview.emit("bootstrap:state", ${JSON.stringify({ stage, progress, error })})`];
+
+export default {
+	baseUrl: "http://localhost:5171",
+	server: {
+		command: "node node_modules/vite/bin/vite.js --port 5171 --strictPort",
+		port: 5171
+	},
+	tauri: {
+		commands: {
+			get_bootstrap_state: { stage: "server-connecting", progress: 60, error: null },
+			retry_bootstrap: null,
+			open_offline: null,
+			show_window_menu: null
+		}
+	},
+	init: [KEEP_NOTES_EDITABLE],
+	locale: "ru-RU",
+	annotate: { keepOpen: true, mentions: { include: ["src/**/*.{ts,tsx}"] } },
+	macros: {
+		starting: showStage("starting", 0),
+		opening: showStage("opening", 100),
+		noConnection: showStage("server-connecting", 60, "no-connection"),
+		serverUnavailable: showStage("server-connecting", 60, "server-unavailable"),
+		fractionalButtons: [`print:${BUTTONS_OFF_PIXEL_GRID}`],
+		wrappedButtons: [`print:${WRAPPED_BUTTONS}`]
+	},
+	size: "1200x700",
+	out: ".tmp/webview-preview",
+	baseline: ".tmp/webview-preview-baseline"
+}
