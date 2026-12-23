@@ -220,6 +220,7 @@
 	},
 	"home": {
 		"title": "Home",
+		"online": "{{number}} online",
 		"start": {
 			"caption": "Where to start",
 			"title": "Your first instance",

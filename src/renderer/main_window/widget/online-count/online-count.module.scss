@@ -1,0 +1,21 @@
+.online-count {
+	display: flex;
+	gap: var(--spacing-medium);
+	align-items: center;
+	height: 36px;
+	padding: 0 var(--spacing-large);
+	border: 1px solid var(--base-color-border-faint);
+	border-radius: var(--border-radius-pill);
+	font-size: 14px;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	line-height: 20px;
+
+	&__dot {
+		width: 8px;
+		height: 8px;
+		border-radius: var(--border-radius-round);
+		background-color: var(--base-color-success);
+		box-shadow: 0 0 0 4px rgba(var(--base-color-success-rgb), 0.18);
+	}
+}

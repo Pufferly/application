@@ -12,6 +12,7 @@ export interface LiveTopics {
 	news: string;
 	holidays: string;
 	releases: string;
+	online: number;
 }
 
 export interface LiveState {

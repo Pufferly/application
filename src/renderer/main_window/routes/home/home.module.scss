@@ -3,6 +3,13 @@
 	flex-direction: column;
 	gap: var(--spacing-extra-large);
 
+	&__header {
+		display: flex;
+		gap: var(--spacing-large);
+		align-items: center;
+		justify-content: space-between;
+	}
+
 	&__title {
 		font-size: 24px;
 		font-weight: 700;
