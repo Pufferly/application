@@ -13,7 +13,7 @@ const KEEP_NOTES_EDITABLE = `["contextmenu", "keydown", "copy", "cut", "selectst
 
 const showStage = (stage, progress, error = null, download = null) => [`js:__webviewPreview.emit("bootstrap:state", ${JSON.stringify({ stage, progress, download, error })})`];
 
-const showLive = (status, maintenance = { isOn: false }) => [`js:__webviewPreview.emit("live:state", ${JSON.stringify({ status, topics: { maintenance } })})`, "wait:400"];
+const showLive = (status, maintenance = { isOn: false }) => [`js:__webviewPreview.emit("live:state", ${JSON.stringify({ status, topics: { maintenance, online: 1248 } })})`, "wait:400"];
 const maintenanceOf = (until, message) => ({ isOn: true, until, messages: { ru: message, en: message, uk: message } });
 const TONIGHT = new Date(new Date().setHours(23, 30, 0, 0)).toISOString();
 

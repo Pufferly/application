@@ -221,6 +221,10 @@
 	"home": {
 		"title": "Home",
 		"online": "{{number}} online",
+		"maintenance": {
+			"title": "Maintenance in progress",
+			"hint": "Downloaded instances launch as usual"
+		},
 		"start": {
 			"caption": "Where to start",
 			"title": "Your first instance",
