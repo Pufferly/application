@@ -230,6 +230,11 @@
 		},
 		"no-connection": "Немає підключення",
 		"no-server": "Сервер Pufferly не відповідає",
+		"popular": {
+			"title": "Популярні збірки",
+			"source": "з Modrinth",
+			"catalog": "Увесь каталог"
+		},
 		"contacts": {
 			"title": "Ми на зв'язку",
 			"text": "Новини, допомога та компанія для гри"

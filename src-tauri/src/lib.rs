@@ -1,5 +1,6 @@
 mod application;
 mod backend;
+mod catalog;
 mod commands;
 mod microsoft;
 

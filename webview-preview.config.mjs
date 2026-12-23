@@ -33,6 +33,18 @@ const NEWS = [
 	newsOf("skins", "update", 400, "Скины и плащи прямо в лаунчере")
 ];
 
+const packOf = (slug, title, description, loader, minecraftVersion, isIcon = false) => ({
+	slug, url: `https://modrinth.com/modpack/${slug}`, title, description, loader, minecraftVersion, image: NEWS_IMAGE, isIcon
+});
+const PACKS = {
+	isFresh: true,
+	packs: [
+		packOf("optimized", "Fabulously Optimized", "Beautiful graphics, speedy performance and familiar features in a simple package.", "Fabric", "26.4.1"),
+		packOf("cobblemon", "Cobblemon Official Modpack [Fabric]", "The official modpack of the Cobblemon mod, for Fabric!", "Fabric", "1.21.1"),
+		packOf("vanilla", "Vanilla Perfected", "A compilation of Vanilla Plus mods & packs to perfect the Minecraft experience.", "NeoForge", "26.3", true)
+	]
+}
+
 export default {
 	baseUrl: "http://localhost:5171",
 	server: {
@@ -64,6 +76,7 @@ export default {
 			get_news: { notice: { slug: "works", locale: "ru", title: "Техработы в воскресенье с 10:00 до 11:00", summary: "Вход в аккаунт может не работать около часа." }, news: NEWS, hasMore: true },
 			get_news_article: NEWS[0],
 			get_news_image: NEWS_IMAGE,
+			get_popular_packs: PACKS,
 			get_unread_news: ["update-1-0-0", "new-year", "works", "catalog"],
 			read_news: ["works", "catalog"],
 			wait_microsoft_sign_in: null,

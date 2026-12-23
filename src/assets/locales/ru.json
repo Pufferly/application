@@ -230,6 +230,11 @@
 		},
 		"no-connection": "Нет подключения",
 		"no-server": "Сервер Pufferly не отвечает",
+		"popular": {
+			"title": "Популярные сборки",
+			"source": "с Modrinth",
+			"catalog": "Весь каталог"
+		},
 		"contacts": {
 			"title": "Мы на связи",
 			"text": "Новости, помощь и компания для игры"

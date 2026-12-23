@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import styles from "@/renderer/main_window/routes/home/home.module.scss";
 import { Home } from "@/renderer/main_window/routes/home/home.parts";
 import { OnlineCountWidget } from "@/renderer/main_window/widget/online-count/online-count.widget";
+import { PopularPacksWidget } from "@/renderer/main_window/widget/popular-packs/popular-packs.widget";
 import { StartCardWidget } from "@/renderer/main_window/widget/start-card/start-card.widget";
 
 export const HomeRoute = () => {
@@ -14,6 +15,7 @@ export const HomeRoute = () => {
 				<OnlineCountWidget />
 			</header>
 			<StartCardWidget />
+			<PopularPacksWidget />
 			<Home.Contacts />
 		</section>
 	);

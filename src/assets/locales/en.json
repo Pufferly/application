@@ -230,6 +230,11 @@
 		},
 		"no-connection": "No connection",
 		"no-server": "The Pufferly server is not responding",
+		"popular": {
+			"title": "Popular modpacks",
+			"source": "from Modrinth",
+			"catalog": "Full catalog"
+		},
 		"contacts": {
 			"title": "Stay in touch",
 			"text": "News, help and people to play with"

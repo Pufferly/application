@@ -25,6 +25,7 @@ macro_rules! handler {
             crate::backend::sign_up::resend_sign_up,
             crate::backend::sign_up::verify_sign_up,
             crate::backend::sign_up::cancel_sign_up,
+            crate::catalog::modrinth::get_popular_packs,
             crate::commands::language::get_language,
             crate::commands::language::set_language,
             crate::microsoft::sign_in::start_microsoft_sign_in,
