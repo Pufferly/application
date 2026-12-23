@@ -1,0 +1,31 @@
+.rich-text {
+	display: flex;
+	flex-direction: column;
+	gap: var(--spacing-medium);
+	font-size: 14px;
+	line-height: 22px;
+
+	&__heading {
+		margin-top: var(--spacing-small);
+		font-size: 16px;
+		font-weight: 700;
+		line-height: 24px;
+	}
+
+	&__list {
+		display: flex;
+		flex-direction: column;
+		gap: var(--spacing-small);
+		margin: 0;
+		padding-left: 20px;
+
+		li::marker {
+			color: var(--base-color-accent-light);
+		}
+	}
+
+	&__link {
+		color: var(--base-color-accent-light);
+		text-underline-offset: 3px;
+	}
+}

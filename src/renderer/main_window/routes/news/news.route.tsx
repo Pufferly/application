@@ -1,0 +1,76 @@
+import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useNewsArticle } from "@/renderer/main_window/hooks/news-article.use";
+import { useNewsFeed } from "@/renderer/main_window/hooks/news-feed.use";
+import { useRouteState } from "@/renderer/main_window/hooks/route-state.use";
+import { NewsFilter, NewsRouteState } from "@/renderer/main_window/interfaces/news.interface";
+import styles from "@/renderer/main_window/routes/news/news.module.scss";
+import { News } from "@/renderer/main_window/routes/news/news.parts";
+
+export const NewsRoute = () => {
+	const { t } = useTranslation();
+	const [filter, setFilter] = useState<NewsFilter>("all");
+	const [chosen, setChosen] = useState(useRouteState<NewsRouteState>()?.slug);
+	const { feed, retry, loadNext } = useNewsFeed(filter);
+	const { news, status } = feed;
+	const slug = chosen ?? news[0]?.slug;
+	const { article, status: articleStatus, retry: retryArticle } = useNewsArticle(slug);
+	const card = news.find(item => item.slug === slug) ?? article;
+
+	useEffect(() => {
+		if (articleStatus === "missing") setChosen(undefined);
+	}, [articleStatus]);
+
+	const showKind = (kind: NewsFilter) => {
+		setFilter(kind);
+		setChosen(undefined);
+	}
+
+	return (
+		<section className={styles["news"]}>
+			<header className={styles["news__header"]}>
+				<h1 className={styles["news__title"]}>{t("news.title")}</h1>
+				<News.Filters
+					filter={filter}
+					onSelect={showKind}
+				/>
+			</header>
+			{news.length === 0 && status === "loading" && <News.Skeleton />}
+			{news.length === 0 && status === "failed" && (
+				<News.Message
+					title={t("news.failed.title")}
+					text={t("news.failed.text")}
+					button={t("news.failed.retry")}
+					onPress={retry}
+				/>
+			)}
+			{news.length === 0 && status === "ready" && (
+				<News.Message
+					title={t(`news.empty.${filter}`)}
+					text={t("news.empty.text")}
+					button={filter === "all" ? undefined : t("news.empty.show-all")}
+					onPress={() => showKind("all")}
+				/>
+			)}
+			{news.length > 0 && (
+				<div className={styles["news__columns"]}>
+					<News.List
+						feed={feed}
+						slug={slug}
+						onOpen={setChosen}
+						onMore={loadNext}
+					/>
+					<News.Article
+						key={slug}
+						card={card}
+						text={article?.text}
+						isFailed={articleStatus === "failed"}
+						onRetry={retryArticle}
+					/>
+				</div>
+			)}
+		</section>
+	);
+}
+
+NewsRoute.displayName = "NewsRoute";

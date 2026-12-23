@@ -1,4 +1,7 @@
 use super::{CLIENT, ConnectionError};
+use base64::Engine;
+use base64::prelude::BASE64_STANDARD;
+use reqwest::header::CONTENT_TYPE;
 use reqwest::{Method, Response, StatusCode};
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
@@ -6,6 +9,7 @@ use serde_json::{Map, Value};
 use std::time::Duration;
 
 const ANSWER_LIMIT: Duration = Duration::from_secs(15);
+const IMAGE_TYPES: [&str; 3] = ["image/png", "image/jpeg", "image/webp"];
 
 #[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
 pub struct ApiError {
@@ -65,6 +69,16 @@ async fn send(method: Method, path: &str, token: Option<&str>, body: Option<Valu
 pub async fn get<T: DeserializeOwned>(path: &str, token: Option<&str>) -> Result<T, ApiError> {
     let response = send(Method::GET, path, token, None).await?;
     response.json().await.map_err(|_| ApiError::server_unavailable())
+}
+
+pub async fn image(path: &str) -> Result<String, ApiError> {
+    let response = send(Method::GET, path, None, None).await?;
+    let kind = response.headers().get(CONTENT_TYPE).and_then(|kind| kind.to_str().ok()).unwrap_or_default().to_owned();
+    let content = response.bytes().await.map_err(|_| ApiError::server_unavailable())?;
+    if !IMAGE_TYPES.contains(&kind.as_str()) {
+        return Err(ApiError::server_unavailable());
+    }
+    Ok(format!("data:{kind};base64,{}", BASE64_STANDARD.encode(content)))
 }
 
 pub async fn post<T: DeserializeOwned>(path: &str, body: Value) -> Result<T, ApiError> {

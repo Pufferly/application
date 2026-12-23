@@ -1,7 +1,8 @@
 import clsx from "clsx";
 import { ComponentType, PropsWithChildren } from "react";
 import { useTranslation } from "react-i18next";
-import { NavLink } from "react-router";
+import { NavLink, useMatch } from "react-router";
+import { useOfflineReason } from "@/renderer/main_window/hooks/offline-reason.use";
 import styles from "@/renderer/main_window/layout/route/home-route/home-sidebar.module.scss";
 import { TooltipWidget } from "@/shared/widget";
 
@@ -9,10 +10,14 @@ interface ItemProps {
 	name: string;
 	icon: ComponentType<{ size?: number }>;
 	route: string | null;
+	isOnlineOnly?: boolean;
 }
 
-const Item = ({ name, icon: Icon, route }: ItemProps) => {
+const Item = ({ name, icon: Icon, route, isOnlineOnly = false }: ItemProps) => {
 	const { t } = useTranslation();
+	const offlineReason = useOfflineReason();
+	const isCurrent = useMatch(route ?? "") !== null;
+	const disabledReason = isOnlineOnly && !isCurrent ? offlineReason : undefined;
 	const content = (
 		<>
 			<Icon size={20} />
@@ -20,10 +25,10 @@ const Item = ({ name, icon: Icon, route }: ItemProps) => {
 		</>
 	);
 
-	if (route === null) {
+	if (route === null || disabledReason !== undefined) {
 		return (
 			<TooltipWidget
-				text={t("auth.soon")}
+				text={disabledReason ?? t("auth.soon")}
 				isWide
 			>
 				<span

@@ -267,5 +267,44 @@
 		"label": "Account menu",
 		"account": "Account",
 		"sign-out": "Sign out"
+	},
+	"news": {
+		"title": "News",
+		"filter": "Kind of news",
+		"filters": {
+			"all": "All",
+			"update": "Updates",
+			"event": "Events",
+			"important": "Important"
+		},
+		"kinds": {
+			"update": "Update",
+			"event": "Event",
+			"important": "Important"
+		},
+		"languages": {
+			"en": "in English",
+			"ru": "in Russian",
+			"uk": "in Ukrainian"
+		},
+		"groups": {
+			"week": "This week",
+			"month": "This month",
+			"earlier": "Earlier"
+		},
+		"more": "Show more",
+		"empty": {
+			"all": "No news yet",
+			"update": "No updates yet",
+			"event": "No events yet",
+			"important": "No important news yet",
+			"text": "You’ll see them here as soon as they appear.",
+			"show-all": "Show all news"
+		},
+		"failed": {
+			"title": "Couldn’t load the news",
+			"text": "Check your internet and try again.",
+			"retry": "Try again"
+		}
 	}
 }

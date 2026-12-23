@@ -15,10 +15,10 @@
 			"identifier": "opener:allow-open-url",
 			"allow": [
 				{
-					"url": "https://www.minecraft.net/*"
+					"url": "https://*"
 				},
 				{
-					"url": "https://pufferly.net/*"
+					"url": "mailto:*"
 				}
 			]
 		}

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 const BUTTONS_OFF_PIXEL_GRID = `[...document.querySelectorAll("button")]
 	.map(button => ({ button, rect: button.getBoundingClientRect() }))
 	.filter(({ rect }) => rect.width > 0 && (!Number.isInteger(rect.left) || !Number.isInteger(rect.top)))
@@ -16,6 +17,19 @@ const showStage = (stage, progress, error = null, download = null) => [`js:__web
 const showLive = (status, maintenance = { isOn: false }) => [`js:__webviewPreview.emit("live:state", ${JSON.stringify({ status, topics: { maintenance, online: 1248 } })})`, "wait:400"];
 const maintenanceOf = (until, message) => ({ isOn: true, until, messages: { ru: message, en: message, uk: message } });
 const TONIGHT = new Date(new Date().setHours(23, 30, 0, 0)).toISOString();
+
+const newsOf = (slug, kind, days, title, image = null) => ({
+	slug, kind, version: null, image, publishedAt: new Date(Date.now() - days * 86_400_000).toISOString(), locale: "ru", title,
+	summary: "Друзья заходят в ваш мир без сервера: одна кнопка «Пригласить»."
+});
+const NEWS_IMAGE = `data:image/webp;base64,${readFileSync("src/assets/media/boat.webp").toString("base64")}`;
+const NEWS = [
+	newsOf("update-1-0-0", "update", 0, "Pufferly 1.0.0: друзья в одном мире", "/api/v1/news/images/preview"),
+	newsOf("new-year", "event", 1, "Новогодняя стройка: лучшая ёлка получит значок"),
+	newsOf("works", "important", 5, "Техработы в воскресенье с 10:00 до 11:00"),
+	newsOf("catalog", "update", 14, "Каталог: моды, ресурспаки и шейдеры"),
+	newsOf("skins", "update", 400, "Скины и плащи прямо в лаунчере")
+];
 
 export default {
 	baseUrl: "http://localhost:5171",
@@ -45,6 +59,9 @@ export default {
 			start_microsoft_sign_in: { userCode: "K7QM2XPA" },
 			open_microsoft_page: null,
 			get_latest_update: { slug: "update-1-0-0", version: "1.0.0", summary: "Друзья заходят в ваш мир без сервера: одна кнопка «Пригласить»." },
+			get_news: { news: NEWS, hasMore: true },
+			get_news_article: { ...NEWS[0], text: "Теперь друг может зайти в ваш мир **без сервера** и без настройки роутера.\n\n## Что ещё\n- Каталог модов, ресурспаков и шейдеров\n- Подсказка, какой мод уронил игру\n- Память для сборки выбирается ползунком\n\nПодробнее на [сайте](https://pufferly.net)." },
+			get_news_image: NEWS_IMAGE,
 			wait_microsoft_sign_in: null,
 			finish_microsoft_sign_in: { name: "Notch_fan", email: "notch.fan@outlook.com", skinUrl: null },
 			sign_up_with_microsoft: null,

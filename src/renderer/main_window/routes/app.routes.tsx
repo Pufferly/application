@@ -14,6 +14,7 @@ import { SignInRoute } from "@/renderer/main_window/routes/auth/sign-in/sign-in.
 import { SignUpRoute } from "@/renderer/main_window/routes/auth/sign-up/sign-up.route";
 import { SignUpCodeRoute } from "@/renderer/main_window/routes/auth/sign-up-code/sign-up-code.route";
 import { HomeRoute } from "@/renderer/main_window/routes/home/home.route";
+import { NewsRoute } from "@/renderer/main_window/routes/news/news.route";
 import { ScaleRouteWidget } from "@/renderer/main_window/widget/scale-route/scale-route.widget";
 
 const redirectTo = (route: string) => (
@@ -49,6 +50,10 @@ export const AppRoutes = () => {
 							<Route
 								path={ROUTES.home}
 								element={<HomeRoute />}
+							/>
+							<Route
+								path={ROUTES.news}
+								element={<NewsRoute />}
 							/>
 						</Route>
 						{redirectTo(ROUTES.home)}

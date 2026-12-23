@@ -2,11 +2,11 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { newsApi } from "@/api/news.api";
 import { useLive } from "@/renderer/main_window/context/live.context";
-import { News } from "@/renderer/main_window/interfaces/news.interface";
+import { NewsCard } from "@/renderer/main_window/interfaces/news.interface";
 import { Locale } from "@/shared/interfaces/localization.interface";
 
 interface LatestUpdate {
-	news: News | null;
+	news: NewsCard | null;
 	state: "loading" | "ready" | "failed";
 }
 
