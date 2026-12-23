@@ -36,7 +36,7 @@ export const AccountMenuWidget = ({ profile, skin }: PlayerProps) => {
 				<AccountMenu.Player
 					name={name}
 					skin={skin}
-					text={t(`auth-start.${provider}.title`)}
+					provider={provider}
 				/>
 				<AccountMenu.Divider />
 				<AccountMenu.Item text={t("account-menu.account")} />
@@ -65,7 +65,10 @@ export const AccountMenuWidget = ({ profile, skin }: PlayerProps) => {
 					skin={skin}
 					size="small"
 				/>
-				<span className={styles["account-menu__name"]}>{name}</span>
+				<AccountMenu.Name
+					name={name}
+					provider={provider}
+				/>
 				<ArrowDown2Icon
 					size={18}
 					className={clsx(

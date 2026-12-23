@@ -55,6 +55,13 @@
 		}
 	}
 
+	&__title {
+		display: flex;
+		gap: var(--spacing-extra-small);
+		align-items: center;
+		min-width: 0;
+	}
+
 	&__name {
 		min-width: 0;
 		font-weight: 600;

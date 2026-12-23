@@ -1,8 +1,9 @@
 import clsx from "clsx";
 import { useTranslation } from "react-i18next";
+import { MojangIcon } from "@/assets/icons/brand";
 import styles from "@/renderer/main_window/widget/account-menu/account-menu.module.scss";
 import { PlayerHeadWidget } from "@/renderer/main_window/widget/player-head/player-head.widget";
-import { TooltipWidget } from "@/shared/widget";
+import { LogoMarkWidget, TooltipWidget } from "@/shared/widget";
 
 interface HeadProps {
 	name: string;
@@ -29,25 +30,52 @@ const Head = ({ name, skin, size }: HeadProps) => skin ? (
 
 Head.displayName = "AccountMenu.Head";
 
-interface PlayerProps {
+type Provider = "microsoft" | "pufferly";
+
+interface NameProps {
 	name: string;
-	skin: string | null;
-	text: string;
+	provider: Provider;
 }
 
-const Player = ({ name, skin, text }: PlayerProps) => (
-	<div className={styles["account-menu__player"]}>
-		<Head
-			name={name}
-			skin={skin}
-			size="medium"
-		/>
-		<div className={styles["account-menu__texts"]}>
+const Name = ({ name, provider }: NameProps) => {
+	const { t } = useTranslation();
+
+	return (
+		<span className={styles["account-menu__title"]}>
 			<strong className={styles["account-menu__name"]}>{name}</strong>
-			<span className={styles["account-menu__text"]}>{text}</span>
+			<TooltipWidget text={t(`auth-start.${provider}.title`)}>
+				{provider === "microsoft" ? <MojangIcon size={16} /> : <LogoMarkWidget size={16} />}
+			</TooltipWidget>
+		</span>
+	);
+}
+
+Name.displayName = "AccountMenu.Name";
+
+interface PlayerProps extends NameProps {
+	skin: string | null;
+}
+
+const Player = ({ name, skin, provider }: PlayerProps) => {
+	const { t } = useTranslation();
+
+	return (
+		<div className={styles["account-menu__player"]}>
+			<Head
+				name={name}
+				skin={skin}
+				size="medium"
+			/>
+			<div className={styles["account-menu__texts"]}>
+				<Name
+					name={name}
+					provider={provider}
+				/>
+				<span className={styles["account-menu__text"]}>{t(`auth-start.${provider}.title`)}</span>
+			</div>
 		</div>
-	</div>
-);
+	);
+}
 
 Player.displayName = "AccountMenu.Player";
 
@@ -89,4 +117,4 @@ const Item = ({ text, onPress }: { text: string; onPress?: () => void }) => {
 
 Item.displayName = "AccountMenu.Item";
 
-export const AccountMenu = { Head, Player, Divider, Item }
+export const AccountMenu = { Head, Name, Player, Divider, Item }
