@@ -4,12 +4,10 @@ import { DEFAULT_LOCALE, LOCALES } from "@/i18n/locales.constant";
 import { Locale } from "@/i18n/locales.interface";
 
 type Texts = Record<string, unknown>;
-
 const TEXTS = import.meta.glob<Texts>("./texts/*.json", { import: "default" });
 
 const loadTexts = (locale: Locale): Promise<Texts> => TEXTS[`./texts/${locale}.json`]();
 const localeFrom = (language: string): Locale | undefined => LOCALES.find(locale => locale === language.slice(0, 2).toLowerCase());
-
 export const preferredLocale = (): Locale => navigator.languages.map(localeFrom).find(Boolean) ?? DEFAULT_LOCALE;
 
 export const createI18n = async (locale: Locale): Promise<i18n> => {

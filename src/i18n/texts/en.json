@@ -5,5 +5,9 @@
 		"maximize": "Maximize",
 		"restore": "Restore size",
 		"close": "Close"
+	},
+	"auth-start": {
+		"title": "Welcome",
+		"text": "Choose how to sign in to Pufferly."
 	}
 }

@@ -1,3 +1,5 @@
+#[cfg(windows)]
+mod icon;
 mod placement;
 
 use placement::{Area, placed_in};
@@ -18,6 +20,8 @@ pub fn fit(app: &AppHandle) {
 }
 
 pub fn show(window: Window) {
+    #[cfg(windows)]
+    icon::sharpen(&window);
     let _ = window.show();
     let _ = window.set_focus();
 }
