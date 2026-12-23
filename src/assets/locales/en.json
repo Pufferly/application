@@ -1,0 +1,27 @@
+{
+	"title-window": {
+		"label": "Window",
+		"minimize": "Minimize",
+		"maximize": "Maximize",
+		"restore": "Restore size",
+		"close": "Close"
+	},
+	"auth-start": {
+		"title": "Welcome",
+		"text": "Choose how to sign in to Pufferly."
+	},
+	"bootstrap": {
+		"label": "Starting the launcher",
+		"retry": "Try again",
+		"offline": "Go offline",
+		"stages": {
+			"starting": "Starting…",
+			"server-connecting": "Connecting to the server…",
+			"opening": "Opening the launcher…"
+		},
+		"errors": {
+			"no-connection": "No internet connection",
+			"server-unavailable": "The Pufferly server isn’t responding"
+		}
+	}
+}

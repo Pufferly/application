@@ -12,7 +12,22 @@
 	"app": {
 		"windows": [
 			{
+				"label": "bootstrap",
+				"url": "bootstrap_window/index.html",
+				"title": "Pufferly",
+				"width": 380,
+				"height": 200,
+				"resizable": false,
+				"maximizable": false,
+				"decorations": false,
+				"center": true,
+				"visible": false,
+				"backgroundColor": "#0A0A0A",
+				"browserAcceleratorKeys": false
+			},
+			{
 				"label": "main",
+				"url": "main_window/index.html",
 				"title": "Pufferly",
 				"width": 1200,
 				"height": 700,
@@ -20,7 +35,8 @@
 				"minHeight": 600,
 				"decorations": false,
 				"visible": false,
-				"backgroundColor": "#0A0A0A"
+				"backgroundColor": "#0A0A0A",
+				"browserAcceleratorKeys": false
 			}
 		],
 		"security": {

@@ -1,3 +1,4 @@
+import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 
 export const windowApi = {
@@ -5,5 +6,6 @@ export const windowApi = {
 	toggleMaximize: () => getCurrentWindow().toggleMaximize(),
 	close: () => getCurrentWindow().close(),
 	isMaximized: () => getCurrentWindow().isMaximized(),
+	showMenu: () => invoke<void>("show_window_menu"),
 	onResize: (callback: () => void) => getCurrentWindow().onResized(callback)
 }

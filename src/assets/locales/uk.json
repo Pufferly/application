@@ -1,0 +1,27 @@
+{
+	"title-window": {
+		"label": "Вікно",
+		"minimize": "Згорнути",
+		"maximize": "Розгорнути",
+		"restore": "Повернути розмір",
+		"close": "Закрити"
+	},
+	"auth-start": {
+		"title": "Ласкаво просимо",
+		"text": "Виберіть, як увійти в Pufferly."
+	},
+	"bootstrap": {
+		"label": "Запуск лаунчера",
+		"retry": "Повторити",
+		"offline": "Без мережі",
+		"stages": {
+			"starting": "Запуск…",
+			"server-connecting": "Підключення до сервера…",
+			"opening": "Відкриваємо лаунчер…"
+		},
+		"errors": {
+			"no-connection": "Немає підключення до інтернету",
+			"server-unavailable": "Сервер Pufferly не відповідає"
+		}
+	}
+}

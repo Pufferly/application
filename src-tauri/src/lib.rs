@@ -1,0 +1,39 @@
+mod application;
+mod backend;
+mod commands;
+
+use application::ui::window::navigation;
+use application::ui::window::restore::Restore;
+use application::ui::{bootstrap_window, platform, tray, windows};
+use tauri::Manager;
+use tauri::webview::PageLoadEvent;
+
+pub fn run() {
+    platform::display_backend::prefer_wayland();
+    tauri::Builder::default()
+        .plugin(tauri_plugin_single_instance::init(|app, _, _| windows::focus_current(app)))
+        .plugin(navigation::guard())
+        .manage(bootstrap_window::Bootstrap::default())
+        .manage(Restore::default())
+        .invoke_handler(commands::handler::handler!())
+        .setup(|app| {
+            platform::text_rendering::use_grayscale_antialiasing();
+            tray::create(app.handle())?;
+            windows::prepare(app.handle());
+            bootstrap_window::start(app.handle());
+            Ok(())
+        })
+        .on_page_load(|webview, payload| {
+            if webview.label() == windows::BOOTSTRAP && payload.event() == PageLoadEvent::Finished {
+                windows::show(webview.app_handle(), windows::BOOTSTRAP);
+            }
+        })
+        .build(tauri::generate_context!())
+        .expect("the launcher could not start")
+        .run(|_app, _event| {
+            #[cfg(target_os = "macos")]
+            if let tauri::RunEvent::Reopen { has_visible_windows: false, .. } = _event {
+                windows::focus_current(_app);
+            }
+        });
+}

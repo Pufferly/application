@@ -1,0 +1,62 @@
+.bootstrap-window {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: space-between;
+	height: 100vh;
+	padding: var(--spacing-page) calc(var(--spacing-page) + var(--spacing-small)) calc(var(--spacing-page) - var(--spacing-extra-small));
+	overflow: hidden;
+	user-select: none;
+	-webkit-app-region: drag;
+	cursor: default;
+
+	&__footer {
+		display: flex;
+		flex-direction: column;
+		gap: var(--spacing-medium);
+		width: 100%;
+	}
+
+	&__status,
+	&__error {
+		font-size: 12px;
+		line-height: 16px;
+		animation: bootstrap-status var(--ease-out-strong-02s);
+	}
+
+	&__status {
+		color: var(--base-color-text-secondary);
+	}
+
+	&__error {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: var(--spacing-small);
+		color: var(--base-color-danger);
+	}
+
+	&__actions {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		-webkit-app-region: no-drag;
+		gap: var(--spacing-small);
+	}
+
+	&__version {
+		position: absolute;
+		right: var(--spacing-large);
+		bottom: var(--spacing-small);
+		font-size: 10px;
+		line-height: 12px;
+		color: var(--base-color-text-muted);
+	}
+}
+
+@keyframes bootstrap-status {
+	from {
+		opacity: 0;
+		transform: translateY(4px);
+	}
+}

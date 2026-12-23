@@ -1,0 +1,80 @@
+.tooltip {
+	position: fixed;
+	top: 0;
+	left: 0;
+	z-index: 1000;
+	visibility: hidden;
+	width: max-content;
+	max-width: min(320px, calc(100vw - 16px));
+	padding: var(--spacing-small) var(--spacing-medium);
+	border: 1px solid var(--base-color-border-light);
+	border-radius: var(--border-radius-8px);
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 20px;
+	overflow-wrap: anywhere;
+	pointer-events: none;
+	background-color: var(--base-color-bg-tertiary);
+	box-shadow: var(--base-shadow-dropdown);
+
+	&--top,
+	&--bottom {
+		visibility: visible;
+		animation: tooltip-show 0.15s cubic-bezier(0.23, 1, 0.32, 1);
+	}
+
+	&--top {
+		--tooltip-slide: 4px;
+	}
+
+	&--bottom {
+		--tooltip-slide: -4px;
+	}
+
+	&__anchor {
+		display: inline-flex;
+		flex-shrink: 0;
+	}
+
+	&__arrow {
+		position: absolute;
+		width: 12px;
+		height: 6px;
+		overflow: hidden;
+
+		&::before {
+			position: absolute;
+			left: 1px;
+			width: 10px;
+			height: 10px;
+			border: 1px solid var(--base-color-border-light);
+			border-radius: 2px;
+			background-color: var(--base-color-bg-tertiary);
+			transform: rotate(45deg);
+			content: "";
+		}
+	}
+
+	&--top &__arrow {
+		top: 100%;
+
+		&::before {
+			top: -6px;
+		}
+	}
+
+	&--bottom &__arrow {
+		bottom: 100%;
+
+		&::before {
+			bottom: -6px;
+		}
+	}
+}
+
+@keyframes tooltip-show {
+	from {
+		opacity: 0;
+		transform: translateY(var(--tooltip-slide));
+	}
+}

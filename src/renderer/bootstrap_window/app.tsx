@@ -1,0 +1,68 @@
+import { useTranslation } from "react-i18next";
+import { bootstrapApi } from "@/api/bootstrap.api";
+import { windowApi } from "@/api/window.api";
+import { DangerIcon } from "@/assets/icons/iconly/bold";
+import styles from "@/renderer/bootstrap_window/app.module.scss";
+import { useBootstrapStages } from "@/renderer/bootstrap_window/hooks/bootstrap-stages.use";
+import { VERSION } from "@/shared/constants/version.constant";
+import { ButtonWidget, LinearProgressWidget, TitleWidget } from "@/shared/widget";
+
+export const BootstrapWindow = () => {
+	const { t } = useTranslation();
+	const { stage, progress, error } = useBootstrapStages();
+
+	return (
+		<main
+			className={styles["bootstrap-window"]}
+			data-tauri-drag-region="deep"
+			onContextMenu={() => void windowApi.showMenu()}
+		>
+			<TitleWidget />
+			{error ? (
+				<div
+					key={error}
+					className={styles["bootstrap-window__footer"]}
+				>
+					<p
+						role="alert"
+						className={styles["bootstrap-window__error"]}
+					>
+						<DangerIcon size={14} />
+						{t(`bootstrap.errors.${error}`)}
+					</p>
+					<div className={styles["bootstrap-window__actions"]}>
+						<ButtonWidget
+							text={t("bootstrap.offline")}
+							variant="secondary"
+							isWide
+							onPress={() => void bootstrapApi.openOffline()}
+						/>
+						<ButtonWidget
+							text={t("bootstrap.retry")}
+							variant="primary"
+							isWide
+							onPress={() => void bootstrapApi.retry()}
+						/>
+					</div>
+				</div>
+			) : (
+				<div className={styles["bootstrap-window__footer"]}>
+					<LinearProgressWidget
+						value={progress}
+						max={100}
+						label={t("bootstrap.label")}
+					/>
+					<p
+						key={stage}
+						className={styles["bootstrap-window__status"]}
+					>
+						{t(`bootstrap.stages.${stage}`)}
+					</p>
+				</div>
+			)}
+			<span className={styles["bootstrap-window__version"]}>{VERSION}</span>
+		</main>
+	);
+}
+
+BootstrapWindow.displayName = "BootstrapWindow";
