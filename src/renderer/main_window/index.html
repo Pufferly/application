@@ -1,13 +1,22 @@
 <!doctype html>
-<html lang="en" data-progress="loading">
+<html lang="en" data-loading="on">
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<meta name="color-scheme" content="dark">
 	<title>Pufferly</title>
+	<link rel="stylesheet" href="./loading.scss">
 </head>
 <body>
-	<div class="progress" aria-hidden="true"></div>
+	<div class="loading" aria-hidden="true">
+		<div class="loading__bar" data-tauri-drag-region="deep">
+			<span class="loading__mark"></span>
+			<span class="loading__name">Pufferly</span>
+		</div>
+		<svg class="loading__spinner" width="44" height="44" viewBox="0 0 44 44">
+			<circle cx="22" cy="22" r="19" stroke-width="4" fill="none" stroke-dasharray="89.54 29.84" />
+		</svg>
+	</div>
 	<div id="root"></div>
 	<script type="module" src="./index.tsx"></script>
 </body>

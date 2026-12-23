@@ -1,0 +1,62 @@
+@use "@/assets/styles/root-base";
+@use "@/assets/styles/fonts";
+@use "@/assets/styles/body";
+
+.loading {
+	position: fixed;
+	inset: 0;
+	z-index: 10;
+	background-color: var(--base-color-bg-primary);
+	cursor: default;
+
+	&__bar {
+		display: flex;
+		align-items: center;
+		gap: var(--spacing-small);
+		height: 36px;
+		padding-left: var(--spacing-medium);
+		font-size: 14px;
+		font-weight: 600;
+		line-height: 20px;
+		background-color: var(--base-color-bg-secondary);
+		-webkit-app-region: drag;
+	}
+
+	&__mark {
+		width: 20px;
+		height: 20px;
+		background: url("@/assets/media/logo-mark.png") center / contain no-repeat;
+	}
+
+	&__spinner {
+		position: absolute;
+		top: round(down, calc(50vh + 18px - 22px), 1px);
+		left: round(down, calc(50vw - 22px), 1px);
+	}
+
+	&__spinner circle {
+		stroke: var(--base-color-text-muted);
+		stroke-linecap: round;
+		transform-origin: 50% 50%;
+		animation: loading-rotate 1s linear infinite;
+	}
+}
+
+[data-loading="off"] .loading {
+	visibility: hidden;
+	opacity: 0;
+	pointer-events: none;
+	transition:
+		opacity 0.25s ease-out,
+		visibility 0s 0.25s;
+}
+
+[data-loading="off"] .loading__bar {
+	-webkit-app-region: no-drag;
+}
+
+@keyframes loading-rotate {
+	to {
+		transform: rotate(360deg);
+	}
+}
