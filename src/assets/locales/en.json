@@ -230,6 +230,26 @@
 				"title": "Pick a ready one",
 				"text": "Ready instances from the catalog, installed for you"
 			}
+		},
+		"no-connection": "No connection",
+		"no-server": "The Pufferly server is not responding",
+		"whats-new": {
+			"title": "What's new in Pufferly",
+			"version": "What's new in {{version}}",
+			"text": "The highlights of the latest launcher update.",
+			"empty": "No news yet",
+			"loading": "Loading news",
+			"read": "Read"
+		},
+		"discord": {
+			"title": "Pufferly Discord server",
+			"text": "News and updates first, people to play with, and help when something won't start.",
+			"join": "Join"
+		},
+		"telegram": {
+			"title": "Pufferly on Telegram",
+			"text": "Short news and announcements of updates and events, right in your messenger.",
+			"join": "Subscribe"
 		}
 	},
 	"home-sidebar": {

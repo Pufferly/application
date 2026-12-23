@@ -44,6 +44,7 @@ export default {
 			cancel_sign_up: null,
 			start_microsoft_sign_in: { userCode: "K7QM2XPA" },
 			open_microsoft_page: null,
+			get_latest_update: { slug: "update-1-0-0", version: "1.0.0", summary: "Друзья заходят в ваш мир без сервера: одна кнопка «Пригласить»." },
 			wait_microsoft_sign_in: null,
 			finish_microsoft_sign_in: { name: "Notch_fan", email: "notch.fan@outlook.com", skinUrl: null },
 			sign_up_with_microsoft: null,

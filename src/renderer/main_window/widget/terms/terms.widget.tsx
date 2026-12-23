@@ -1,6 +1,6 @@
 import { Trans, useTranslation } from "react-i18next";
 import { MIN_AGE } from "@/renderer/main_window/constants/sign-up.constant";
-import { legalUrl } from "@/renderer/main_window/utils/legal-links.util";
+import { legalUrl } from "@/renderer/main_window/utils/site-links.util";
 import styles from "@/renderer/main_window/widget/terms/terms.module.scss";
 import { Locale } from "@/shared/interfaces/localization.interface";
 import { CheckboxWidget } from "@/shared/widget";

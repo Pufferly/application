@@ -1,6 +1,7 @@
 pub mod account;
 pub mod api;
 mod connection;
+pub mod news;
 pub mod password_reset;
 pub mod sign_up;
 pub mod live;

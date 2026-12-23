@@ -1,11 +1,14 @@
+@use "@/assets/styles/mixins" as *;
+
 .home {
 	display: flex;
 	height: 100%;
 
 	&__content {
+		@include scrollbar;
 		flex: 1;
 		min-width: 0;
-		padding: var(--spacing-extra-large) var(--spacing-page);
-		overflow: auto;
+		padding: var(--spacing-extra-large) calc(var(--spacing-page) - 10px) var(--spacing-extra-large) var(--spacing-page);
+		overflow: hidden scroll;
 	}
 }

@@ -9,6 +9,7 @@ export const HomeRoute = () => {
 		<section className={styles["home"]}>
 			<h1 className={styles["home__title"]}>{t("home.title")}</h1>
 			<Home.Start />
+			<Home.Links />
 		</section>
 	);
 }
