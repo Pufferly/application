@@ -219,7 +219,18 @@
 		"minecraft-not-owned-email": "У аккаунта {{email}} нет Minecraft: Java Edition. Войдите другим."
 	},
 	"home": {
-		"title": "Главная"
+		"title": "Главная",
+		"start": {
+			"title": "Первая сборка",
+			"create": {
+				"title": "Создать свою",
+				"text": "Версия, загрузчик и моды на ваш выбор"
+			},
+			"catalog": {
+				"title": "Взять готовую",
+				"text": "Готовые сборки из каталога, ставятся сами"
+			}
+		}
 	},
 	"home-sidebar": {
 		"label": "Разделы",

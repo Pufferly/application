@@ -1,7 +1,116 @@
 .home {
+	display: flex;
+	flex-direction: column;
+	gap: var(--spacing-extra-large);
+
 	&__title {
 		font-size: 24px;
 		font-weight: 700;
-		line-height: 32px;
+		line-height: 36px;
+	}
+
+	&__start {
+		display: flex;
+		flex-direction: column;
+		gap: var(--spacing-medium);
+	}
+
+	&__heading {
+		font-size: 12px;
+		font-weight: 600;
+		line-height: 16px;
+		letter-spacing: 0.04em;
+		color: var(--base-color-accent-light);
+		text-transform: uppercase;
+	}
+
+	&__choices {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: var(--spacing-large);
+	}
+
+	&__choice {
+		position: relative;
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		align-items: flex-start;
+		padding: var(--spacing-extra-large);
+		border: 1px solid var(--base-color-border-faint);
+		border-radius: var(--border-radius-12px);
+		text-align: left;
+		background-color: var(--base-color-bg-secondary);
+		cursor: pointer;
+		transition:
+			background-color var(--ease-out-02s),
+			border-color var(--ease-out-02s),
+			transform var(--ease-out-strong-02s);
+
+		&:hover {
+			border-color: var(--base-color-border-light);
+			background-color: var(--base-color-bg-tertiary);
+		}
+
+		&:active {
+			transform: scale(0.98);
+		}
+
+		&:focus-visible {
+			border-radius: var(--border-radius-12px);
+		}
+
+		&[aria-disabled="true"] {
+			border-color: var(--base-color-border-faint);
+			background-color: var(--base-color-bg-secondary);
+			transform: none;
+			cursor: not-allowed;
+
+			> * {
+				opacity: 0.4;
+			}
+		}
+	}
+
+	&__choice-icon {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 48px;
+		height: 48px;
+		margin-bottom: var(--spacing-large);
+		border-radius: var(--border-radius-12px);
+		background-color: rgba(var(--base-color-text-primary-rgb), 0.08);
+
+		&--main {
+			background: var(--base-gradient-accent);
+		}
+	}
+
+	&__choice-title {
+		font-size: 20px;
+		font-weight: 700;
+		line-height: 28px;
+	}
+
+	&__choice-text {
+		margin-top: var(--spacing-extra-small);
+		font-size: 14px;
+		line-height: 20px;
+		color: var(--base-color-text-secondary);
+		text-wrap: balance;
+	}
+
+	&__choice-arrow {
+		position: absolute;
+		top: var(--spacing-extra-large);
+		right: var(--spacing-extra-large);
+		color: var(--base-color-text-secondary);
+		transition: color var(--ease-out-02s), transform var(--ease-out-strong-02s);
+
+		.home__choice:not([aria-disabled="true"]):hover & {
+			color: var(--base-color-text-primary);
+			transform: translateX(3px);
+		}
 	}
 }

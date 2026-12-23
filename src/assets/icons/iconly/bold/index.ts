@@ -8,6 +8,7 @@ export * from "@/assets/icons/iconly/bold/icons/hide.icon";
 export * from "@/assets/icons/iconly/bold/icons/home.icon";
 export * from "@/assets/icons/iconly/bold/icons/info-circle.icon";
 export * from "@/assets/icons/iconly/bold/icons/news.icon";
+export * from "@/assets/icons/iconly/bold/icons/plus.icon";
 export * from "@/assets/icons/iconly/bold/icons/shirt.icon";
 export * from "@/assets/icons/iconly/bold/icons/show.icon";
 export * from "@/assets/icons/iconly/bold/icons/tick-circle.icon";

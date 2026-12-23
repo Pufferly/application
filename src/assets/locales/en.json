@@ -219,7 +219,18 @@
 		"minecraft-not-owned-email": "{{email}} has no Minecraft: Java Edition. Use another account."
 	},
 	"home": {
-		"title": "Home"
+		"title": "Home",
+		"start": {
+			"title": "Your first instance",
+			"create": {
+				"title": "Build your own",
+				"text": "The version, loader and mods are up to you"
+			},
+			"catalog": {
+				"title": "Pick a ready one",
+				"text": "Ready instances from the catalog, installed for you"
+			}
+		}
 	},
 	"home-sidebar": {
 		"label": "Sections",
