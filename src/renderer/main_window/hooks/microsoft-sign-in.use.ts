@@ -56,5 +56,10 @@ export const useMicrosoftSignIn = (initialError: ApiError | null) => {
 		}
 	}, [initialError, run]);
 
-	return { stage, error, userCode, isLoading, retry: () => void run() }
+	const cancel = useCallback(() => {
+		attemptRef.current += 1;
+		void microsoftApi.cancel();
+	}, []);
+
+	return { stage, error, userCode, isLoading, retry: () => void run(), cancel }
 }

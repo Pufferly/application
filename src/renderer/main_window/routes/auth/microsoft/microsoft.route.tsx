@@ -1,7 +1,6 @@
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
-import { microsoftApi } from "@/api/microsoft.api";
 import { ROUTES } from "@/renderer/main_window/constants/routes.constant";
 import { useAuthNotice } from "@/renderer/main_window/hooks/auth-notice.use";
 import { useMicrosoftSignIn } from "@/renderer/main_window/hooks/microsoft-sign-in.use";
@@ -17,15 +16,15 @@ export const MicrosoftRoute = () => {
 	const { t } = useTranslation();
 	const navigate = useNavigate();
 	const initial = useRouteState<MicrosoftState>();
-	const { stage, error, userCode, isLoading, retry } = useMicrosoftSignIn(initial?.error ?? null);
+	const { stage, error, userCode, isLoading, retry, cancel } = useMicrosoftSignIn(initial?.error ?? null);
 	const { notice, isOffline } = useAuthNotice(error);
 	const needsOther = OTHER_ACCOUNT.includes(error?.code ?? "");
 	const retryKind = error?.code === "microsoft-expired" ? "new-code" : needsOther ? "other-account" : "retry";
 
 	const leaveTo = useCallback((route: string) => {
-		void microsoftApi.cancel();
+		cancel();
 		void navigate(route);
-	}, [navigate]);
+	}, [cancel, navigate]);
 
 	const goBack = useCallback(() => leaveTo(ROUTES.auth), [leaveTo]);
 
