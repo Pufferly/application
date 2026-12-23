@@ -8,7 +8,10 @@ const Player = ({ name, email, skinUrl }: NewPlayer) => {
 
 	return (
 		<div className={styles["player"]}>
-			<PlayerHeadWidget skinUrl={skinUrl} />
+			<PlayerHeadWidget
+				skinUrl={skinUrl}
+				size="large"
+			/>
 			<div className={styles["player__texts"]}>
 				<strong className={styles["player__name"]}>{name}</strong>
 				<span className={styles["player__email"]}>{email ?? t("auth-start.microsoft.title")}</span>

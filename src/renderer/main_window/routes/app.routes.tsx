@@ -30,7 +30,7 @@ const redirectTo = (route: string) => (
 
 export const AppRoutes = () => {
 	const location = useLocation();
-	const { isKnown, profile } = useAccount();
+	const { isKnown, profile, skin } = useAccount();
 	if (!isKnown) return null;
 
 	return (
@@ -38,7 +38,14 @@ export const AppRoutes = () => {
 			{profile ? (
 				<ScaleRouteWidget key="home">
 					<Routes location={location}>
-						<Route element={<HomeRouteLayout profile={profile} />}>
+						<Route
+							element={
+								<HomeRouteLayout
+									profile={profile}
+									skin={skin}
+								/>
+							}
+						>
 							<Route
 								path={ROUTES.home}
 								element={<HomeRoute />}

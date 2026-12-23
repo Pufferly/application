@@ -1,13 +1,24 @@
+import clsx from "clsx";
 import { useState } from "react";
 import styles from "@/renderer/main_window/widget/player-head/player-head.module.scss";
 
 const OLD_SKIN_HEIGHT = 32;
 
-export const PlayerHeadWidget = ({ skinUrl }: { skinUrl: string | null }) => {
+interface PlayerHeadWidgetProps {
+	skinUrl: string | null;
+	size: "small" | "medium" | "large";
+}
+
+export const PlayerHeadWidget = ({ skinUrl, size }: PlayerHeadWidgetProps) => {
 	const [hasHat, setHasHat] = useState(false);
 
 	return (
-		<span className={styles["player-head"]}>
+		<span
+			className={clsx(
+				styles["player-head"],
+				styles[`player-head--${size}`]
+			)}
+		>
 			{skinUrl && (
 				<img
 					src={skinUrl}

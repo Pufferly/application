@@ -1,4 +1,4 @@
-use super::{address, read, rejected, send};
+use super::{address, read, rejected, send, skin};
 use crate::backend::CLIENT;
 use crate::backend::api::ApiError;
 use reqwest::{RequestBuilder, StatusCode};
@@ -10,7 +10,6 @@ const XSTS_URL: &str = "https://xsts.auth.xboxlive.com/xsts/authorize";
 const SIGN_IN_URL: &str = "https://api.minecraftservices.com/authentication/login_with_xbox";
 const PROFILE_URL: &str = "https://api.minecraftservices.com/minecraft/profile";
 const JOIN_URL: &str = "https://sessionserver.mojang.com/session/minecraft/join";
-const TEXTURES: &str = "textures.minecraft.net/texture/";
 
 #[derive(Deserialize)]
 #[serde(rename_all = "PascalCase")]
@@ -57,9 +56,7 @@ pub struct Player {
 impl Player {
     pub fn skin_url(&self) -> Option<String> {
         let skin = self.skins.iter().find(|skin| skin.state == "ACTIVE")?;
-        let (_, texture) = skin.url.split_once(TEXTURES)?;
-        let is_texture = texture.chars().all(|char| char.is_ascii_hexdigit());
-        is_texture.then(|| format!("https://{TEXTURES}{texture}"))
+        skin::safe_url(&skin.url)
     }
 }
 
@@ -123,17 +120,12 @@ pub async fn join(token: &str, player: &Player, server_id: &str) -> Result<(), A
 mod tests {
     use super::*;
 
-    fn skin_url(url: &str) -> Option<String> {
-        let skins = json!([{ "state": "INACTIVE", "url": "x" }, { "state": "ACTIVE", "url": url }]);
-        serde_json::from_value::<Player>(json!({ "id": "1", "name": "Notch", "skins": skins })).unwrap().skin_url()
-    }
-
     #[test]
-    fn shows_only_skins_from_minecraft() {
-        let safe = Some("https://textures.minecraft.net/texture/ab12".to_string());
-        assert_eq!(skin_url("http://textures.minecraft.net/texture/ab12"), safe);
-        assert_eq!(skin_url("https://example.com/ab12"), None);
-        assert_eq!(skin_url("https://textures.minecraft.net/texture/ab)12"), None);
+    fn shows_the_skin_a_player_wears() {
+        let url = "https://textures.minecraft.net/texture/ab12";
+        let skins = json!([{ "state": "INACTIVE", "url": "x" }, { "state": "ACTIVE", "url": url }]);
+        let player: Player = serde_json::from_value(json!({ "id": "1", "name": "Notch", "skins": skins })).unwrap();
+        assert_eq!(player.skin_url().as_deref(), Some(url));
     }
 
     #[test]

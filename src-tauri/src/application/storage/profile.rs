@@ -10,7 +10,8 @@ const FILE_NAME: &str = "account.json";
 pub struct Profile {
     pub id: String,
     pub nickname: Option<String>,
-    pub minecraft_name: Option<String>
+    pub minecraft_name: Option<String>,
+    pub minecraft_uuid: Option<String>
 }
 
 fn path(app: &AppHandle) -> Option<PathBuf> {

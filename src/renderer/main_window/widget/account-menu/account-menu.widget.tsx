@@ -4,12 +4,12 @@ import { useTranslation } from "react-i18next";
 import { accountApi } from "@/api/account.api";
 import { ArrowDown2Icon } from "@/assets/icons/iconly/bold";
 import { useAccountMenu } from "@/renderer/main_window/hooks/account-menu.use";
-import { Profile } from "@/renderer/main_window/interfaces/account.interface";
+import { PlayerProps } from "@/renderer/main_window/interfaces/account.interface";
 import { mainNameOf } from "@/renderer/main_window/utils/profile.util";
 import styles from "@/renderer/main_window/widget/account-menu/account-menu.module.scss";
 import { AccountMenu } from "@/renderer/main_window/widget/account-menu/account-menu.parts";
 
-export const AccountMenuWidget = ({ profile }: { profile: Profile }) => {
+export const AccountMenuWidget = ({ profile, skin }: PlayerProps) => {
 	const { t } = useTranslation();
 	const { ref, controlRef, isOpen, toggle, onKeyDown } = useAccountMenu();
 	const menuId = useId();
@@ -35,6 +35,7 @@ export const AccountMenuWidget = ({ profile }: { profile: Profile }) => {
 			>
 				<AccountMenu.Player
 					name={name}
+					skin={skin}
 					text={t(`auth-start.${provider}.title`)}
 				/>
 				<AccountMenu.Divider />
@@ -59,8 +60,9 @@ export const AccountMenuWidget = ({ profile }: { profile: Profile }) => {
 				)}
 				onClick={toggle}
 			>
-				<AccountMenu.Letter
+				<AccountMenu.Head
 					name={name}
+					skin={skin}
 					size="small"
 				/>
 				<span className={styles["account-menu__name"]}>{name}</span>

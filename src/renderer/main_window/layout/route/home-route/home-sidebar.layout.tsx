@@ -1,12 +1,12 @@
 import { useTranslation } from "react-i18next";
 import { MAIN_ITEMS, PLAYER_ITEMS } from "@/renderer/main_window/constants/home-sidebar.constant";
-import { Profile } from "@/renderer/main_window/interfaces/account.interface";
+import { PlayerProps } from "@/renderer/main_window/interfaces/account.interface";
 import styles from "@/renderer/main_window/layout/route/home-route/home-sidebar.module.scss";
 import { HomeSidebar } from "@/renderer/main_window/layout/route/home-route/home-sidebar.parts";
 import { AccountMenuWidget } from "@/renderer/main_window/widget/account-menu/account-menu.widget";
 import { TitleWidget } from "@/shared/widget";
 
-export const HomeSidebarLayout = ({ profile }: { profile: Profile }) => {
+export const HomeSidebarLayout = ({ profile, skin }: PlayerProps) => {
 	const { t } = useTranslation();
 
 	return (
@@ -33,7 +33,10 @@ export const HomeSidebarLayout = ({ profile }: { profile: Profile }) => {
 					))}
 				</HomeSidebar.Group>
 			</nav>
-			<AccountMenuWidget profile={profile} />
+			<AccountMenuWidget
+				profile={profile}
+				skin={skin}
+			/>
 		</aside>
 	);
 }

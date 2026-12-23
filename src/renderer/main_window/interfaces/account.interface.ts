@@ -9,5 +9,11 @@ export interface Profile {
 export interface AccountState {
 	isKnown: boolean;
 	profile: Profile | null;
+	skin: string | null;
 	ended: ApiError | null;
+}
+
+export interface PlayerProps {
+	profile: Profile;
+	skin: string | null;
 }

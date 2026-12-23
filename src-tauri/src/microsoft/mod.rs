@@ -1,6 +1,7 @@
 mod device;
 mod minecraft;
 pub mod sign_in;
+pub mod skin;
 
 use crate::backend;
 use crate::backend::api::ApiError;

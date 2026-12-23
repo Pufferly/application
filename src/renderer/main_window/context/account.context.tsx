@@ -3,7 +3,7 @@ import { accountApi } from "@/api/account.api";
 import { AccountState } from "@/renderer/main_window/interfaces/account.interface";
 import { useBackendState } from "@/shared/hooks/backend-state.use";
 
-const UNKNOWN: AccountState = { isKnown: false, profile: null, ended: null }
+const UNKNOWN: AccountState = { isKnown: false, profile: null, skin: null, ended: null }
 
 const AccountContext = createContext(UNKNOWN);
 

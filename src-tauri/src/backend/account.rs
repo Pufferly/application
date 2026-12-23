@@ -1,11 +1,13 @@
 use super::api::{self, ApiError};
 use crate::application::storage::profile::{self, Profile};
+use crate::application::storage::skin as saved_skin;
 use crate::application::storage::token::{self, Secret};
 use crate::application::ui::windows;
+use crate::microsoft::skin;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::sync::{Mutex, MutexGuard, PoisonError};
-use tauri::{AppHandle, Emitter, Manager, State};
+use tauri::{AppHandle, Emitter, Manager, State, async_runtime};
 use tokio::sync::watch;
 
 const STATE_EVENT: &str = "account:state";
@@ -16,9 +18,18 @@ const LONGEST_NAME: usize = 64;
 pub struct AccountState {
     is_known: bool,
     profile: Option<Profile>,
+    skin: Option<String>,
     ended: Option<ApiError>,
     #[serde(skip)]
     is_fresh: bool
+}
+
+impl AccountState {
+    fn wears(&self, profile: &Profile) -> bool {
+        self.profile.as_ref().is_some_and(|current| {
+            current.id == profile.id && current.minecraft_uuid == profile.minecraft_uuid
+        })
+    }
 }
 
 #[derive(Default)]
@@ -54,7 +65,31 @@ fn show(app: &AppHandle, state: AccountState) {
 
 fn show_signed_in(app: &AppHandle, profile: Profile) {
     profile::save(app, &profile);
-    show(app, AccountState { profile: Some(profile), is_fresh: true, ..Default::default() });
+    let skin = {
+        let account = app.state::<Account>();
+        let state = account.state();
+        state.skin.clone().filter(|_| state.wears(&profile))
+    };
+    show(app, AccountState { profile: Some(profile.clone()), skin, is_fresh: true, ..Default::default() });
+    async_runtime::spawn(refresh_skin(app.clone(), profile));
+}
+
+async fn refresh_skin(app: AppHandle, profile: Profile) {
+    let image = match &profile.minecraft_uuid {
+        Some(uuid) => match skin::load(uuid).await {
+            Ok(image) => image,
+            Err(_) => return
+        },
+        None => None
+    };
+    let account = app.state::<Account>();
+    let mut state = account.state();
+    if !state.wears(&profile) {
+        return;
+    }
+    saved_skin::save(&app, image.as_deref());
+    state.skin = image.as_deref().and_then(skin::to_page);
+    let _ = app.emit_to(windows::MAIN, STATE_EVENT, state.clone());
 }
 
 fn device_name(host: &str) -> String {
@@ -74,6 +109,7 @@ async fn forget(app: &AppHandle, ended: Option<ApiError>) {
     app.state::<Account>().token.send_replace(None);
     show(app, AccountState { ended, ..Default::default() });
     profile::remove(app);
+    saved_skin::save(app, None);
     token::remove(app, Secret::Account).await;
     token::remove(app, Secret::Microsoft).await;
 }
@@ -101,7 +137,8 @@ pub async fn end(app: AppHandle, token: String, error: ApiError) {
 
 pub async fn restore(app: &AppHandle) {
     let (token, profile) = token::read(app, Secret::Account).await.zip(profile::read(app)).unzip();
-    show(app, AccountState { profile, ..Default::default() });
+    let skin = profile.as_ref().and_then(|_| saved_skin::read(app)).and_then(|image| skin::to_page(&image));
+    show(app, AccountState { profile, skin, ..Default::default() });
     app.state::<Account>().token.send_replace(token);
 }
 

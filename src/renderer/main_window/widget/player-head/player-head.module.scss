@@ -1,28 +1,36 @@
-$size: 48px;
-
 .player-head {
+	--head-size: 48px;
 	position: relative;
 	flex-shrink: 0;
-	width: $size;
-	height: $size;
+	width: var(--head-size);
+	height: var(--head-size);
 	border-radius: var(--border-radius-8px);
 	background-color: var(--base-color-skeleton);
 	overflow: hidden;
 
+	&--small {
+		--head-size: 24px;
+		border-radius: var(--border-radius-round);
+	}
+
+	&--medium {
+		--head-size: 40px;
+	}
+
 	&__face,
 	&__hat {
 		position: absolute;
-		top: -$size;
-		width: $size * 8;
+		top: calc(-1 * var(--head-size));
+		width: calc(8 * var(--head-size));
 		max-width: none;
 		image-rendering: pixelated;
 	}
 
 	&__face {
-		left: -$size;
+		left: calc(-1 * var(--head-size));
 	}
 
 	&__hat {
-		left: $size * -5;
+		left: calc(-5 * var(--head-size));
 	}
 }
