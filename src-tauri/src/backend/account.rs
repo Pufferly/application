@@ -42,8 +42,8 @@ impl Account {
 }
 
 #[derive(Deserialize)]
-struct SignedIn {
-    token: String
+pub struct SignedIn {
+    pub token: String
 }
 
 fn show(app: &AppHandle, state: AccountState) {
@@ -62,7 +62,7 @@ fn device_name(host: &str) -> String {
     if name.trim().is_empty() { "PC".into() } else { name }
 }
 
-fn device() -> Value {
+pub fn device() -> Value {
     json!({
         "name": device_name(&gethostname::gethostname().to_string_lossy()),
         "platform": std::env::consts::OS,
@@ -81,7 +81,7 @@ pub async fn confirm(app: AppHandle, token: String) {
     if app.state::<Account>().state().is_fresh {
         return;
     }
-    let answer = api::get::<Profile>("me", &token).await;
+    let answer = api::get::<Profile>("me", Some(&token)).await;
     if !app.state::<Account>().has(&token) {
         return;
     }
@@ -109,21 +109,25 @@ pub fn get_account_state(account: State<Account>) -> AccountState {
     account.state().clone()
 }
 
-#[tauri::command]
-pub async fn sign_in(app: AppHandle, login: String, password: String) -> Result<(), ApiError> {
-    let body = json!({ "login": login, "password": password, "device": device() });
-    let SignedIn { token } = api::post("auth/sign-in", body).await?;
-    let profile = match api::get::<Profile>("me", &token).await {
+pub async fn open(app: &AppHandle, token: String) -> Result<(), ApiError> {
+    let profile = match api::get::<Profile>("me", Some(&token)).await {
         Ok(profile) => profile,
         Err(error) => {
             let _ = api::notify("auth/sign-out", &token).await;
             return Err(error);
         }
     };
-    token::save(&app, token.clone()).await;
-    show_signed_in(&app, profile);
+    token::save(app, token.clone()).await;
+    show_signed_in(app, profile);
     app.state::<Account>().token.send_replace(Some(token));
     Ok(())
+}
+
+#[tauri::command]
+pub async fn sign_in(app: AppHandle, login: String, password: String) -> Result<(), ApiError> {
+    let body = json!({ "login": login, "password": password, "device": device() });
+    let SignedIn { token } = api::post("auth/sign-in", body).await?;
+    open(&app, token).await
 }
 
 #[tauri::command]

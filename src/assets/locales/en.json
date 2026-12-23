@@ -49,6 +49,23 @@
 			"text": "For servers with Ely.by"
 		}
 	},
+	"field-errors": {
+		"wrong-email": "Check the email address",
+		"password-length": "The password must be 8 to 64 characters",
+		"password-letter": "Add at least one Latin letter",
+		"password-digit": "Add at least one digit",
+		"password-special": "Add at least one special character, such as !",
+		"nickname-length": "3 to 16 characters",
+		"nickname-start": "Starts with a letter A–Z or _",
+		"nickname-chars": "Only letters A–Z, digits and _",
+		"nickname-taken": "This nickname is taken",
+		"wrong-date": "Date as DD.MM.YYYY",
+		"too-young": "From the age of {{age}}"
+	},
+	"verification-code": {
+		"label": "Code from the email",
+		"not-filled": "Enter the 6 digits from the email"
+	},
 	"sign-in": {
 		"title": "Welcome back",
 		"text": "Enter your email or nickname and password.",
@@ -59,7 +76,8 @@
 		"sign-up": "Sign up",
 		"submit": "Sign in",
 		"not-filled": "Enter your email or nickname and password",
-		"password-changed": "Password changed. Sign in with the new one."
+		"password-changed": "Password changed. Sign in with the new one.",
+		"account-created": "Account created. Sign in to it."
 	},
 	"password-reset": {
 		"remembered": "Remembered it?",
@@ -70,15 +88,14 @@
 		"text": "Enter your account email and we’ll send a reset code.",
 		"email": "Email",
 		"submit": "Send code",
-		"not-filled": "Enter your email",
-		"wrong-email": "Check the email address"
+		"not-filled": "Enter your email"
 	},
 	"reset-code": {
 		"title": "Enter the code",
 		"text": "If there is an account with <email>{{email}}</email>, the code has been sent.",
-		"label": "Code from the email",
-		"submit": "Next",
-		"not-filled": "Enter the 6 digits from the email"
+		"question": "Remembered it?",
+		"action": "Back to sign-in",
+		"submit": "Next"
 	},
 	"resend-code": {
 		"now": "Send the code again",
@@ -93,13 +110,29 @@
 		"submit": "Change password",
 		"not-filled": "Enter the password twice",
 		"mismatch": "The passwords don’t match",
-		"changed-mind": "Changed your mind?",
-		"rules": {
-			"length": "The password must be 8 to 64 characters",
-			"letter": "Add at least one Latin letter",
-			"digit": "Add at least one digit",
-			"special": "Add at least one special character, such as !"
-		}
+		"changed-mind": "Changed your mind?"
+	},
+	"sign-up": {
+		"title": "Create an account",
+		"text": "Email, nickname and password. It takes a minute.",
+		"email": "Email",
+		"nickname": "Nickname",
+		"birth-date": "Date of birth",
+		"birth-date-hint": "DD.MM.YYYY",
+		"password": "Password",
+		"terms": "I accept the <terms>Terms</terms> and the <privacy>Privacy Policy</privacy>",
+		"have-account": "Already have an account?",
+		"sign-in": "Sign in",
+		"submit": "Create account",
+		"not-filled": "Fill in all the fields",
+		"not-accepted": "Accept the terms"
+	},
+	"sign-up-code": {
+		"title": "Confirm your email",
+		"text": "The code was sent to <email>{{email}}</email>. It may have landed in spam.",
+		"question": "Wrong email?",
+		"action": "Fix it",
+		"submit": "Confirm"
 	},
 	"bootstrap": {
 		"label": "Starting the launcher",
@@ -142,7 +175,10 @@
 		"unauthorized": "You were signed out: the password was changed or the sign-in was ended on another device. Sign in again.",
 		"wrong-code": "Wrong code. Attempts left: {{left}}.",
 		"no-attempts": "No attempts left. Request a new code.",
-		"reset-expired": "This code is no longer valid. Request a new one."
+		"reset-expired": "This code is no longer valid. Request a new one.",
+		"sign-up-expired": "This code is no longer valid. Create the account again.",
+		"terms-outdated": "The terms have changed. Read and accept them again.",
+		"email-taken": "There is already an account with this email. Sign in or reset the password."
 	},
 	"home": {
 		"signed-in": "You are signed in to Pufferly.",

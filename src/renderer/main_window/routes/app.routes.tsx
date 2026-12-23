@@ -7,6 +7,8 @@ import { ForgotPasswordRoute } from "@/renderer/main_window/routes/auth/forgot-p
 import { NewPasswordRoute } from "@/renderer/main_window/routes/auth/new-password/new-password.route";
 import { ResetCodeRoute } from "@/renderer/main_window/routes/auth/reset-code/reset-code.route";
 import { SignInRoute } from "@/renderer/main_window/routes/auth/sign-in/sign-in.route";
+import { SignUpRoute } from "@/renderer/main_window/routes/auth/sign-up/sign-up.route";
+import { SignUpCodeRoute } from "@/renderer/main_window/routes/auth/sign-up-code/sign-up-code.route";
 import { HomeRoute } from "@/renderer/main_window/routes/home/home.route";
 
 export const AppRoutes = () => {
@@ -42,6 +44,14 @@ export const AppRoutes = () => {
 						<Route
 							path={ROUTES.newPassword}
 							element={<NewPasswordRoute />}
+						/>
+						<Route
+							path={ROUTES.signUp}
+							element={<SignUpRoute />}
+						/>
+						<Route
+							path={ROUTES.signUpCode}
+							element={<SignUpCodeRoute />}
 						/>
 					</>
 				)}

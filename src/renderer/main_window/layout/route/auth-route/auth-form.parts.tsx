@@ -28,6 +28,10 @@ const Fields = ({ children }: PropsWithChildren) => <div className={styles["auth
 
 Fields.displayName = "AuthForm.Fields";
 
+const Row = ({ children }: PropsWithChildren) => <div className={styles["auth-form__row"]}>{children}</div>;
+
+Row.displayName = "AuthForm.Row";
+
 const Aside = ({ children }: PropsWithChildren) => <div className={styles["auth-form__aside"]}>{children}</div>;
 
 Aside.displayName = "AuthForm.Aside";
@@ -99,4 +103,4 @@ const Submit = ({ text, isOffline, isLoading, disabledReason }: SubmitProps) => 
 
 Submit.displayName = "AuthForm.Submit";
 
-export const AuthForm = { Root, Fields, Aside, Footer, Link, Switch, Submit }
+export const AuthForm = { Root, Fields, Row, Aside, Footer, Link, Switch, Submit }

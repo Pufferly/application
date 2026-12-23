@@ -14,6 +14,11 @@ macro_rules! handler {
             crate::backend::password_reset::verify_password_reset,
             crate::backend::password_reset::complete_password_reset,
             crate::backend::password_reset::cancel_password_reset,
+            crate::backend::sign_up::is_nickname_taken,
+            crate::backend::sign_up::start_sign_up,
+            crate::backend::sign_up::resend_sign_up,
+            crate::backend::sign_up::verify_sign_up,
+            crate::backend::sign_up::cancel_sign_up,
             crate::commands::language::get_language,
             crate::commands::language::set_language
         ]

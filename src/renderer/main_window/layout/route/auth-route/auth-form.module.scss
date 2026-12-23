@@ -8,6 +8,13 @@
 		gap: var(--spacing-small);
 	}
 
+	&__row {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		align-items: start;
+		gap: var(--spacing-small);
+	}
+
 	&__aside {
 		display: flex;
 		justify-content: flex-end;

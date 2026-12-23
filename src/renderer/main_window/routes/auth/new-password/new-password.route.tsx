@@ -17,7 +17,7 @@ const NewPassword = ({ initial }: { initial: NewPasswordState }) => {
 	const { t } = useTranslation();
 	const navigate = useNavigate();
 	const {
-		password, repeated, brokenRule, isDifferent, error, isLoading, isFilled, changePassword, changeRepeated, submit
+		password, repeated, passwordError, isDifferent, error, isLoading, isFilled, changePassword, changeRepeated, submit
 	} = useNewPasswordForm(initial);
 	const { notice, isOffline } = useAuthNotice(error);
 
@@ -43,7 +43,7 @@ const NewPassword = ({ initial }: { initial: NewPasswordState }) => {
 							label={t("new-password.password")}
 							name="new-password"
 							value={password}
-							error={brokenRule && t(`new-password.rules.${brokenRule}`)}
+							error={passwordError && t(`field-errors.${passwordError}`)}
 							maxLength={NEW_PASSWORD_LENGTH}
 							isAutoFocused
 							onChange={changePassword}

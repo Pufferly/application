@@ -3,5 +3,6 @@ export interface ApiError {
 	retryAfter?: number;
 	attemptsLeft?: number;
 	until?: number | null;
+	version?: string;
 	reason?: string | null;
 }

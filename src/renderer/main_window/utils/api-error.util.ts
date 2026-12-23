@@ -1,7 +1,7 @@
 import { TFunction } from "i18next";
 import { ApiError } from "@/renderer/main_window/interfaces/api-error.interface";
 
-const KNOWN = ["invalid-credentials", "no-connection", "maintenance", "switched-off", "unauthorized", "reset-expired"];
+const KNOWN = ["invalid-credentials", "no-connection", "maintenance", "switched-off", "unauthorized", "reset-expired", "sign-up-expired", "terms-outdated", "email-taken"];
 
 export const apiErrorOf = (error: unknown): ApiError => (
 	typeof error === "object" && error !== null && "code" in error ? error as ApiError : { code: "server-unavailable" }

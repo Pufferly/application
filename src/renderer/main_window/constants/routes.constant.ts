@@ -4,5 +4,7 @@ export const ROUTES = {
 	signIn: "/auth/sign-in",
 	forgotPassword: "/auth/forgot-password",
 	resetCode: "/auth/reset-code",
-	newPassword: "/auth/new-password"
+	newPassword: "/auth/new-password",
+	signUp: "/auth/sign-up",
+	signUpCode: "/auth/sign-up-code"
 }

@@ -6,6 +6,7 @@ import styles from "@/shared/widget/base-widget/input-floating/input-floating.mo
 export interface InputFloatingWidgetProps {
 	ref?: Ref<HTMLInputElement>;
 	label: string;
+	hint?: string;
 	value: string;
 	error?: string | null;
 	type?: "text" | "password";
@@ -17,7 +18,7 @@ export interface InputFloatingWidgetProps {
 }
 
 export const InputFloatingWidget = ({
-	ref, label, value, error = null, type = "text", name, action, maxLength, isAutoFocused = false, onChange
+	ref, label, hint = " ", value, error = null, type = "text", name, action, maxLength, isAutoFocused = false, onChange
 }: InputFloatingWidgetProps) => {
 	const id = useId();
 
@@ -38,7 +39,7 @@ export const InputFloatingWidget = ({
 					name={name}
 					value={value}
 					maxLength={maxLength}
-					placeholder=" "
+					placeholder={hint}
 					autoComplete="off"
 					autoFocus={isAutoFocused}
 					spellCheck={false}

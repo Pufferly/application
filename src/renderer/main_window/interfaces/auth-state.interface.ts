@@ -1,8 +1,9 @@
 import { ApiError } from "@/renderer/main_window/interfaces/api-error.interface";
+import { SignUpDraft } from "@/renderer/main_window/interfaces/sign-up.interface";
 
 export interface SignInState {
 	login: string;
-	isPasswordChanged: boolean;
+	success: "password-changed" | "account-created" | null;
 }
 
 export interface ForgotPasswordState {
@@ -15,6 +16,17 @@ export interface NewPasswordState {
 	resetToken: string;
 }
 
-export interface ResetCodeState extends NewPasswordState {
+export interface SignUpState {
+	draft: SignUpDraft;
+	error: ApiError | null;
+}
+
+export interface CodeState {
+	email: string;
+	token: string;
 	resendAt: number;
+}
+
+export interface SignUpCodeState extends CodeState {
+	draft: SignUpDraft;
 }

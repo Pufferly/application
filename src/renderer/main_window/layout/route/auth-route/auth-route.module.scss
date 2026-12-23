@@ -1,4 +1,5 @@
 $card-width: 520px;
+$low-window: 660px;
 
 .auth {
 	position: relative;
@@ -22,6 +23,10 @@ $card-width: 520px;
 		border-radius: var(--border-radius-12px);
 		background-color: var(--base-color-bg-secondary);
 		box-shadow: var(--base-shadow-popup);
+
+		&--tall {
+			gap: var(--spacing-large);
+		}
 	}
 
 	&__back-place {
@@ -62,8 +67,18 @@ $card-width: 520px;
 		text-align: center;
 	}
 
+	&__logo {
+		margin-bottom: var(--spacing-extra-large);
+		line-height: 0;
+
+		@media (max-height: $low-window) {
+			.auth__card--tall & {
+				display: none;
+			}
+		}
+	}
+
 	&__title {
-		margin-top: var(--spacing-extra-large);
 		font-size: 20px;
 		font-weight: 600;
 		line-height: 26px;

@@ -37,7 +37,7 @@ export const ForgotPasswordRoute = () => {
 							label={t("forgot-password.email")}
 							name="email"
 							value={email}
-							error={isEmailWrong ? t("forgot-password.wrong-email") : null}
+							error={isEmailWrong ? t("field-errors.wrong-email") : null}
 							maxLength={EMAIL_LENGTH}
 							isAutoFocused
 							onChange={changeEmail}

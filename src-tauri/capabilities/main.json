@@ -16,6 +16,9 @@
 			"allow": [
 				{
 					"url": "https://www.minecraft.net/*"
+				},
+				{
+					"url": "https://pufferly.net/*"
 				}
 			]
 		}

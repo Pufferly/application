@@ -37,6 +37,11 @@ export default {
 			verify_password_reset: null,
 			complete_password_reset: null,
 			cancel_password_reset: null,
+			is_nickname_taken: false,
+			start_sign_up: { pendingToken: "preview" },
+			resend_sign_up: null,
+			verify_sign_up: null,
+			cancel_sign_up: null,
 			get_language: "ru",
 			set_language: null,
 			get_live_state: { status: "online", topics: { maintenance: { isOn: false } } }

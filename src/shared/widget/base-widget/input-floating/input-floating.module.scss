@@ -43,6 +43,14 @@
 			animation: none;
 		}
 
+		&::placeholder {
+			color: transparent;
+		}
+
+		&:focus::placeholder {
+			color: var(--base-color-text-muted);
+		}
+
 		&--with-action {
 			padding-right: 48px;
 		}

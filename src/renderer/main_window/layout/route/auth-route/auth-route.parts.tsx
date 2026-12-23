@@ -1,3 +1,4 @@
+import clsx from "clsx";
 import { motion } from "framer-motion";
 import { PropsWithChildren, ReactNode, useId } from "react";
 import { Trans, useTranslation } from "react-i18next";
@@ -14,10 +15,11 @@ import { TitleWidget, TooltipWidget } from "@/shared/widget";
 type CardProps = PropsWithChildren<{
 	title: string;
 	text: ReactNode;
+	isTall?: boolean;
 	onBack?: () => void;
 }>
 
-const Card = ({ title, text, onBack, children }: CardProps) => {
+const Card = ({ title, text, isTall = false, onBack, children }: CardProps) => {
 	const { t } = useTranslation();
 	const titleId = useId();
 	const ref = useWholePixelCenter<HTMLElement>();
@@ -31,7 +33,12 @@ const Card = ({ title, text, onBack, children }: CardProps) => {
 			animate="animate"
 			exit="exit"
 			aria-labelledby={titleId}
-			className={styles["auth__card"]}
+			className={clsx(
+				styles["auth__card"],
+				{
+					[styles["auth__card--tall"]]: isTall
+				}
+			)}
 		>
 			{onBack && (
 				<div className={styles["auth__back-place"]}>
@@ -48,7 +55,9 @@ const Card = ({ title, text, onBack, children }: CardProps) => {
 				</div>
 			)}
 			<header className={styles["auth__header"]}>
-				<TitleWidget />
+				<div className={styles["auth__logo"]}>
+					<TitleWidget />
+				</div>
 				<h1
 					id={titleId}
 					className={styles["auth__title"]}

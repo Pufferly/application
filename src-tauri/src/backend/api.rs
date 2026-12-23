@@ -15,6 +15,10 @@ pub struct ApiError {
 }
 
 impl ApiError {
+    pub fn local(code: &str) -> Self {
+        Self { code: code.into(), details: Map::new() }
+    }
+
     fn server_unavailable() -> Self {
         Self { code: "server-unavailable".into(), details: Map::new() }
     }
@@ -58,8 +62,8 @@ async fn send(method: Method, path: &str, token: Option<&str>, body: Option<Valu
     Err(problem(status, &response.bytes().await.unwrap_or_default()))
 }
 
-pub async fn get<T: DeserializeOwned>(path: &str, token: &str) -> Result<T, ApiError> {
-    let response = send(Method::GET, path, Some(token), None).await?;
+pub async fn get<T: DeserializeOwned>(path: &str, token: Option<&str>) -> Result<T, ApiError> {
+    let response = send(Method::GET, path, token, None).await?;
     response.json().await.map_err(|_| ApiError::server_unavailable())
 }
 
