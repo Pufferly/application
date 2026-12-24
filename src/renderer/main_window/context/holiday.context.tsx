@@ -1,0 +1,36 @@
+import { createContext, PropsWithChildren, useContext, useEffect, useMemo, useState } from "react";
+import { holidaysApi } from "@/api/holidays.api";
+import { useLive } from "@/renderer/main_window/context/live.context";
+import { Holiday } from "@/renderer/main_window/interfaces/holiday.interface";
+import { activeOf, untilTomorrow } from "@/renderer/main_window/utils/holiday-dates.util";
+
+const HolidayContext = createContext<Holiday | null>(null);
+
+export const HolidayProvider = ({ children }: PropsWithChildren) => {
+	const { topics } = useLive();
+	const [holidays, setHolidays] = useState<Holiday[]>([]);
+	const [now, setNow] = useState(() => new Date());
+	const holiday = useMemo(() => activeOf(holidays, now), [holidays, now]);
+
+	useEffect(() => {
+		let isActive = true;
+		holidaysApi.getAll()
+			.then(answer => {
+				if (isActive) setHolidays(answer);
+			})
+			.catch(() => undefined);
+		return () => {
+			isActive = false;
+		}
+	}, [topics.holidays]);
+
+	useEffect(() => {
+		const timer = window.setTimeout(() => setNow(new Date()), untilTomorrow(now));
+		return () => window.clearTimeout(timer);
+	}, [now]);
+
+	return <HolidayContext.Provider value={holiday}>{children}</HolidayContext.Provider>;
+}
+
+HolidayProvider.displayName = "HolidayProvider";
+export const useHoliday = (): Holiday | null => useContext(HolidayContext);

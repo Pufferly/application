@@ -1,11 +1,12 @@
 import clsx from "clsx";
 import { AnimatePresence, motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
+import { newsApi } from "@/api/news.api";
 import { DangerIcon, InfoCircleIcon, NewsIcon } from "@/assets/icons/iconly/bold";
 import { fadeAnimated } from "@/renderer/main_window/animated/fade.animated";
 import { noticeAnimated } from "@/renderer/main_window/animated/notice.animated";
 import { NEWS_FILTERS, SKELETON_ROWS } from "@/renderer/main_window/constants/news.constant";
-import { useNewsImage } from "@/renderer/main_window/hooks/news-image.use";
+import { useRemoteImage } from "@/renderer/main_window/hooks/remote-image.use";
 import { NewsCard, NewsFeed, NewsFilter, NewsNotice } from "@/renderer/main_window/interfaces/news.interface";
 import styles from "@/renderer/main_window/routes/news/news.module.scss";
 import { newsDate, newsGroupsOf, newsTime } from "@/renderer/main_window/utils/news.util";
@@ -236,7 +237,7 @@ const List = ({ feed: { news, hasMore, status }, slug, unread, onOpen, onMore }:
 List.displayName = "News.List";
 
 const Cover = ({ path }: { path: string }) => {
-	const { image, isFailed } = useNewsImage(path);
+	const { image, isFailed } = useRemoteImage(path, newsApi.getImage);
 	if (isFailed) return null;
 
 	return (

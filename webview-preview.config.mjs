@@ -45,6 +45,13 @@ const PACKS = {
 	]
 }
 
+const holidayOf = (theme, decor = null, elements = []) => ({ from: "01-01", to: "12-31", theme, color: null, decor, effect: null, elements });
+const showHoliday = (mark, holidays) => [
+	`js:window.__previewHolidays = ${JSON.stringify(holidays)}`,
+	`js:__webviewPreview.emit("live:state", ${JSON.stringify({ status: "online", topics: { maintenance: { isOn: false }, online: 1248, holidays: mark } })})`,
+	"wait:500"
+];
+
 export default {
 	baseUrl: "http://localhost:5171",
 	server: {
@@ -76,6 +83,8 @@ export default {
 			get_news: { notice: { slug: "works", locale: "ru", title: "Техработы в воскресенье с 10:00 до 11:00", summary: "Вход в аккаунт может не работать около часа." }, news: NEWS, hasMore: true },
 			get_news_article: NEWS[0],
 			get_news_image: NEWS_IMAGE,
+			get_holidays: () => window.__previewHolidays ?? [],
+			get_holiday_image: NEWS_IMAGE,
 			get_links: { discord: "https://discord.gg/pufferly", telegram: "https://t.me/pufferly", youtube: "https://www.youtube.com/@pufferly" },
 			get_popular_packs: PACKS,
 			get_unread_news: ["update-1-0-0", "new-year", "works", "catalog"],
@@ -104,6 +113,9 @@ export default {
 		signInEnded: [`js:__webviewPreview.emit("account:state", { isKnown: true, profile: null, ended: { code: "unauthorized" } })`, "wait:600"],
 		signedIn: [`js:__webviewPreview.emit("account:state", { isKnown: true, profile: { id: "1", nickname: "Builder42", minecraftName: null }, ended: null })`, "wait:600"],
 		liveOnline: showLive("online"),
+		winterHoliday: showHoliday("winter", [holidayOf("winter")]),
+		waterHoliday: showHoliday("water", [holidayOf("winter", { surface: "water", water: "#F2A03D", deep: "#A8431A", edge: null, cap: "#E8C39A" }, [{ place: "boat", image: "/api/v1/holidays/images/preview" }])]),
+		noHoliday: showHoliday("none", []),
 		liveMaintenance: showLive("online", maintenanceOf(TONIGHT, "Обновляем сервер. Скоро всё заработает.")),
 		liveMaintenanceLong: showLive("online", maintenanceOf("2027-01-02T10:00:00.000Z", "Переносим сервер на новое место. ".repeat(9).trim())),
 		liveNoConnection: showLive("no-connection"),

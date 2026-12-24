@@ -1,4 +1,6 @@
 pub mod files;
+pub mod holidays;
+pub mod images;
 pub mod install_id;
 pub mod language;
 pub mod links;

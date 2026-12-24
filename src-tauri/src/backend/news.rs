@@ -72,12 +72,12 @@ fn saved_page(app: &AppHandle, locale: Language, kind: Option<NewsKind>) -> Opti
 
 async fn load_image(app: &AppHandle, id: Uuid) -> Result<String, ApiError> {
     let saved = SavedNews::of(app);
-    if let Some(image) = saved.as_ref().and_then(|saved| saved.image(id)) {
+    if let Some(image) = saved.as_ref().and_then(|saved| saved.images().read(id)) {
         return Ok(image);
     }
     let image = api::image(&format!("news/images/{id}")).await?;
     if let Some(saved) = saved {
-        saved.save_image(id, &image);
+        saved.images().save(id, &image);
     }
     Ok(image)
 }
@@ -86,7 +86,7 @@ fn keep(app: &AppHandle, locale: Language, page: &NewsPage) {
     let Some(saved) = SavedNews::of(app) else { return };
     let images: Vec<Uuid> = page.news.iter().filter_map(|card| image_id(card.image.as_deref()?)).collect();
     saved.save_page(locale, page);
-    saved.keep_images(&images);
+    saved.images().keep(&images);
     let app = app.clone();
     async_runtime::spawn(async move {
         for id in images {

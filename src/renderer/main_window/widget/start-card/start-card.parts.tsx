@@ -1,8 +1,14 @@
 import clsx from "clsx";
 import boat from "@/assets/media/boat.webp";
+import santaHat from "@/assets/media/santa-hat.svg";
 import styles from "@/renderer/main_window/widget/start-card/start-card.module.scss";
 
 const GLINTS = ["first", "second", "third", "fourth", "fifth"] as const;
+const FLOES = [
+	{ name: "large", width: 120, height: 50 },
+	{ name: "middle", width: 72, height: 30 },
+	{ name: "small", width: 54, height: 22 }
+] as const;
 const RINGS = [
 	{ name: "near", left: "M-30 640Q0 700 90 760L330 910Q375 935 420 900L560 790", right: "M790 470Q850 420 850 360" },
 	{ name: "far", left: "M-80 690Q-40 760 60 820L310 970Q375 1005 440 960L590 850", right: "M850 520Q915 450 915 380" }
@@ -28,7 +34,51 @@ const Glints = () => (
 
 Glints.displayName = "StartCard.Glints";
 
-const Boat = () => (
+const Floes = () => (
+	<div aria-hidden>
+		{FLOES.map(({ name, width, height }) => (
+			<svg
+				key={name}
+				width={width}
+				height={height}
+				viewBox="0 0 120 50"
+				className={clsx(
+					styles["start-card__floe"],
+					styles[`start-card__floe--${name}`]
+				)}
+			>
+				<path
+					className={styles["start-card__floe-side"]}
+					d="M6 22L34 8L88 6L114 20L108 34L70 46L24 42Z"
+				/>
+				<path
+					className={styles["start-card__floe-top"]}
+					d="M6 18L34 4L88 2L114 16L104 28L68 38L24 34Z"
+				/>
+			</svg>
+		))}
+	</div>
+);
+
+Floes.displayName = "StartCard.Floes";
+
+const Snow = () => (
+	<div
+		className={styles["start-card__snow"]}
+		aria-hidden
+	>
+		<div className={styles["start-card__snowfall"]} />
+	</div>
+);
+
+Snow.displayName = "StartCard.Snow";
+
+interface BoatProps {
+	picture: string | null;
+	hasHat: boolean;
+}
+
+const Boat = ({ picture, hasHat }: BoatProps) => (
 	<div
 		className={styles["start-card__boat"]}
 		aria-hidden
@@ -53,26 +103,35 @@ const Boat = () => (
 			</svg>
 		))}
 		<img
-			src={boat}
+			src={picture ?? boat}
 			alt=""
 			width={196}
 			height={210}
 			className={styles["start-card__image"]}
 		/>
-		<svg
-			viewBox="0 0 800 858"
-			className={styles["start-card__foam"]}
-		>
-			{FOAM.map(line => (
-				<path
-					key={line}
-					d={line}
-				/>
-			))}
-		</svg>
+		{!picture && hasHat && (
+			<img
+				src={santaHat}
+				alt=""
+				className={styles["start-card__hat"]}
+			/>
+		)}
+		{!picture && (
+			<svg
+				viewBox="0 0 800 858"
+				className={styles["start-card__foam"]}
+			>
+				{FOAM.map(line => (
+					<path
+						key={line}
+						d={line}
+					/>
+				))}
+			</svg>
+		)}
 	</div>
 );
 
 Boat.displayName = "StartCard.Boat";
 
-export const StartCard = { Glints, Boat }
+export const StartCard = { Glints, Floes, Snow, Boat }
