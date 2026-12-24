@@ -11,11 +11,16 @@ $low-window: 680px;
 	color: var(--base-color-text-primary);
 	text-decoration: none;
 	background-color: rgba(var(--base-color-text-primary-rgb), 0.03);
-	transition: background-color var(--ease-out-02s), border-color var(--ease-out-02s);
+	transition: background-color var(--ease-out-02s), border-color var(--ease-out-02s), transform var(--ease-out-strong-02s);
+	will-change: transform;
 
 	&:is(a):hover {
 		border-color: var(--base-color-border-light);
 		background-color: rgba(var(--base-color-text-primary-rgb), 0.06);
+	}
+
+	&:is(a):active {
+		transform: scale(0.98);
 	}
 
 	&:focus-visible {

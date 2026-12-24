@@ -41,6 +41,7 @@
 		font-size: 12px;
 		line-height: 16px;
 		color: var(--base-color-text-secondary);
+		text-wrap: balance;
 	}
 
 	&__social {
@@ -88,6 +89,11 @@
 		&--telegram {
 			--social-color: var(--base-color-telegram);
 			--social-color-hover: var(--base-color-telegram-hover);
+		}
+
+		&--youtube {
+			--social-color: var(--base-color-youtube);
+			--social-color-hover: var(--base-color-youtube-hover);
 		}
 	}
 }

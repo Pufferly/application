@@ -8,6 +8,7 @@ macro_rules! handler {
             crate::backend::account::get_account_state,
             crate::backend::account::sign_in,
             crate::backend::account::sign_out,
+            crate::backend::links::get_links,
             crate::backend::live::get_live_state,
             crate::backend::news::get_latest_news,
             crate::backend::news::get_news,

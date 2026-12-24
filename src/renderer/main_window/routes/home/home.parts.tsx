@@ -1,21 +1,22 @@
 import clsx from "clsx";
 import { useTranslation } from "react-i18next";
-import { DiscordIcon, TelegramIcon } from "@/assets/icons/brand";
-import { SOCIAL_LINKS } from "@/renderer/main_window/constants/social-links.constant";
+import { DiscordIcon, TelegramIcon, YoutubeIcon } from "@/assets/icons/brand";
 import { useLive } from "@/renderer/main_window/context/live.context";
+import { useLinks } from "@/renderer/main_window/hooks/links.use";
+import { LinkName } from "@/renderer/main_window/interfaces/links.interface";
 import styles from "@/renderer/main_window/routes/home/home.module.scss";
 import { TooltipWidget, WholePixelText } from "@/shared/widget";
 
 const SOCIALS = {
 	discord: { title: "Discord", icon: DiscordIcon },
-	telegram: { title: "Telegram", icon: TelegramIcon }
+	telegram: { title: "Telegram", icon: TelegramIcon },
+	youtube: { title: "YouTube", icon: YoutubeIcon }
 } as const;
 
-const Social = ({ name }: { name: keyof typeof SOCIALS }) => {
+const Social = ({ name, link }: { name: LinkName; link: string | null }) => {
 	const { t } = useTranslation();
 	const { status } = useLive();
 	const { title, icon: Icon } = SOCIALS[name];
-	const link = SOCIAL_LINKS[name];
 	const offlineReason = status === "no-connection" ? t("home.no-connection") : undefined;
 	const disabledReason = link ? offlineReason : t("auth.soon");
 	const className = clsx(
@@ -59,6 +60,7 @@ Social.displayName = "Home.Social";
 
 const Contacts = () => {
 	const { t } = useTranslation();
+	const links = useLinks();
 
 	return (
 		<section className={styles["home__contacts"]}>
@@ -66,8 +68,20 @@ const Contacts = () => {
 				<h2 className={styles["home__contacts-title"]}>{t("home.contacts.title")}</h2>
 				<p className={styles["home__contacts-hint"]}>{t("home.contacts.text")}</p>
 			</div>
-			<Social name="discord" />
-			<Social name="telegram" />
+			<Social
+				name="discord"
+				link={links?.discord ?? null}
+			/>
+			<Social
+				name="telegram"
+				link={links?.telegram ?? null}
+			/>
+			{links?.youtube && (
+				<Social
+					name="youtube"
+					link={links.youtube}
+				/>
+			)}
 		</section>
 	);
 }

@@ -2,6 +2,7 @@ use super::state::{Live, LiveStatus};
 use crate::backend;
 use crate::backend::account::{self, Account};
 use crate::backend::api::ApiError;
+use crate::backend::links;
 use futures_util::{SinkExt, StreamExt};
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
@@ -19,6 +20,7 @@ const LIVE_PATH: &str = "/api/v1/live";
 const CONNECT_LIMIT: Duration = Duration::from_secs(15);
 const SILENCE_LIMIT: Duration = Duration::from_secs(75);
 const PROBE_LIMIT: Duration = Duration::from_secs(5);
+const LINKS_TOPIC: &str = "links";
 const URGENT_TOPICS: [&str; 2] = ["maintenance", "switches"];
 
 #[derive(Deserialize)]
@@ -97,6 +99,9 @@ fn receive(app: &AppHandle, text: &str, token: Option<&str>, delayed: &mut Delay
         }
         Ok(ServerMessage::Other) | Err(_) => return false
     };
+    if let Some(value) = topics.get(LINKS_TOPIC) {
+        links::keep(app, value);
+    }
     let live = app.state::<Live>();
     if is_ready {
         live.set_spread(within);

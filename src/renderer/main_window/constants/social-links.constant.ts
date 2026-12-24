@@ -1,1 +1,0 @@
-export const SOCIAL_LINKS: Record<"discord" | "telegram", string | null> = { discord: null, telegram: null }

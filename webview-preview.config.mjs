@@ -76,6 +76,7 @@ export default {
 			get_news: { notice: { slug: "works", locale: "ru", title: "Техработы в воскресенье с 10:00 до 11:00", summary: "Вход в аккаунт может не работать около часа." }, news: NEWS, hasMore: true },
 			get_news_article: NEWS[0],
 			get_news_image: NEWS_IMAGE,
+			get_links: { discord: "https://discord.gg/pufferly", telegram: "https://t.me/pufferly", youtube: "https://www.youtube.com/@pufferly" },
 			get_popular_packs: PACKS,
 			get_unread_news: ["update-1-0-0", "new-year", "works", "catalog"],
 			read_news: ["works", "catalog"],

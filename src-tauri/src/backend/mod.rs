@@ -1,11 +1,12 @@
 pub mod account;
 pub mod api;
 mod connection;
+pub mod links;
+pub mod live;
 pub mod news;
 pub mod news_reads;
 pub mod password_reset;
 pub mod sign_up;
-pub mod live;
 
 pub use connection::{ConnectionError, check};
 
