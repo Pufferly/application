@@ -9,6 +9,7 @@ import { useUnreadNews } from "@/renderer/main_window/context/unread-news.contex
 import { NewsCard as News, NewsRouteState } from "@/renderer/main_window/interfaces/news.interface";
 import { shortEndTimeOf } from "@/renderer/main_window/utils/end-time.util";
 import { newsDate } from "@/renderer/main_window/utils/news.util";
+import { HolidayCapWidget } from "@/renderer/main_window/widget/holiday-cap/holiday-cap.widget";
 import styles from "@/renderer/main_window/widget/news-card/news-card.module.scss";
 import { Locale } from "@/shared/interfaces/localization.interface";
 import { TooltipWidget } from "@/shared/widget";
@@ -64,6 +65,7 @@ const Latest = ({ news: { slug, kind, publishedAt, title, locale } }: { news: Ne
 			>
 				{title}
 			</span>
+			<HolidayCapWidget place="news" />
 		</Link>
 	);
 }

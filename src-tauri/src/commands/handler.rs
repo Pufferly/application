@@ -10,6 +10,7 @@ macro_rules! handler {
             crate::backend::account::sign_out,
             crate::backend::holidays::get_holiday_image,
             crate::backend::holidays::get_holidays,
+            crate::backend::holidays::set_holiday_icon,
             crate::backend::links::get_links,
             crate::backend::live::get_live_state,
             crate::backend::news::get_latest_news,

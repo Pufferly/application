@@ -1,4 +1,4 @@
-import { Holiday } from "@/renderer/main_window/interfaces/holiday.interface";
+import { Holiday } from "@/shared/interfaces/holiday.interface";
 
 type HolidayDates = Pick<Holiday, "from" | "to">;
 
@@ -13,6 +13,11 @@ const isWithin = (day: string, { from, to }: HolidayDates): boolean => (
 const startOf = ({ from }: HolidayDates, now: Date): number => {
 	const [month, day] = from.split("-").map(Number);
 	return new Date(now.getFullYear() - (from > dayOf(now) ? 1 : 0), month - 1, day).getTime();
+}
+
+export const endOf = ({ to }: HolidayDates, now: Date): number => {
+	const [month, day] = to.split("-").map(Number);
+	return new Date(now.getFullYear() + (dayOf(now) > to ? 1 : 0), month - 1, day + 1).getTime();
 }
 
 export const activeOf = (holidays: Holiday[], now: Date): Holiday | null => (

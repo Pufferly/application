@@ -5,6 +5,7 @@ import { useLive } from "@/renderer/main_window/context/live.context";
 import { useLinks } from "@/renderer/main_window/hooks/links.use";
 import { LinkName } from "@/renderer/main_window/interfaces/links.interface";
 import styles from "@/renderer/main_window/routes/home/home.module.scss";
+import { HolidayCapWidget } from "@/renderer/main_window/widget/holiday-cap/holiday-cap.widget";
 import { TooltipWidget, WholePixelText } from "@/shared/widget";
 
 const SOCIALS = {
@@ -82,6 +83,7 @@ const Contacts = () => {
 					link={links.youtube}
 				/>
 			)}
+			<HolidayCapWidget place="contacts" />
 		</section>
 	);
 }

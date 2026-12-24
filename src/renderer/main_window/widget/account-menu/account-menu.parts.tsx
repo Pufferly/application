@@ -2,8 +2,9 @@ import clsx from "clsx";
 import { useTranslation } from "react-i18next";
 import { MojangIcon } from "@/assets/icons/brand";
 import styles from "@/renderer/main_window/widget/account-menu/account-menu.module.scss";
+import { HolidayMarkWidget } from "@/renderer/main_window/widget/holiday-logo/holiday-logo.widget";
 import { PlayerHeadWidget } from "@/renderer/main_window/widget/player-head/player-head.widget";
-import { LogoMarkWidget, TooltipWidget } from "@/shared/widget";
+import { TooltipWidget } from "@/shared/widget";
 
 interface HeadProps {
 	name: string;
@@ -44,7 +45,7 @@ const Name = ({ name, provider }: NameProps) => {
 		<span className={styles["account-menu__title"]}>
 			<strong className={styles["account-menu__name"]}>{name}</strong>
 			<TooltipWidget text={t(`auth-start.${provider}.title`)}>
-				{provider === "microsoft" ? <MojangIcon size={16} /> : <LogoMarkWidget size={16} />}
+				{provider === "microsoft" ? <MojangIcon size={16} /> : <HolidayMarkWidget size={16} />}
 			</TooltipWidget>
 		</span>
 	);

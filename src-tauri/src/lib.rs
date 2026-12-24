@@ -6,7 +6,7 @@ mod microsoft;
 
 use application::ui::window::navigation;
 use application::ui::window::restore::Restore;
-use application::ui::{bootstrap_window, platform, tray, windows};
+use application::ui::{bootstrap_window, holiday_icon, platform, tray, windows};
 use backend::account::Account;
 use backend::live::Live;
 use backend::news_reads::NewsReads;
@@ -22,6 +22,7 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(bootstrap_window::Bootstrap::default())
+        .manage(holiday_icon::HolidayIcon::default())
         .manage(Restore::default())
         .manage(Live::default())
         .manage(Account::default())
@@ -30,6 +31,7 @@ pub fn run() {
         .invoke_handler(commands::handler::handler!())
         .setup(|app| {
             platform::text_rendering::use_grayscale_antialiasing();
+            holiday_icon::restore(app.handle());
             tray::create(app.handle())?;
             windows::prepare(app.handle());
             bootstrap_window::start(app.handle());

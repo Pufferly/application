@@ -1,5 +1,4 @@
-#[cfg(windows)]
-use super::window::icon;
+use super::holiday_icon;
 use super::window::placement::{Area, placed_in};
 use super::window::{fixed_size, menu, restore, visibility};
 use crate::backend::live::Live;
@@ -76,8 +75,7 @@ fn focus(window: &WebviewWindow) {
 
 pub fn show(app: &AppHandle, label: &str) {
     let Some(window) = app.get_webview_window(label) else { return };
-    #[cfg(windows)]
-    icon::sharpen(&window);
+    holiday_icon::apply(&window);
     focus(&window);
 }
 

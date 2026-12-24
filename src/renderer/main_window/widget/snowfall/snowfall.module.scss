@@ -1,0 +1,49 @@
+@use "sass:list";
+@use "sass:math";
+
+$flakes: 14;
+$places: 44;
+$sizes: 4px, 6px, 3px, 4px, 8px, 3px, 5px;
+
+@mixin flakes {
+	@for $number from 1 through $flakes {
+		$index: $number * 3;
+		$size: list.nth($sizes, $index % list.length($sizes) + 1);
+		$seconds: 7 + $index * 5 % 8;
+
+		&:nth-child(#{$number}) {
+			--snowfall-drift: #{$index * 17 % 51 - 25}px;
+
+			left: round(down, #{math.percentage(math.div($index - 1 + math.div($index * 7 % 10, 10), $places))}, 1px);
+			width: $size;
+			height: $size;
+			opacity: #{0.35 + math.div($index * 13 % 60, 100)};
+			animation-duration: #{$seconds}s;
+			animation-delay: -#{math.div($index * 37 % 100, 100) * $seconds}s;
+
+			@if $size == 8px {
+				filter: blur(2px);
+			}
+		}
+	}
+}
+
+.snowfall {
+	height: 100%;
+
+	&__flake {
+		position: absolute;
+		top: -10px;
+		border-radius: var(--border-radius-round);
+		background-color: var(--base-color-text-primary);
+		animation: snowfall-flake linear infinite;
+
+		@include flakes;
+	}
+}
+
+@keyframes snowfall-flake {
+	to {
+		transform: translate(var(--snowfall-drift), 220px);
+	}
+}

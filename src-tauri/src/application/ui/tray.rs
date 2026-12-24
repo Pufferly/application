@@ -1,9 +1,12 @@
+use super::holiday_icon;
 use super::windows::{focus_current, toggle_current};
 use crate::application::storage::language::{self, Language};
+use tauri::image::Image;
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Manager, Result, Wry};
 
+const TRAY: &str = "main";
 const OPEN: &str = "open";
 const QUIT: &str = "quit";
 
@@ -27,7 +30,7 @@ pub fn create(app: &AppHandle) -> Result<()> {
         quit: MenuItem::with_id(app, QUIT, quit, true, None::<&str>)?
     };
     let menu = Menu::with_items(app, &[&items.open, &items.quit])?;
-    let mut tray = TrayIconBuilder::new()
+    let mut tray = TrayIconBuilder::with_id(TRAY)
         .tooltip("Pufferly")
         .menu(&menu)
         .show_menu_on_left_click(false)
@@ -41,8 +44,8 @@ pub fn create(app: &AppHandle) -> Result<()> {
                 toggle_current(tray.app_handle());
             }
         });
-    if let Some(icon) = app.default_window_icon() {
-        tray = tray.icon(icon.clone());
+    if let Some(icon) = holiday_icon::image(app) {
+        tray = tray.icon(icon);
     }
     tray.build(app)?;
     app.manage(items);
@@ -54,4 +57,10 @@ pub fn set_language(app: &AppHandle, language: Language) {
     let (open, quit) = texts(language);
     let _ = items.open.set_text(open);
     let _ = items.quit.set_text(quit);
+}
+
+pub fn set_icon(app: &AppHandle, icon: Option<Image<'_>>) {
+    if let Some(tray) = app.tray_by_id(TRAY) {
+        let _ = tray.set_icon(icon);
+    }
 }

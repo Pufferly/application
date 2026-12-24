@@ -9,8 +9,9 @@ import { useServiceStatus } from "@/renderer/main_window/hooks/service-status.us
 import { useMaximized } from "@/renderer/main_window/hooks/title-window/maximized.use";
 import { ServiceStatus } from "@/renderer/main_window/interfaces/live.interface";
 import styles from "@/renderer/main_window/layout/title-window/title-window.module.scss";
+import { HolidayMarkWidget } from "@/renderer/main_window/widget/holiday-logo/holiday-logo.widget";
 import { VERSION } from "@/shared/constants/version.constant";
-import { LogoMarkWidget, TooltipWidget, WholePixelText } from "@/shared/widget";
+import { TooltipWidget, WholePixelText } from "@/shared/widget";
 
 interface ControlProps {
 	icon: ComponentType<{ size?: number }>;
@@ -73,7 +74,7 @@ export const TitleWindowLayout = () => {
 			onContextMenu={() => void windowApi.showMenu()}
 		>
 			<div className={styles["title-window__brand"]}>
-				<LogoMarkWidget size={20} />
+				<HolidayMarkWidget size={20} />
 				<span className={styles["title-window__name"]}>
 					<WholePixelText>Pufferly</WholePixelText>
 				</span>

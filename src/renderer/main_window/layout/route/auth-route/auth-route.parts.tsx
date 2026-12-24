@@ -7,10 +7,11 @@ import { fadeSlideYAnimated } from "@/renderer/main_window/animated/fade-slide-y
 import { useEscape } from "@/renderer/main_window/hooks/escape.use";
 import styles from "@/renderer/main_window/layout/route/auth-route/auth-route.module.scss";
 import { mojangRulesUrl } from "@/renderer/main_window/utils/mojang-rules.util";
+import { HolidayTitleWidget } from "@/renderer/main_window/widget/holiday-logo/holiday-logo.widget";
 import { LanguageSelectWidget } from "@/renderer/main_window/widget/language-select/language-select.widget";
 import { useWholePixelCenter } from "@/shared/hooks/whole-pixel-center.use";
 import { Locale } from "@/shared/interfaces/localization.interface";
-import { TitleWidget, TooltipWidget } from "@/shared/widget";
+import { TooltipWidget } from "@/shared/widget";
 
 type CardProps = PropsWithChildren<{
 	title: string;
@@ -56,7 +57,7 @@ const Card = ({ title, text, isTall = false, onBack, children }: CardProps) => {
 			)}
 			<header className={styles["auth__header"]}>
 				<div className={styles["auth__logo"]}>
-					<TitleWidget />
+					<HolidayTitleWidget />
 				</div>
 				<h1
 					id={titleId}

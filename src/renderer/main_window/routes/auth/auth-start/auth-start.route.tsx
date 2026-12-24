@@ -7,8 +7,8 @@ import { useAuthNotice } from "@/renderer/main_window/hooks/auth-notice.use";
 import { AuthRoute } from "@/renderer/main_window/layout/route/auth-route/auth-route.parts";
 import styles from "@/renderer/main_window/routes/auth/auth-start/auth-start.module.scss";
 import { AuthStart } from "@/renderer/main_window/routes/auth/auth-start/auth-start.parts";
+import { HolidayMarkWidget } from "@/renderer/main_window/widget/holiday-logo/holiday-logo.widget";
 import { NoticeWidget } from "@/renderer/main_window/widget/notice/notice.widget";
-import { LogoMarkWidget } from "@/shared/widget";
 
 export const AuthStartRoute = () => {
 	const { t } = useTranslation();
@@ -25,7 +25,7 @@ export const AuthStartRoute = () => {
 				<NoticeWidget {...notice} />
 				<div className={styles["options"]}>
 					<AuthStart.Option
-						icon={<LogoMarkWidget size={24} />}
+						icon={<HolidayMarkWidget size={24} />}
 						tile="dark"
 						title={t("auth-start.pufferly.title")}
 						text={t("auth-start.pufferly.text")}

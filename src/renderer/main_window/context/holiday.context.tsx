@@ -1,16 +1,17 @@
 import { createContext, PropsWithChildren, useContext, useEffect, useMemo, useState } from "react";
 import { holidaysApi } from "@/api/holidays.api";
 import { useLive } from "@/renderer/main_window/context/live.context";
-import { Holiday } from "@/renderer/main_window/interfaces/holiday.interface";
-import { activeOf, untilTomorrow } from "@/renderer/main_window/utils/holiday-dates.util";
+import { Holiday } from "@/shared/interfaces/holiday.interface";
+import { holidayImage, readHolidays } from "@/shared/utils/holiday.util";
+import { activeOf, endOf, untilTomorrow } from "@/shared/utils/holiday-dates.util";
 
 const HolidayContext = createContext<Holiday | null>(null);
 
 export const HolidayProvider = ({ children }: PropsWithChildren) => {
 	const { topics } = useLive();
-	const [holidays, setHolidays] = useState<Holiday[]>([]);
+	const [holidays, setHolidays] = useState(readHolidays);
 	const [now, setNow] = useState(() => new Date());
-	const holiday = useMemo(() => activeOf(holidays, now), [holidays, now]);
+	const holiday = useMemo(() => activeOf(holidays ?? [], now), [holidays, now]);
 
 	useEffect(() => {
 		let isActive = true;
@@ -23,6 +24,11 @@ export const HolidayProvider = ({ children }: PropsWithChildren) => {
 			isActive = false;
 		}
 	}, [topics.holidays]);
+
+	useEffect(() => {
+		if (!holidays) return;
+		holidaysApi.setIcon(holidayImage(holiday, "site-icon"), holiday ? endOf(holiday, now) : 0).catch(() => undefined);
+	}, [holidays, holiday, now]);
 
 	useEffect(() => {
 		const timer = window.setTimeout(() => setNow(new Date()), untilTomorrow(now));

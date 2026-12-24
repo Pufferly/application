@@ -1,7 +1,14 @@
 import clsx from "clsx";
 import boat from "@/assets/media/boat.webp";
+import giftBow from "@/assets/media/gift-bow.svg";
 import santaHat from "@/assets/media/santa-hat.svg";
+import { useHoliday } from "@/renderer/main_window/context/holiday.context";
+import { useHolidayPicture } from "@/renderer/main_window/hooks/holiday-picture.use";
+import { holidayLook, holidaySnow } from "@/renderer/main_window/utils/holiday-look.util";
+import { HolidayEffectWidget } from "@/renderer/main_window/widget/holiday-effect/holiday-effect.widget";
 import styles from "@/renderer/main_window/widget/start-card/start-card.module.scss";
+import { HolidayOutfit } from "@/shared/interfaces/holiday.interface";
+import { holidayImage } from "@/shared/utils/holiday.util";
 
 const GLINTS = ["first", "second", "third", "fourth", "fifth"] as const;
 const FLOES = [
@@ -62,23 +69,60 @@ const Floes = () => (
 
 Floes.displayName = "StartCard.Floes";
 
-const Snow = () => (
-	<div
-		className={styles["start-card__snow"]}
-		aria-hidden
-	>
-		<div className={styles["start-card__snowfall"]} />
-	</div>
-);
+const Snow = () => {
+	const { isPlain, effect } = holidaySnow(useHoliday(), "app-card");
+
+	return (isPlain || effect) && (
+		<div
+			className={styles["start-card__snow"]}
+			aria-hidden
+		>
+			{effect ? <HolidayEffectWidget effect={effect} /> : <div className={styles["start-card__flakes"]} />}
+		</div>
+	);
+}
 
 Snow.displayName = "StartCard.Snow";
 
-interface BoatProps {
-	picture: string | null;
-	hasHat: boolean;
+const OUTFIT_PICTURES = { hat: santaHat, bow: giftBow }
+
+const Outfit = ({ outfit, hasOwnBoat }: { outfit: HolidayOutfit; hasOwnBoat: boolean }) => {
+	const holiday = useHoliday();
+	const picture = useHolidayPicture(outfit);
+	const { size, x, y, turn } = holidayLook(holiday).spots[outfit];
+
+	if (picture) {
+		return (
+			<img
+				src={picture}
+				alt=""
+				className={styles["start-card__own-outfit"]}
+				style={{ width: `${size}%`, left: `${x}%`, top: `${y}%`, rotate: `${turn}deg` }}
+			/>
+		);
+	}
+	return !hasOwnBoat && !holidayImage(holiday, outfit) && (
+		<img
+			src={OUTFIT_PICTURES[outfit]}
+			alt=""
+			className={styles["start-card__outfit"]}
+		/>
+	);
 }
 
-const Boat = ({ picture, hasHat }: BoatProps) => (
+Outfit.displayName = "StartCard.Outfit";
+
+const Outfits = ({ hasOwnBoat }: { hasOwnBoat: boolean }) => holidayLook(useHoliday()).outfits.map(outfit => (
+	<Outfit
+		key={outfit}
+		outfit={outfit}
+		hasOwnBoat={hasOwnBoat}
+	/>
+));
+
+Outfits.displayName = "StartCard.Outfits";
+
+const Boat = ({ picture }: { picture: string | null }) => (
 	<div
 		className={styles["start-card__boat"]}
 		aria-hidden
@@ -109,13 +153,7 @@ const Boat = ({ picture, hasHat }: BoatProps) => (
 			height={210}
 			className={styles["start-card__image"]}
 		/>
-		{!picture && hasHat && (
-			<img
-				src={santaHat}
-				alt=""
-				className={styles["start-card__hat"]}
-			/>
-		)}
+		<Outfits hasOwnBoat={picture !== null} />
 		{!picture && (
 			<svg
 				viewBox="0 0 800 858"

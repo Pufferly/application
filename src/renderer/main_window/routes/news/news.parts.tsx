@@ -6,11 +6,11 @@ import { DangerIcon, InfoCircleIcon, NewsIcon } from "@/assets/icons/iconly/bold
 import { fadeAnimated } from "@/renderer/main_window/animated/fade.animated";
 import { noticeAnimated } from "@/renderer/main_window/animated/notice.animated";
 import { NEWS_FILTERS, SKELETON_ROWS } from "@/renderer/main_window/constants/news.constant";
-import { useRemoteImage } from "@/renderer/main_window/hooks/remote-image.use";
 import { NewsCard, NewsFeed, NewsFilter, NewsNotice } from "@/renderer/main_window/interfaces/news.interface";
 import styles from "@/renderer/main_window/routes/news/news.module.scss";
 import { newsDate, newsGroupsOf, newsTime } from "@/renderer/main_window/utils/news.util";
 import { RichTextWidget } from "@/renderer/main_window/widget/rich-text/rich-text.widget";
+import { useRemoteImage } from "@/shared/hooks/remote-image.use";
 import { Locale } from "@/shared/interfaces/localization.interface";
 import { ButtonWidget, WholePixelText } from "@/shared/widget";
 

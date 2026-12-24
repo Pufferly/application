@@ -1,4 +1,5 @@
 import background from "@/assets/media/background.webp";
+import { prepareHoliday } from "@/shared/utils/holiday.util";
 
 const SHORTEST_LOADING = 400;
 
@@ -14,7 +15,7 @@ const waitShortest = () => new Promise<void>(resolve => {
 });
 
 export const loadWindow = async () => {
-	await Promise.all([loadBackground(), waitShortest()]);
+	await Promise.all([loadBackground(), prepareHoliday(), waitShortest()]);
 }
 
 export const hideLoading = () => {

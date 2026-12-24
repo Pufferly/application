@@ -6,6 +6,7 @@ import styles from "@/renderer/bootstrap_window/app.module.scss";
 import { useBootstrapStages } from "@/renderer/bootstrap_window/hooks/bootstrap-stages.use";
 import { isUpdating, megabytesOf } from "@/renderer/bootstrap_window/utils/bootstrap.util";
 import { VERSION } from "@/shared/constants/version.constant";
+import { readHolidayPicture } from "@/shared/utils/holiday.util";
 import { ButtonWidget, LinearProgressWidget, TitleWidget } from "@/shared/widget";
 
 export const BootstrapWindow = () => {
@@ -18,7 +19,7 @@ export const BootstrapWindow = () => {
 			data-tauri-drag-region="deep"
 			onContextMenu={() => void windowApi.showMenu()}
 		>
-			<TitleWidget />
+			<TitleWidget picture={readHolidayPicture("logo")} />
 			{error ? (
 				<div
 					key={error}

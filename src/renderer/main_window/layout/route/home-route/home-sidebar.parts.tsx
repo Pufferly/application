@@ -4,7 +4,11 @@ import { ComponentType, PropsWithChildren } from "react";
 import { useTranslation } from "react-i18next";
 import { NavLink } from "react-router";
 import { fadeAnimated } from "@/renderer/main_window/animated/fade.animated";
+import { useHoliday } from "@/renderer/main_window/context/holiday.context";
 import styles from "@/renderer/main_window/layout/route/home-route/home-sidebar.module.scss";
+import { holidaySnow } from "@/renderer/main_window/utils/holiday-look.util";
+import { HolidayEffectWidget } from "@/renderer/main_window/widget/holiday-effect/holiday-effect.widget";
+import { SnowfallWidget } from "@/renderer/main_window/widget/snowfall/snowfall.widget";
 import { TooltipWidget } from "@/shared/widget";
 
 const LARGEST_COUNT = 99;
@@ -104,4 +108,19 @@ const Group = ({ label, children }: GroupProps) => (
 
 Group.displayName = "HomeSidebar.Group";
 
-export const HomeSidebar = { Count, Item, Group }
+const Snow = () => {
+	const { isPlain, effect } = holidaySnow(useHoliday(), "app-menu");
+
+	return (isPlain || effect) && (
+		<div
+			className={styles["home-sidebar__snow"]}
+			aria-hidden
+		>
+			{effect ? <HolidayEffectWidget effect={effect} /> : <SnowfallWidget />}
+		</div>
+	);
+}
+
+Snow.displayName = "HomeSidebar.Snow";
+
+export const HomeSidebar = { Count, Item, Group, Snow }

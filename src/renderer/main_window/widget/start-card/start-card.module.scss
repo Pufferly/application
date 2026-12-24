@@ -37,7 +37,7 @@ $narrow: 1000px;
 		@media (max-width: $narrow) {
 			padding: calc(var(--spacing-extra-large) + 1px);
 
-			.start-card--capped > & {
+			.start-card--edged > & {
 				padding-top: calc(var(--spacing-page) + 1px);
 			}
 		}
@@ -213,7 +213,7 @@ $narrow: 1000px;
 		}
 	}
 
-	&__snowfall {
+	&__flakes {
 		position: absolute;
 		inset: -400px 0 0;
 		background: url("@/assets/media/snowfall.svg");
@@ -245,7 +245,14 @@ $narrow: 1000px;
 		object-fit: contain;
 	}
 
-	&__hat {
+	&__own-outfit {
+		position: absolute;
+		aspect-ratio: 1;
+		object-fit: contain;
+		translate: -50% -50%;
+	}
+
+	&__outfit {
 		position: absolute;
 		inset: 0;
 		width: 100%;

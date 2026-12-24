@@ -8,6 +8,7 @@ import { PlayerProps } from "@/renderer/main_window/interfaces/account.interface
 import { mainNameOf } from "@/renderer/main_window/utils/profile.util";
 import styles from "@/renderer/main_window/widget/account-menu/account-menu.module.scss";
 import { AccountMenu } from "@/renderer/main_window/widget/account-menu/account-menu.parts";
+import { HolidayCapWidget } from "@/renderer/main_window/widget/holiday-cap/holiday-cap.widget";
 
 export const AccountMenuWidget = ({ profile, skin }: PlayerProps) => {
 	const { t } = useTranslation();
@@ -78,6 +79,7 @@ export const AccountMenuWidget = ({ profile, skin }: PlayerProps) => {
 						}
 					)}
 				/>
+				<HolidayCapWidget place="player" />
 			</button>
 		</div>
 	);

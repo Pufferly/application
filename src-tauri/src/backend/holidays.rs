@@ -1,6 +1,9 @@
 use super::api::{self, ApiError};
 use super::live::Live;
-use crate::application::storage::holidays::SavedHolidays;
+use crate::application::storage::holidays::{SavedHolidays, SavedIcon};
+use crate::application::ui::holiday_icon;
+use base64::Engine;
+use base64::prelude::BASE64_STANDARD;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use tauri::{AppHandle, Manager};
@@ -62,10 +65,8 @@ pub async fn get_holidays(app: AppHandle) -> Result<Vec<Holiday>, ApiError> {
     }
 }
 
-#[tauri::command]
-pub async fn get_holiday_image(app: AppHandle, path: String) -> Result<String, ApiError> {
-    let id = image_id(&path).ok_or_else(|| ApiError::local("not-found"))?;
-    let images = SavedHolidays::of(&app).map(|saved| saved.images());
+async fn load_image(app: &AppHandle, id: Uuid) -> Result<String, ApiError> {
+    let images = SavedHolidays::of(app).map(|saved| saved.images());
     if let Some(image) = images.as_ref().and_then(|images| images.read(id)) {
         return Ok(image);
     }
@@ -74,6 +75,33 @@ pub async fn get_holiday_image(app: AppHandle, path: String) -> Result<String, A
         images.save(id, &image);
     }
     Ok(image)
+}
+
+fn content_of(image: &str) -> Option<Vec<u8>> {
+    BASE64_STANDARD.decode(image.split_once(";base64,")?.1).ok()
+}
+
+#[tauri::command]
+pub async fn get_holiday_image(app: AppHandle, path: String) -> Result<String, ApiError> {
+    let id = image_id(&path).ok_or_else(|| ApiError::local("not-found"))?;
+    load_image(&app, id).await
+}
+
+#[tauri::command]
+pub async fn set_holiday_icon(app: AppHandle, path: Option<String>, until: u64) -> Result<(), ApiError> {
+    let icon = path.and_then(|path| image_id(&path)).map(|id| SavedIcon { id, until });
+    if holiday_icon::is_shown(&app, icon.as_ref()) {
+        return Ok(());
+    }
+    let icon = match icon {
+        Some(icon) => {
+            let image = load_image(&app, icon.id).await?;
+            content_of(&image).map(|content| (icon, content))
+        }
+        None => None
+    };
+    let target = app.clone();
+    app.run_on_main_thread(move || holiday_icon::change(&target, icon)).map_err(|_| ApiError::local("not-found"))
 }
 
 #[cfg(test)]

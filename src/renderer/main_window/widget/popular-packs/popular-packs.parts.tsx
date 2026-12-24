@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft2Icon } from "@/assets/icons/iconly/bold";
 import { PopularPack } from "@/renderer/main_window/interfaces/catalog.interface";
+import { HolidayCapWidget } from "@/renderer/main_window/widget/holiday-cap/holiday-cap.widget";
 import styles from "@/renderer/main_window/widget/popular-packs/popular-packs.module.scss";
 import { TooltipWidget, WholePixelText } from "@/shared/widget";
 
@@ -59,6 +60,7 @@ const Card = ({ pack: { url, title, description, image, isIcon, loader, minecraf
 				<span className={styles["popular-packs__version"]}>{[loader, minecraftVersion].filter(Boolean).join(" · ")}</span>
 				<span className={styles["popular-packs__description"]}>{description}</span>
 			</span>
+			<HolidayCapWidget place="packs" />
 		</a>
 	);
 }

@@ -9,7 +9,7 @@ use serde_json::{Map, Value};
 use std::time::Duration;
 
 const ANSWER_LIMIT: Duration = Duration::from_secs(15);
-const IMAGE_TYPES: [&str; 3] = ["image/png", "image/jpeg", "image/webp"];
+const IMAGE_TYPES: [&str; 4] = ["image/png", "image/jpeg", "image/webp", "image/x-icon"];
 
 #[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
 pub struct ApiError {

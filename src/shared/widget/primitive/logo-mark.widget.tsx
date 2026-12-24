@@ -1,12 +1,19 @@
 import mark from "@/assets/media/logo-mark.png";
+import styles from "@/shared/widget/primitive/logo.module.scss";
 
-export const LogoMarkWidget = ({ size }: { size: number }) => (
+interface LogoMarkWidgetProps {
+	size: number;
+	picture?: string | null;
+}
+
+export const LogoMarkWidget = ({ size, picture }: LogoMarkWidgetProps) => (
 	<img
-		src={mark}
+		src={picture ?? mark}
 		width={size}
 		height={size}
 		alt=""
 		draggable={false}
+		className={styles["logo"]}
 	/>
 );
 

@@ -5,8 +5,8 @@ import { PlayerProps } from "@/renderer/main_window/interfaces/account.interface
 import styles from "@/renderer/main_window/layout/route/home-route/home-sidebar.module.scss";
 import { HomeSidebar } from "@/renderer/main_window/layout/route/home-route/home-sidebar.parts";
 import { AccountMenuWidget } from "@/renderer/main_window/widget/account-menu/account-menu.widget";
+import { HolidayTitleWidget } from "@/renderer/main_window/widget/holiday-logo/holiday-logo.widget";
 import { NewsCardWidget } from "@/renderer/main_window/widget/news-card/news-card.widget";
-import { TitleWidget } from "@/shared/widget";
 
 export const HomeSidebarLayout = ({ profile, skin }: PlayerProps) => {
 	const { t } = useTranslation();
@@ -14,8 +14,9 @@ export const HomeSidebarLayout = ({ profile, skin }: PlayerProps) => {
 
 	return (
 		<aside className={styles["home-sidebar"]}>
+			<HomeSidebar.Snow />
 			<div className={styles["home-sidebar__title"]}>
-				<TitleWidget height={36} />
+				<HolidayTitleWidget height={36} />
 			</div>
 			<nav
 				aria-label={t("home-sidebar.label")}
