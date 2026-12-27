@@ -1,9 +1,11 @@
 use super::account::Account;
 use super::api::{self, ApiError};
+use crate::application::ui::windows;
 use reqwest::Method;
 use serde::{Deserialize, Serialize};
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Emitter, Manager};
 
+const CHANGED_EVENT: &str = "friends:changed";
 const LONGEST_NAME: usize = 16;
 
 #[derive(Deserialize, Serialize)]
@@ -60,6 +62,10 @@ fn is_name(name: &str) -> bool {
 
 fn is_id(id: &str) -> bool {
     !id.is_empty() && id.chars().all(|char| char.is_ascii_hexdigit() || char == '-')
+}
+
+pub fn announce(app: &AppHandle) {
+    let _ = app.emit_to(windows::MAIN, CHANGED_EVENT, ());
 }
 
 #[tauri::command]

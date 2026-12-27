@@ -21,5 +21,10 @@ export const useFriends = (): FriendsState => {
 		if (status === "online") void refresh().catch(() => {});
 	}, [refresh, status]);
 
+	useEffect(() => {
+		const listening = friendsApi.onChanged(() => void refresh().catch(() => {}));
+		return () => void listening.then(stop => stop());
+	}, [refresh]);
+
 	return { lists: known?.accountId === accountId ? known?.lists ?? null : null, refresh }
 }
