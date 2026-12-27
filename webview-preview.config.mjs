@@ -45,6 +45,14 @@ const PACKS = {
 	]
 }
 
+const INSTANCES = [
+	["Выживание с друзьями", "grass_block", "fabric", "26.4.1"],
+	["Create: Arctic Adventure", "clock", "forge", "1.20.1"],
+	["Ванилла", "diamond_sword", "vanilla", "26.4.1"],
+	["Тестовый мир для модов и ресурспаков", "tnt", "neoforge", "1.21.1"],
+	["Ферма", "oak_sapling", "quilt", "1.21.1"]
+].map(([name, icon, loader, minecraftVersion], index) => ({ id: String(index), name, icon, loader, minecraftVersion, createdAt: 10 - index }));
+
 const holidayOf = (theme, decor = null, elements = []) => ({ from: "01-01", to: "12-31", theme, color: null, decor, effect: null, elements });
 const showHoliday = (mark, holidays) => [
 	`js:window.__previewHolidays = ${JSON.stringify(holidays)}`,
@@ -88,6 +96,10 @@ export default {
 			set_holiday_icon: null,
 			get_links: { discord: "https://discord.gg/pufferly", telegram: "https://t.me/pufferly", youtube: "https://www.youtube.com/@pufferly" },
 			get_popular_packs: PACKS,
+			get_instances: INSTANCES,
+			get_item_icon: null,
+			save_item_icon: null,
+			get_game_assets: ({ names }) => names.map(() => null),
 			get_friends: () => window.__previewFriends ?? {
 				isHidden: false,
 				friends: [["1", "Notch_fan", "microsoft"], ["2", "Kateryna", "pufferly"], ["3", "SixteenLettersXX", "microsoft"]].map(([id, name, account]) => ({ id, name, account, skinUrl: null, isOnline: id !== "3" })),

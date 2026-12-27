@@ -1,0 +1,35 @@
+.empty-state {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: var(--spacing-small);
+	align-items: center;
+	justify-content: center;
+	text-align: center;
+
+	&__icon {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 64px;
+		height: 64px;
+		margin-bottom: var(--spacing-small);
+		border-radius: var(--border-radius-12px);
+		color: var(--base-color-text-secondary);
+		background-color: rgba(var(--base-color-text-primary-rgb), 0.06);
+	}
+
+	&__title {
+		font-size: 20px;
+		font-weight: 700;
+		line-height: 28px;
+	}
+
+	&__text {
+		margin-bottom: var(--spacing-small);
+		font-size: 14px;
+		line-height: 20px;
+		color: var(--base-color-text-secondary);
+		text-wrap: balance;
+	}
+}

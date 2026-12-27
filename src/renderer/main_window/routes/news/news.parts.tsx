@@ -9,6 +9,8 @@ import { NEWS_FILTERS, SKELETON_ROWS } from "@/renderer/main_window/constants/ne
 import { NewsCard, NewsFeed, NewsFilter, NewsNotice } from "@/renderer/main_window/interfaces/news.interface";
 import styles from "@/renderer/main_window/routes/news/news.module.scss";
 import { newsDate, newsGroupsOf, newsTime } from "@/renderer/main_window/utils/news.util";
+import { EmptyStateWidget } from "@/renderer/main_window/widget/empty-state/empty-state.widget";
+import { FilterChipsWidget } from "@/renderer/main_window/widget/filter-chips/filter-chips.widget";
 import { RichTextWidget } from "@/renderer/main_window/widget/rich-text/rich-text.widget";
 import { useRemoteImage } from "@/shared/hooks/remote-image.use";
 import { Locale } from "@/shared/interfaces/localization.interface";
@@ -23,28 +25,13 @@ const Filters = ({ filter, onSelect }: FiltersProps) => {
 	const { t } = useTranslation();
 
 	return (
-		<div
-			role="group"
-			aria-label={t("news.filter")}
+		<FilterChipsWidget
+			label={t("news.filter")}
+			chips={NEWS_FILTERS.map(name => ({ name, text: t(`news.filters.${name}`) }))}
+			selected={filter}
 			className={styles["news__filters"]}
-		>
-			{NEWS_FILTERS.map(item => (
-				<button
-					key={item}
-					type="button"
-					aria-pressed={item === filter}
-					className={clsx(
-						styles["news__filter"],
-						{
-							[styles["news__filter--selected"]]: item === filter
-						}
-					)}
-					onClick={() => onSelect(item)}
-				>
-					<WholePixelText>{t(`news.filters.${item}`)}</WholePixelText>
-				</button>
-			))}
-		</div>
+			onSelect={onSelect}
+		/>
 	);
 }
 
@@ -368,15 +355,11 @@ interface MessageProps {
 }
 
 const Message = ({ title, text, button, onPress }: MessageProps) => (
-	<div
-		role="status"
-		className={styles["news__message"]}
+	<EmptyStateWidget
+		icon={NewsIcon}
+		title={title}
+		text={text}
 	>
-		<span className={styles["news__message-icon"]}>
-			<NewsIcon size={32} />
-		</span>
-		<h2 className={styles["news__message-title"]}>{title}</h2>
-		<p className={styles["news__message-text"]}>{text}</p>
 		{button && (
 			<ButtonWidget
 				text={button}
@@ -384,7 +367,7 @@ const Message = ({ title, text, button, onPress }: MessageProps) => (
 				onPress={onPress}
 			/>
 		)}
-	</div>
+	</EmptyStateWidget>
 );
 
 Message.displayName = "News.Message";

@@ -2,7 +2,9 @@ mod application;
 mod backend;
 mod catalog;
 mod commands;
+mod instances;
 mod microsoft;
+mod minecraft;
 mod system;
 
 use application::ui::window::navigation;

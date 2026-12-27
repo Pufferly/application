@@ -416,5 +416,24 @@
 			"not-found": "The list has changed, here is the new one.",
 			"user-not-found": "Player not found."
 		}
+	},
+	"instances": {
+		"title": "My instances",
+		"search": "Search instances",
+		"clear": "Clear search",
+		"loader": "Loader",
+		"all": "All",
+		"create": "Create instance",
+		"catalog": "Open catalog",
+		"empty": {
+			"title": "No instances yet",
+			"text": "Build your first one: any version, loader and mods you like. Or pick a ready one from the catalog."
+		},
+		"nothing": {
+			"title": "Nothing found",
+			"query": "Nothing matches “{{query}}”. Check the spelling.",
+			"loader": "No instances with the {{loader}} loader.",
+			"show-all": "Show all"
+		}
 	}
 }

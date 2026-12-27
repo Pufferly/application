@@ -1,0 +1,23 @@
+.instance-icon {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	border-radius: var(--border-radius-8px);
+	font-weight: 700;
+	line-height: 1;
+	color: hsl(var(--instance-icon-hue) 70% 80%);
+	background-color: hsl(var(--instance-icon-hue) 45% 22%);
+	animation: instance-icon-appear 0.2s 0.3s both;
+
+	&__picture {
+		flex-shrink: 0;
+		user-select: none;
+	}
+}
+
+@keyframes instance-icon-appear {
+	from {
+		opacity: 0;
+	}
+}

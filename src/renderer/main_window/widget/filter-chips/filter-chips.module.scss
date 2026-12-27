@@ -1,0 +1,42 @@
+.filter-chips {
+	display: flex;
+	gap: var(--spacing-small);
+
+	&__chip {
+		display: flex;
+		gap: var(--spacing-small);
+		align-items: center;
+		height: 36px;
+		padding: 0 var(--spacing-large);
+		border: 1px solid var(--base-color-border-faint);
+		border-radius: var(--border-radius-pill);
+		font-size: 14px;
+		font-weight: 600;
+		line-height: 20px;
+		color: var(--base-color-text-secondary);
+		background-color: transparent;
+		cursor: pointer;
+		transition: color var(--ease-out-02s), background-color var(--ease-out-02s), border-color var(--ease-out-02s);
+
+		&:hover {
+			color: var(--base-color-text-primary);
+		}
+
+		&:focus-visible {
+			border-radius: var(--border-radius-pill);
+		}
+
+		&--selected {
+			border-color: var(--base-color-border-light);
+			color: var(--base-color-text-primary);
+			background-color: rgba(var(--base-color-text-primary-rgb), 0.08);
+		}
+	}
+
+	&__dot {
+		flex-shrink: 0;
+		width: 8px;
+		height: 8px;
+		border-radius: var(--border-radius-round);
+	}
+}
