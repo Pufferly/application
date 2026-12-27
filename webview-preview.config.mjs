@@ -95,6 +95,12 @@ export default {
 			sign_up_with_microsoft: null,
 			cancel_microsoft_sign_in: null,
 			get_language: "ru",
+			get_settings: {
+				settings: { isRamAuto: true, ramMb: 4096, windowWidth: 1280, windowHeight: 720, isFullscreen: false, afterLaunch: "minimize", isDiscordStatusEnabled: true },
+				mostRamMb: 16384,
+				gameFolder: "C:\\Users\\Player\\AppData\\Roaming\\net.pufferly.launcher"
+			},
+			save_settings: null,
 			set_language: null,
 			get_live_state: { status: "online", topics: { maintenance: { isOn: false }, online: 1248 } }
 		}

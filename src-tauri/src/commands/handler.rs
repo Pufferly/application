@@ -32,6 +32,8 @@ macro_rules! handler {
             crate::catalog::modrinth::get_popular_packs,
             crate::commands::language::get_language,
             crate::commands::language::set_language,
+            crate::commands::settings::get_settings,
+            crate::commands::settings::save_settings,
             crate::microsoft::sign_in::start_microsoft_sign_in,
             crate::microsoft::sign_in::open_microsoft_page,
             crate::microsoft::sign_in::wait_microsoft_sign_in,

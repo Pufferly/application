@@ -17,6 +17,11 @@
 			box-shadow: var(--base-shadow-focus-ring);
 		}
 
+		&--disabled {
+			opacity: 0.4;
+			pointer-events: none;
+		}
+
 		&--error {
 			background-color: rgba(var(--base-color-danger-rgb), 0.12);
 		}

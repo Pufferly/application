@@ -6,10 +6,11 @@ import { useTooltip } from "@/shared/hooks/base-widget/tooltip.use";
 
 type TooltipWidgetProps = PropsWithChildren<{
 	text: string;
+	shortcut?: string;
 	isWide?: boolean;
 }>
 
-export const TooltipWidget = ({ text, isWide = false, children }: TooltipWidgetProps) => {
+export const TooltipWidget = ({ text, shortcut, isWide = false, children }: TooltipWidgetProps) => {
 	const { anchorRef, tooltipRef, isShown, position, anchorProps } = useTooltip(text);
 
 	return (
@@ -35,6 +36,7 @@ export const TooltipWidget = ({ text, isWide = false, children }: TooltipWidgetP
 					style={{ left: position?.left, top: position?.top, width: position?.width }}
 				>
 					{text}
+					{shortcut && <kbd className={styles["tooltip__shortcut"]}>{shortcut}</kbd>}
 					<span
 						className={styles["tooltip__arrow"]}
 						style={{ left: position?.arrowLeft }}

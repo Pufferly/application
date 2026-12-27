@@ -14,11 +14,13 @@ export interface InputFloatingWidgetProps {
 	action?: ReactNode;
 	maxLength?: number;
 	isAutoFocused?: boolean;
+	isDisabled?: boolean;
 	onChange: (value: string) => void;
+	onBlur?: () => void;
 }
 
 export const InputFloatingWidget = ({
-	ref, label, hint = " ", value, error = null, type = "text", name, action, maxLength, isAutoFocused = false, onChange
+	ref, label, hint = " ", value, error = null, type = "text", name, action, maxLength, isAutoFocused = false, isDisabled = false, onChange, onBlur
 }: InputFloatingWidgetProps) => {
 	const id = useId();
 
@@ -28,7 +30,8 @@ export const InputFloatingWidget = ({
 				className={clsx(
 					styles["input-floating__field"],
 					{
-						[styles["input-floating__field--error"]]: error
+						[styles["input-floating__field--error"]]: error,
+						[styles["input-floating__field--disabled"]]: isDisabled
 					}
 				)}
 			>
@@ -42,6 +45,7 @@ export const InputFloatingWidget = ({
 					placeholder={hint}
 					autoComplete="off"
 					autoFocus={isAutoFocused}
+					disabled={isDisabled}
 					spellCheck={false}
 					aria-invalid={error !== null}
 					aria-describedby={`${id}-error`}
@@ -52,6 +56,7 @@ export const InputFloatingWidget = ({
 						}
 					)}
 					onChange={event => onChange(event.target.value)}
+					onBlur={onBlur}
 				/>
 				<label
 					htmlFor={id}

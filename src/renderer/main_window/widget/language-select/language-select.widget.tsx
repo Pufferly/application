@@ -9,7 +9,11 @@ import { LANGUAGE_NAMES, LOCALES } from "@/shared/constants/localization.constan
 
 const FLAGS = { en: FlagEnIcon, ru: FlagRuIcon, uk: FlagUkIcon }
 
-export const LanguageSelectWidget = () => {
+interface LanguageSelectWidgetProps {
+	variant?: "compact" | "named";
+}
+
+export const LanguageSelectWidget = ({ variant = "compact" }: LanguageSelectWidgetProps) => {
 	const { t } = useTranslation();
 	const { ref, isOpen, activeIndex, locale, setActiveIndex, toggle, select, onKeyDown } = useLanguageSelect();
 	const listId = useId();
@@ -40,6 +44,7 @@ export const LanguageSelectWidget = () => {
 					size={20}
 					className={styles["language-select__flag"]}
 				/>
+				{variant === "named" && <span className={styles["language-select__name"]}>{LANGUAGE_NAMES[locale]}</span>}
 				<ArrowDown2Icon
 					size={16}
 					className={clsx(
@@ -56,6 +61,7 @@ export const LanguageSelectWidget = () => {
 				aria-label={t("language.label")}
 				className={clsx(
 					styles["language-select__menu"],
+					styles[`language-select__menu--${variant}`],
 					{
 						[styles["language-select__menu--open"]]: isOpen
 					}

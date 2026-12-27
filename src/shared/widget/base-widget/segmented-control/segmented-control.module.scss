@@ -1,0 +1,46 @@
+.segmented-control {
+	position: relative;
+	display: flex;
+	padding: var(--spacing-extra-small);
+	border: 1px solid var(--base-color-border-faint);
+	border-radius: var(--border-radius-12px);
+	background-color: var(--base-color-bg-primary);
+
+	&__indicator {
+		position: absolute;
+		top: var(--spacing-extra-small);
+		bottom: var(--spacing-extra-small);
+		left: var(--spacing-extra-small);
+		width: calc((100% - 2 * var(--spacing-extra-small)) / var(--count));
+		border-radius: var(--border-radius-8px);
+		background-color: rgba(var(--base-color-text-primary-rgb), 0.08);
+		transform: translateX(calc(100% * var(--active)));
+		transition: transform var(--ease-out-strong-02s);
+	}
+
+	&__option {
+		position: relative;
+		flex: 1 1 0;
+		min-width: 0;
+		height: 36px;
+		padding: 0 var(--spacing-small);
+		border: 0;
+		border-radius: var(--border-radius-8px);
+		font-size: 14px;
+		font-weight: 600;
+		line-height: 20px;
+		color: var(--base-color-text-secondary);
+		background-color: transparent;
+		cursor: pointer;
+		transition: color var(--ease-out-02s);
+
+		&:hover,
+		&--active {
+			color: var(--base-color-text-primary);
+		}
+
+		&:focus-visible {
+			border-radius: var(--border-radius-8px);
+		}
+	}
+}

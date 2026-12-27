@@ -61,6 +61,40 @@
 		}
 	}
 
+	&__actions {
+		display: flex;
+		align-items: center;
+		gap: var(--spacing-extra-small);
+		margin-right: var(--spacing-small);
+		margin-left: auto;
+		-webkit-app-region: no-drag;
+
+		&::after {
+			width: 1px;
+			height: 16px;
+			margin-left: var(--spacing-extra-small);
+			background-color: var(--base-color-border-light);
+			content: "";
+		}
+	}
+
+	&__action {
+		display: grid;
+		place-items: center;
+		width: 28px;
+		height: 28px;
+		border: 0;
+		border-radius: var(--border-radius-8px);
+		background-color: rgba(var(--base-color-text-primary-rgb), 0.08);
+		cursor: pointer;
+		transition: background-color var(--ease-out-02s);
+
+		&:hover,
+		&--open {
+			background-color: rgba(var(--base-color-text-primary-rgb), 0.14);
+		}
+	}
+
 	&__controls {
 		display: flex;
 		height: 100%;

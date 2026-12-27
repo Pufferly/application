@@ -40,6 +40,23 @@
 		}
 	}
 
+	&__shortcut {
+		display: inline-flex;
+		align-items: center;
+		height: 20px;
+		margin-left: var(--spacing-small);
+		padding: 0 var(--spacing-small);
+		border: 1px solid var(--base-color-border-light);
+		border-radius: var(--border-radius-4px);
+		font-family: inherit;
+		font-size: 12px;
+		font-weight: 600;
+		line-height: 16px;
+		color: var(--base-color-text-secondary);
+		vertical-align: 1px;
+		background-color: rgba(var(--base-color-text-primary-rgb), 0.06);
+	}
+
 	&__arrow {
 		position: absolute;
 		width: 12px;

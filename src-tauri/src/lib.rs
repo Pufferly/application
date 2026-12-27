@@ -3,6 +3,7 @@ mod backend;
 mod catalog;
 mod commands;
 mod microsoft;
+mod system;
 
 use application::ui::window::navigation;
 use application::ui::window::restore::Restore;

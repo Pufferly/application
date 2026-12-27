@@ -78,6 +78,11 @@
 		transition-delay: 0.1s;
 	}
 
+	&--square,
+	&--square:focus-visible {
+		border-radius: var(--border-radius-12px);
+	}
+
 	&--wide {
 		width: 100%;
 	}

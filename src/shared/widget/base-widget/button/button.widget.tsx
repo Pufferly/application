@@ -11,6 +11,7 @@ interface ButtonWidgetProps {
 	type?: "button" | "submit";
 	size?: "small" | "medium" | "large";
 	icon?: ComponentType<{ size?: number }>;
+	borderRadius?: "12px" | "40px";
 	isWide?: boolean;
 	isDisabled?: boolean;
 	disabledReason?: string;
@@ -19,7 +20,7 @@ interface ButtonWidgetProps {
 }
 
 export const ButtonWidget = ({
-	text, variant, type = "button", size = "small", icon: Icon, isWide = false, isDisabled = false, disabledReason, isLoading = false, onPress
+	text, variant, type = "button", size = "small", icon: Icon, borderRadius = "40px", isWide = false, isDisabled = false, disabledReason, isLoading = false, onPress
 }: ButtonWidgetProps) => {
 	const isOff = isDisabled || disabledReason !== undefined;
 	const button = (
@@ -30,6 +31,7 @@ export const ButtonWidget = ({
 				styles[`button-link--${isOff ? "disabled" : variant}`],
 				styles[`button-link--${size}`],
 				{
+					[styles["button-link--square"]]: borderRadius === "12px",
 					[styles["button-link--wide"]]: isWide,
 					[styles["button-link--loading"]]: isLoading
 				}

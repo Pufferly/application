@@ -20,6 +20,44 @@
 			}
 		}
 	},
+	"slide-in-panel": {
+		"close": "Close panel"
+	},
+	"settings": {
+		"title": "Settings",
+		"memory": {
+			"title": "RAM",
+			"text": "Memory allocated for the game.",
+			"hint": "We recommend at least 4 GB of RAM.",
+			"auto": "Choose automatically",
+			"value": "{{amount}} GB"
+		},
+		"window": {
+			"title": "Game window",
+			"text": "How the Minecraft window opens when the game starts.",
+			"fullscreen": "Fullscreen",
+			"width": "Width",
+			"height": "Height",
+			"reset": "Reset"
+		},
+		"folder": {
+			"title": "Game folder",
+			"text": "Where instances, worlds and game files are stored.",
+			"change": "Change",
+			"clear-cache": "Clear cache"
+		},
+		"behavior": {
+			"title": "Behavior",
+			"text": "What the launcher does on its own while you play.",
+			"discord-status": "Show the game in your Discord status",
+			"after-launch": "After the game starts",
+			"minimize": "Minimize the launcher",
+			"close": "Close the launcher"
+		},
+		"language": {
+			"text": "The launcher interface language."
+		}
+	},
 	"language": {
 		"label": "Language"
 	},
