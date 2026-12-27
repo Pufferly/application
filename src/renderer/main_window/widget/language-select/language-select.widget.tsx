@@ -6,6 +6,7 @@ import { ArrowDown2Icon } from "@/assets/icons/iconly/bold";
 import { useLanguageSelect } from "@/renderer/main_window/hooks/language-select.use";
 import styles from "@/renderer/main_window/widget/language-select/language-select.module.scss";
 import { LANGUAGE_NAMES, LOCALES } from "@/shared/constants/localization.constant";
+import { WholePixelText } from "@/shared/widget";
 
 const FLAGS = { en: FlagEnIcon, ru: FlagRuIcon, uk: FlagUkIcon }
 
@@ -44,7 +45,11 @@ export const LanguageSelectWidget = ({ variant = "compact" }: LanguageSelectWidg
 					size={20}
 					className={styles["language-select__flag"]}
 				/>
-				{variant === "named" && <span className={styles["language-select__name"]}>{LANGUAGE_NAMES[locale]}</span>}
+				{variant === "named" && (
+					<span className={styles["language-select__name"]}>
+						<WholePixelText>{LANGUAGE_NAMES[locale]}</WholePixelText>
+					</span>
+				)}
 				<ArrowDown2Icon
 					size={16}
 					className={clsx(

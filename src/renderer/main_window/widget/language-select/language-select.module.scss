@@ -39,6 +39,7 @@
 	}
 
 	&__name {
+		display: flex;
 		margin: 0 var(--spacing-extra-small);
 		font-size: 14px;
 		font-weight: 600;
