@@ -1,8 +1,10 @@
-use crate::application::storage::links as storage;
+use crate::application::storage::saved::Saved;
 use reqwest::Url;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use tauri::AppHandle;
+
+const LINKS: Saved<Links> = Saved::file("links.json");
 
 #[derive(Debug, Default, PartialEq, Deserialize, Serialize)]
 #[serde(default)]
@@ -28,13 +30,13 @@ impl Links {
 
 pub fn keep(app: &AppHandle, value: &Value) {
     if let Ok(links) = Links::deserialize(value) {
-        storage::save(app, &links.checked());
+        LINKS.save(app, &links.checked());
     }
 }
 
 #[tauri::command]
 pub fn get_links(app: AppHandle) -> Links {
-    storage::read::<Links>(&app).unwrap_or_default().checked()
+    LINKS.read(&app).unwrap_or_default().checked()
 }
 
 #[cfg(test)]

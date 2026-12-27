@@ -1,3 +1,4 @@
+use super::files;
 use std::fs;
 use std::path::Path;
 use uuid::Uuid;
@@ -9,7 +10,7 @@ pub fn read_or_create(data_dir: &Path) -> Uuid {
     let saved = fs::read_to_string(&path).ok().and_then(|text| text.trim().parse().ok());
     saved.unwrap_or_else(|| {
         let id = Uuid::new_v4();
-        let _ = fs::create_dir_all(data_dir).and_then(|()| fs::write(path, id.to_string()));
+        let _ = files::save(&path, id.to_string());
         id
     })
 }

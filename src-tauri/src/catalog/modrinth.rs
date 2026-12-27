@@ -1,4 +1,4 @@
-use crate::application::storage::popular_packs;
+use crate::application::storage::saved::Saved;
 use crate::backend::CLIENT;
 use crate::backend::api::ApiError;
 use reqwest::Url;
@@ -9,6 +9,7 @@ const SEARCH_URL: &str = "https://api.modrinth.com/v2/search";
 const PACK_URL: &str = "https://modrinth.com/modpack/";
 const IMAGE_HOST: &str = "cdn.modrinth.com";
 const POPULAR_COUNT: &str = "3";
+const POPULAR_PACKS: Saved<Vec<Pack>> = Saved::file("popular-packs.json");
 const LOADERS: [(&str, &str); 4] = [("fabric", "Fabric"), ("forge", "Forge"), ("neoforge", "NeoForge"), ("quilt", "Quilt")];
 
 #[derive(Deserialize)]
@@ -91,10 +92,10 @@ async fn load() -> reqwest::Result<Vec<Pack>> {
 #[tauri::command]
 pub async fn get_popular_packs(app: AppHandle) -> Result<PopularPacks, ApiError> {
     if let Ok(packs) = load().await {
-        popular_packs::save(&app, &packs);
+        POPULAR_PACKS.save(&app, &packs);
         return Ok(PopularPacks { packs, is_fresh: true });
     }
-    let packs = popular_packs::read(&app).ok_or_else(|| ApiError::local("modrinth-unavailable"))?;
+    let packs = POPULAR_PACKS.read(&app).ok_or_else(|| ApiError::local("modrinth-unavailable"))?;
     Ok(PopularPacks { packs, is_fresh: false })
 }
 

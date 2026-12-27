@@ -1,6 +1,7 @@
-use super::files::save;
+use super::files;
 use std::fs;
 use std::path::PathBuf;
+use tauri::AppHandle;
 use uuid::Uuid;
 
 pub struct SavedImages {
@@ -8,8 +9,8 @@ pub struct SavedImages {
 }
 
 impl SavedImages {
-    pub fn in_dir(dir: PathBuf) -> Self {
-        Self { dir }
+    pub fn of(app: &AppHandle, dir_name: &str) -> Option<Self> {
+        files::path_of(app, dir_name).map(|dir| Self { dir })
     }
 
     pub fn read(&self, id: Uuid) -> Option<String> {
@@ -17,7 +18,7 @@ impl SavedImages {
     }
 
     pub fn save(&self, id: Uuid, image: &str) {
-        save(&self.dir.join(id.to_string()), image);
+        let _ = files::save(&self.dir.join(id.to_string()), image);
     }
 
     pub fn keep(&self, ids: &[Uuid]) {
@@ -38,7 +39,7 @@ mod tests {
     #[test]
     fn keeps_only_the_images_in_use() {
         let dir = std::env::temp_dir().join(format!("pufferly-{}", Uuid::new_v4()));
-        let images = SavedImages::in_dir(dir.clone());
+        let images = SavedImages { dir: dir.clone() };
         let (current, old) = (Uuid::new_v4(), Uuid::new_v4());
         images.save(current, "data:image/webp;base64,AA==");
         images.save(old, "data:image/webp;base64,AA==");

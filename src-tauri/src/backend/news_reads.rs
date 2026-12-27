@@ -1,13 +1,14 @@
 use super::account::Account;
 use super::api::{self, ApiError};
 use super::live::Live;
-use crate::application::storage::news::SavedNews;
+use crate::application::storage::saved::Saved;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 use tauri::{AppHandle, Manager};
 use tokio::sync::Mutex;
 
 const MOST_SENT: usize = 100;
+const READS: Saved<Reads> = Saved::file("news/reads.json");
 
 #[derive(Default)]
 pub struct NewsReads {
@@ -28,14 +29,7 @@ struct Reads {
 
 impl Reads {
     fn of(app: &AppHandle, account: &str) -> Self {
-        let saved = SavedNews::of(app).and_then(|saved| saved.reads::<Self>());
-        saved.filter(|reads| reads.account == account).unwrap_or_else(|| Self { account: account.into(), ..Default::default() })
-    }
-
-    fn save(&self, app: &AppHandle) {
-        if let Some(saved) = SavedNews::of(app) {
-            saved.save_reads(self);
-        }
+        READS.read(app).filter(|reads| reads.account == account).unwrap_or_else(|| Self { account: account.into(), ..Default::default() })
     }
 
     fn mark(&mut self, slugs: Vec<String>) {
@@ -69,14 +63,14 @@ async fn sync(app: &AppHandle, slugs: Vec<String>) -> Result<Vec<String>, ApiErr
     let mut reads = Reads::of(app, &account);
     if !slugs.is_empty() {
         reads.mark(slugs);
-        reads.save(app);
+        READS.save(app, &reads);
     }
     if reads.unread.is_none() || !app.state::<Live>().state().status.is_offline() {
         let sent: Vec<String> = reads.unsent.iter().take(MOST_SENT).cloned().collect();
         match ask(app, &sent).await {
             Ok(unread) => {
                 reads.accept(&sent, unread);
-                reads.save(app);
+                READS.save(app, &reads);
             }
             Err(error) if reads.unread.is_none() => return Err(error),
             Err(_) => {}

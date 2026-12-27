@@ -1,12 +1,14 @@
 use super::api::{self, ApiError};
 use super::live::Live;
+use crate::application::storage::images::SavedImages;
 use crate::application::storage::language::Language;
-use crate::application::storage::news::SavedNews;
+use crate::application::storage::saved::Saved;
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Manager, async_runtime};
 use uuid::Uuid;
 
 const IMAGES_PATH: &str = "/api/v1/news/images/";
+const SAVED_IMAGES: &str = "news/images";
 
 #[derive(Clone, Copy, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "lowercase")]
@@ -64,29 +66,38 @@ fn image_id(path: &str) -> Option<Uuid> {
     path.strip_prefix(IMAGES_PATH)?.parse().ok()
 }
 
+fn first_page(locale: Language) -> Saved<NewsPage> {
+    Saved::file(match locale {
+        Language::En => "news/en.json",
+        Language::Ru => "news/ru.json",
+        Language::Uk => "news/uk.json"
+    })
+}
+
 fn saved_page(app: &AppHandle, locale: Language, kind: Option<NewsKind>) -> Option<NewsPage> {
-    let mut page: NewsPage = SavedNews::of(app)?.page(locale)?;
+    let mut page = first_page(locale).read(app)?;
     page.news.retain(|card| kind.is_none_or(|kind| card.kind == kind));
     Some(NewsPage { notice: None, has_more: false, ..page })
 }
 
 async fn load_image(app: &AppHandle, id: Uuid) -> Result<String, ApiError> {
-    let saved = SavedNews::of(app);
-    if let Some(image) = saved.as_ref().and_then(|saved| saved.images().read(id)) {
+    let images = SavedImages::of(app, SAVED_IMAGES);
+    if let Some(image) = images.as_ref().and_then(|images| images.read(id)) {
         return Ok(image);
     }
     let image = api::image(&format!("news/images/{id}")).await?;
-    if let Some(saved) = saved {
-        saved.images().save(id, &image);
+    if let Some(images) = images {
+        images.save(id, &image);
     }
     Ok(image)
 }
 
 fn keep(app: &AppHandle, locale: Language, page: &NewsPage) {
-    let Some(saved) = SavedNews::of(app) else { return };
     let images: Vec<Uuid> = page.news.iter().filter_map(|card| image_id(card.image.as_deref()?)).collect();
-    saved.save_page(locale, page);
-    saved.images().keep(&images);
+    first_page(locale).save(app, page);
+    if let Some(saved) = SavedImages::of(app, SAVED_IMAGES) {
+        saved.keep(&images);
+    }
     let app = app.clone();
     async_runtime::spawn(async move {
         for id in images {

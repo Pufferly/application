@@ -1,5 +1,5 @@
 use super::api::{self, ApiError};
-use crate::application::storage::profile::{self, Profile};
+use crate::application::storage::profile::{PROFILE, Profile};
 use crate::application::storage::skin as saved_skin;
 use crate::application::storage::token::{self, Secret};
 use crate::application::ui::windows;
@@ -77,7 +77,7 @@ fn show(app: &AppHandle, state: AccountState) {
 }
 
 fn show_signed_in(app: &AppHandle, profile: Profile) {
-    profile::save(app, &profile);
+    PROFILE.save(app, &profile);
     let skin = {
         let account = app.state::<Account>();
         let state = account.state();
@@ -121,7 +121,7 @@ pub fn device() -> Value {
 async fn forget(app: &AppHandle, ended: Option<ApiError>) {
     app.state::<Account>().token.send_replace(None);
     show(app, AccountState { ended, ..Default::default() });
-    profile::remove(app);
+    PROFILE.remove(app);
     saved_skin::save(app, None);
     token::remove(app, Secret::Account).await;
     token::remove(app, Secret::Microsoft).await;
@@ -149,7 +149,7 @@ pub async fn end(app: AppHandle, token: String, error: ApiError) {
 }
 
 pub async fn restore(app: &AppHandle) {
-    let (token, profile) = token::read(app, Secret::Account).await.zip(profile::read(app)).unzip();
+    let (token, profile) = token::read(app, Secret::Account).await.zip(PROFILE.read(app)).unzip();
     let skin = profile.as_ref().and_then(|_| saved_skin::read(app)).and_then(|image| skin::to_page(&image));
     show(app, AccountState { profile, skin, ..Default::default() });
     app.state::<Account>().token.send_replace(token);

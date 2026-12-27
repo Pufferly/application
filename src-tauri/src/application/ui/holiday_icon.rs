@@ -1,7 +1,7 @@
 use super::tray;
 #[cfg(windows)]
 use super::window::icon;
-use crate::application::storage::holidays::{SavedHolidays, SavedIcon};
+use crate::application::storage::holidays::{self, HOLIDAY_ICON, SavedIcon};
 use std::path::PathBuf;
 use std::sync::{Mutex, PoisonError};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -58,22 +58,21 @@ pub fn apply(window: &WebviewWindow) {
 }
 
 pub fn restore(app: &AppHandle) {
-    let path = SavedHolidays::of(app).filter(|saved| saved.icon().is_some_and(|icon| icon.until > now())).map(|saved| saved.icon_path());
-    choose(app, path.filter(|path| path.exists()));
+    let icon = HOLIDAY_ICON.read(app).filter(|icon| icon.until > now());
+    choose(app, icon.and_then(|_| holidays::icon_path(app)).filter(|path| path.exists()));
 }
 
 pub fn is_shown(app: &AppHandle, icon: Option<&SavedIcon>) -> bool {
     match icon {
-        Some(icon) => current(app).is_some() && SavedHolidays::of(app).and_then(|saved| saved.icon()).as_ref() == Some(icon),
+        Some(icon) => current(app).is_some() && HOLIDAY_ICON.read(app).as_ref() == Some(icon),
         None => current(app).is_none()
     }
 }
 
 pub fn change(app: &AppHandle, icon: Option<(SavedIcon, Vec<u8>)>) {
-    let Some(saved) = SavedHolidays::of(app) else { return };
-    let path = icon.and_then(|(icon, content)| saved.save_icon(&icon, &as_icon_file(content)).then(|| saved.icon_path()));
+    let path = icon.and_then(|(icon, content)| holidays::save_icon(app, &icon, &as_icon_file(content)));
     if path.is_none() {
-        saved.forget_icon();
+        holidays::forget_icon(app);
     }
     choose(app, path);
     app.webview_windows().values().for_each(apply);

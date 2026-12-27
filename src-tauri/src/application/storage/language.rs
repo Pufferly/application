@@ -1,3 +1,4 @@
+use super::files;
 use serde::{Deserialize, Serialize};
 use std::path::Path;
 use std::{fs, io};
@@ -34,8 +35,7 @@ fn read(data_dir: &Path) -> Option<Language> {
 }
 
 fn write(data_dir: &Path, language: Language) -> io::Result<()> {
-    fs::create_dir_all(data_dir)?;
-    fs::write(data_dir.join(FILE_NAME), language.code())
+    files::save(&data_dir.join(FILE_NAME), language.code())
 }
 
 fn preferred(locales: impl IntoIterator<Item = String>) -> Language {

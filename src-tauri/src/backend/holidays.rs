@@ -1,6 +1,8 @@
 use super::api::{self, ApiError};
 use super::live::Live;
-use crate::application::storage::holidays::{SavedHolidays, SavedIcon};
+use crate::application::storage::holidays::SavedIcon;
+use crate::application::storage::images::SavedImages;
+use crate::application::storage::saved::Saved;
 use crate::application::ui::holiday_icon;
 use base64::Engine;
 use base64::prelude::BASE64_STANDARD;
@@ -10,7 +12,9 @@ use tauri::{AppHandle, Manager};
 use uuid::Uuid;
 
 const IMAGES_PATH: &str = "/api/v1/holidays/images/";
+const SAVED_IMAGES: &str = "holidays/images";
 const TOPIC: &str = "holidays";
+const KNOWN_HOLIDAYS: Saved<KnownHolidays> = Saved::file("holidays/list.json");
 
 #[derive(Clone, Deserialize, Serialize)]
 struct HolidayElement {
@@ -47,17 +51,17 @@ fn current_mark(app: &AppHandle) -> Option<String> {
 
 #[tauri::command]
 pub async fn get_holidays(app: AppHandle) -> Result<Vec<Holiday>, ApiError> {
-    let saved = SavedHolidays::of(&app);
-    let known: Option<KnownHolidays> = saved.as_ref().and_then(SavedHolidays::list);
+    let known = KNOWN_HOLIDAYS.read(&app);
     let Some(mark) = current_mark(&app).filter(|mark| known.as_ref().is_none_or(|known| known.mark != *mark)) else {
         return Ok(known.map(|known| known.holidays).unwrap_or_default());
     };
     match api::get::<HolidayList>(&format!("holidays?mark={mark}"), None).await {
         Ok(HolidayList { holidays }) => {
-            if let Some(saved) = saved {
-                let images: Vec<Uuid> = holidays.iter().flat_map(|holiday| &holiday.elements).filter_map(|element| image_id(&element.image)).collect();
-                saved.save_list(&KnownHolidays { mark, holidays: holidays.clone() });
-                saved.images().keep(&images);
+            let elements = holidays.iter().flat_map(|holiday| &holiday.elements);
+            let images: Vec<Uuid> = elements.filter_map(|element| image_id(&element.image)).collect();
+            KNOWN_HOLIDAYS.save(&app, &KnownHolidays { mark, holidays: holidays.clone() });
+            if let Some(saved) = SavedImages::of(&app, SAVED_IMAGES) {
+                saved.keep(&images);
             }
             Ok(holidays)
         }
@@ -66,7 +70,7 @@ pub async fn get_holidays(app: AppHandle) -> Result<Vec<Holiday>, ApiError> {
 }
 
 async fn load_image(app: &AppHandle, id: Uuid) -> Result<String, ApiError> {
-    let images = SavedHolidays::of(app).map(|saved| saved.images());
+    let images = SavedImages::of(app, SAVED_IMAGES);
     if let Some(image) = images.as_ref().and_then(|images| images.read(id)) {
         return Ok(image);
     }
