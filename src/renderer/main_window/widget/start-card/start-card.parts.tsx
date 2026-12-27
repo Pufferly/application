@@ -1,7 +1,7 @@
 import clsx from "clsx";
 import boat from "@/assets/media/boat.webp";
-import giftBow from "@/assets/media/gift-bow.svg";
-import santaHat from "@/assets/media/santa-hat.svg";
+import santaHat from "@/assets/media/santa-hat.webp";
+import santaSack from "@/assets/media/santa-sack.webp";
 import { useHoliday } from "@/renderer/main_window/context/holiday.context";
 import { useHolidayPicture } from "@/renderer/main_window/hooks/holiday-picture.use";
 import { holidayLook, holidaySnow } from "@/renderer/main_window/utils/holiday-look.util";
@@ -84,7 +84,8 @@ const Snow = () => {
 
 Snow.displayName = "StartCard.Snow";
 
-const OUTFIT_PICTURES = { hat: santaHat, bow: giftBow }
+const OUTFIT_PICTURES = { hat: santaHat, bow: santaSack }
+const LAYERS: HolidayOutfit[] = ["bow", "hat"];
 
 const Outfit = ({ outfit, hasOwnBoat }: { outfit: HolidayOutfit; hasOwnBoat: boolean }) => {
 	const holiday = useHoliday();
@@ -112,13 +113,16 @@ const Outfit = ({ outfit, hasOwnBoat }: { outfit: HolidayOutfit; hasOwnBoat: boo
 
 Outfit.displayName = "StartCard.Outfit";
 
-const Outfits = ({ hasOwnBoat }: { hasOwnBoat: boolean }) => holidayLook(useHoliday()).outfits.map(outfit => (
-	<Outfit
-		key={outfit}
-		outfit={outfit}
-		hasOwnBoat={hasOwnBoat}
-	/>
-));
+const Outfits = ({ hasOwnBoat }: { hasOwnBoat: boolean }) => {
+	const { outfits } = holidayLook(useHoliday());
+	return LAYERS.filter(outfit => outfits.includes(outfit)).map(outfit => (
+		<Outfit
+			key={outfit}
+			outfit={outfit}
+			hasOwnBoat={hasOwnBoat}
+		/>
+	));
+}
 
 Outfits.displayName = "StartCard.Outfits";
 
