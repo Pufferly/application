@@ -2,6 +2,7 @@ pub mod account;
 pub mod api;
 mod connection;
 pub mod holidays;
+mod images;
 pub mod links;
 pub mod live;
 pub mod news;

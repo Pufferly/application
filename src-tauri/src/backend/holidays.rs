@@ -1,7 +1,7 @@
 use super::api::{self, ApiError};
+use super::images::ServerImages;
 use super::live::Live;
 use crate::application::storage::holidays::SavedIcon;
-use crate::application::storage::images::SavedImages;
 use crate::application::storage::saved::Saved;
 use crate::application::ui::holiday_icon;
 use base64::Engine;
@@ -11,8 +11,7 @@ use serde_json::{Map, Value};
 use tauri::{AppHandle, Manager};
 use uuid::Uuid;
 
-const IMAGES_PATH: &str = "/api/v1/holidays/images/";
-const SAVED_IMAGES: &str = "holidays/images";
+const IMAGES: ServerImages = ServerImages::of("holidays/images");
 const TOPIC: &str = "holidays";
 const KNOWN_HOLIDAYS: Saved<KnownHolidays> = Saved::file("holidays/list.json");
 
@@ -40,45 +39,33 @@ struct KnownHolidays {
     holidays: Vec<Holiday>
 }
 
-fn image_id(path: &str) -> Option<Uuid> {
-    path.strip_prefix(IMAGES_PATH)?.parse().ok()
-}
-
 fn current_mark(app: &AppHandle) -> Option<String> {
     let mark = app.state::<Live>().state().topics.get(TOPIC)?.as_str()?.to_owned();
     mark.bytes().all(|byte| byte.is_ascii_alphanumeric()).then_some(mark)
 }
 
+fn images_of(holidays: &[Holiday]) -> Vec<Uuid> {
+    holidays.iter().flat_map(|holiday| &holiday.elements).filter_map(|element| IMAGES.id_of(&element.image)).collect()
+}
+
 #[tauri::command]
 pub async fn get_holidays(app: AppHandle) -> Result<Vec<Holiday>, ApiError> {
     let known = KNOWN_HOLIDAYS.read(&app);
-    let Some(mark) = current_mark(&app).filter(|mark| known.as_ref().is_none_or(|known| known.mark != *mark)) else {
+    let Some(mark) = current_mark(&app) else {
         return Ok(known.map(|known| known.holidays).unwrap_or_default());
     };
+    if let Some(known) = known.as_ref().filter(|known| known.mark == mark) {
+        IMAGES.prepare(&app, images_of(&known.holidays));
+        return Ok(known.holidays.clone());
+    }
     match api::get::<HolidayList>(&format!("holidays?mark={mark}"), None).await {
         Ok(HolidayList { holidays }) => {
-            let elements = holidays.iter().flat_map(|holiday| &holiday.elements);
-            let images: Vec<Uuid> = elements.filter_map(|element| image_id(&element.image)).collect();
             KNOWN_HOLIDAYS.save(&app, &KnownHolidays { mark, holidays: holidays.clone() });
-            if let Some(saved) = SavedImages::of(&app, SAVED_IMAGES) {
-                saved.keep(&images);
-            }
+            IMAGES.keep_only(&app, images_of(&holidays));
             Ok(holidays)
         }
         Err(error) => known.map(|known| known.holidays).ok_or(error)
     }
-}
-
-async fn load_image(app: &AppHandle, id: Uuid) -> Result<String, ApiError> {
-    let images = SavedImages::of(app, SAVED_IMAGES);
-    if let Some(image) = images.as_ref().and_then(|images| images.read(id)) {
-        return Ok(image);
-    }
-    let image = api::image(&format!("holidays/images/{id}")).await?;
-    if let Some(images) = images {
-        images.save(id, &image);
-    }
-    Ok(image)
 }
 
 fn content_of(image: &str) -> Option<Vec<u8>> {
@@ -87,19 +74,18 @@ fn content_of(image: &str) -> Option<Vec<u8>> {
 
 #[tauri::command]
 pub async fn get_holiday_image(app: AppHandle, path: String) -> Result<String, ApiError> {
-    let id = image_id(&path).ok_or_else(|| ApiError::local("not-found"))?;
-    load_image(&app, id).await
+    IMAGES.load_path(&app, &path).await
 }
 
 #[tauri::command]
 pub async fn set_holiday_icon(app: AppHandle, path: Option<String>, until: u64) -> Result<(), ApiError> {
-    let icon = path.and_then(|path| image_id(&path)).map(|id| SavedIcon { id, until });
+    let icon = path.and_then(|path| IMAGES.id_of(&path)).map(|id| SavedIcon { id, until });
     if holiday_icon::is_shown(&app, icon.as_ref()) {
         return Ok(());
     }
     let icon = match icon {
         Some(icon) => {
-            let image = load_image(&app, icon.id).await?;
+            let image = IMAGES.load(&app, icon.id).await?;
             content_of(&image).map(|content| (icon, content))
         }
         None => None
@@ -118,7 +104,5 @@ mod tests {
         let sent = json!({ "from": "12-15", "to": "01-07", "theme": "winter", "decor": null, "elements": [{ "place": "logo", "image": "/x" }] });
         let holiday: Holiday = serde_json::from_value(sent.clone()).unwrap();
         assert_eq!(serde_json::to_value(holiday).unwrap(), sent);
-        assert!(image_id("/api/v1/holidays/images/7f3c1b1e-54a5-4a63-9a53-0b1f6f0c9d11").is_some());
-        assert!(image_id("/api/v1/news/images/7f3c1b1e-54a5-4a63-9a53-0b1f6f0c9d11").is_none());
     }
 }

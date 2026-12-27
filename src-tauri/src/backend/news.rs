@@ -1,14 +1,12 @@
 use super::api::{self, ApiError};
+use super::images::ServerImages;
 use super::live::Live;
-use crate::application::storage::images::SavedImages;
 use crate::application::storage::language::Language;
 use crate::application::storage::saved::Saved;
 use serde::{Deserialize, Serialize};
-use tauri::{AppHandle, Manager, async_runtime};
-use uuid::Uuid;
+use tauri::{AppHandle, Manager};
 
-const IMAGES_PATH: &str = "/api/v1/news/images/";
-const SAVED_IMAGES: &str = "news/images";
+const IMAGES: ServerImages = ServerImages::of("news/images");
 
 #[derive(Clone, Copy, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "lowercase")]
@@ -62,10 +60,6 @@ fn is_slug(slug: &str) -> bool {
     !slug.is_empty() && slug.bytes().all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'-')
 }
 
-fn image_id(path: &str) -> Option<Uuid> {
-    path.strip_prefix(IMAGES_PATH)?.parse().ok()
-}
-
 fn first_page(locale: Language) -> Saved<NewsPage> {
     Saved::file(match locale {
         Language::En => "news/en.json",
@@ -80,30 +74,9 @@ fn saved_page(app: &AppHandle, locale: Language, kind: Option<NewsKind>) -> Opti
     Some(NewsPage { notice: None, has_more: false, ..page })
 }
 
-async fn load_image(app: &AppHandle, id: Uuid) -> Result<String, ApiError> {
-    let images = SavedImages::of(app, SAVED_IMAGES);
-    if let Some(image) = images.as_ref().and_then(|images| images.read(id)) {
-        return Ok(image);
-    }
-    let image = api::image(&format!("news/images/{id}")).await?;
-    if let Some(images) = images {
-        images.save(id, &image);
-    }
-    Ok(image)
-}
-
 fn keep(app: &AppHandle, locale: Language, page: &NewsPage) {
-    let images: Vec<Uuid> = page.news.iter().filter_map(|card| image_id(card.image.as_deref()?)).collect();
     first_page(locale).save(app, page);
-    if let Some(saved) = SavedImages::of(app, SAVED_IMAGES) {
-        saved.keep(&images);
-    }
-    let app = app.clone();
-    async_runtime::spawn(async move {
-        for id in images {
-            let _ = load_image(&app, id).await;
-        }
-    });
+    IMAGES.keep_only(app, page.news.iter().filter_map(|card| IMAGES.id_of(card.image.as_deref()?)).collect());
 }
 
 async fn load(app: &AppHandle, locale: Language, kind: Option<NewsKind>, number: u16) -> Result<NewsPage, ApiError> {
@@ -150,8 +123,7 @@ pub async fn get_news_article(app: AppHandle, slug: String, locale: Language) ->
 
 #[tauri::command]
 pub async fn get_news_image(app: AppHandle, path: String) -> Result<String, ApiError> {
-    let id = image_id(&path).ok_or_else(|| ApiError::local("not-found"))?;
-    load_image(&app, id).await
+    IMAGES.load_path(&app, &path).await
 }
 
 #[cfg(test)]
@@ -162,7 +134,5 @@ mod tests {
     fn asks_only_for_news() {
         assert!(is_slug("update-1-0-0"));
         assert!(!is_slug("../me") && !is_slug("a?b") && !is_slug(""));
-        assert!(image_id("/api/v1/news/images/7f3c1b1e-54a5-4a63-9a53-0b1f6f0c9d11").is_some());
-        assert!(image_id("/api/v1/me").is_none() && image_id("/api/v1/news/images/../../me").is_none());
     }
 }
