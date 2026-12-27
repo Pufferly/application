@@ -87,11 +87,16 @@
 		border-radius: var(--border-radius-8px);
 		background-color: rgba(var(--base-color-text-primary-rgb), 0.08);
 		cursor: pointer;
-		transition: background-color var(--ease-out-02s);
+		transition: background-color var(--ease-out-02s), transform var(--ease-out-strong-02s);
+		will-change: transform;
 
 		&:hover,
 		&--open {
 			background-color: rgba(var(--base-color-text-primary-rgb), 0.14);
+		}
+
+		&:active {
+			transform: scale(calc(26 / 28));
 		}
 	}
 
