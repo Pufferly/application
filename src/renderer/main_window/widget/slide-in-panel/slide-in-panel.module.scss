@@ -27,6 +27,10 @@
 			outline: none;
 			box-shadow: none;
 		}
+
+		&--narrow {
+			width: min(420px, 90vw);
+		}
 	}
 
 	&__header {
@@ -71,6 +75,11 @@
 		&:focus-visible {
 			border-radius: var(--border-radius-12px);
 		}
+	}
+
+	&__toolbar {
+		flex-shrink: 0;
+		padding: var(--spacing-extra-large) var(--spacing-extra-large) 0;
 	}
 
 	&__body {

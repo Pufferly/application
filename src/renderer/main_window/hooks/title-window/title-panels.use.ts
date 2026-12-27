@@ -1,23 +1,25 @@
 import { useCallback, useEffect, useState } from "react";
 import { IS_MAC } from "@/renderer/main_window/constants/shortcut.constant";
 
-export const useSettingsPanel = (isAvailable: boolean) => {
-	const [isOpen, setIsOpen] = useState(false);
-	if (isOpen && !isAvailable) setIsOpen(false);
+type TitlePanel = "friends" | "settings";
 
-	const toggle = useCallback(() => setIsOpen(current => !current), []);
-	const close = useCallback(() => setIsOpen(false), []);
+export const useTitlePanels = (isAvailable: boolean) => {
+	const [opened, setOpened] = useState<TitlePanel | null>(null);
+	if (opened && !isAvailable) setOpened(null);
+
+	const toggle = useCallback((panel: TitlePanel) => setOpened(current => current === panel ? null : panel), []);
+	const close = useCallback(() => setOpened(null), []);
 
 	useEffect(() => {
 		if (!isAvailable) return;
 		const listen = (event: KeyboardEvent) => {
 			if (event.code !== "Comma" || event.repeat || !(IS_MAC ? event.metaKey : event.ctrlKey)) return;
 			event.preventDefault();
-			toggle();
+			toggle("settings");
 		}
 		window.addEventListener("keydown", listen);
 		return () => window.removeEventListener("keydown", listen);
 	}, [isAvailable, toggle]);
 
-	return { isOpen, toggle, close }
+	return { opened, toggle, close }
 }

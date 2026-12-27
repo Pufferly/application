@@ -1,0 +1,46 @@
+.popup {
+	position: fixed;
+	inset: 36px 0 0;
+	z-index: 10;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: var(--spacing-extra-large);
+	background-color: rgba(var(--base-color-bg-primary-rgb), 0.6);
+
+	&__card {
+		width: 100%;
+		max-width: 460px;
+		padding: var(--spacing-extra-large);
+		border: 1px solid var(--base-color-border-light);
+		border-radius: var(--border-radius-12px);
+		background-color: var(--base-color-bg-secondary);
+		box-shadow: var(--base-shadow-popup);
+
+		&:focus-visible {
+			outline: none;
+			box-shadow: var(--base-shadow-popup);
+		}
+	}
+
+	&__title {
+		font-size: 20px;
+		font-weight: 600;
+		line-height: 28px;
+		overflow-wrap: anywhere;
+	}
+
+	&__text {
+		margin-top: var(--spacing-small);
+		font-size: 14px;
+		line-height: 20px;
+		color: var(--base-color-text-secondary);
+	}
+
+	&__actions {
+		display: flex;
+		justify-content: flex-end;
+		gap: var(--spacing-medium);
+		margin-top: var(--spacing-extra-large);
+	}
+}

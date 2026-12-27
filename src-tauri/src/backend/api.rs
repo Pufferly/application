@@ -102,6 +102,10 @@ pub async fn notify(path: &str, token: &str) -> Result<(), ApiError> {
     send(Method::POST, path, Some(token), None).await.map(|_| ())
 }
 
+pub async fn change(method: Method, path: &str, token: &str) -> Result<(), ApiError> {
+    send(method, path, Some(token), None).await.map(|_| ())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

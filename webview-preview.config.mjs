@@ -88,6 +88,17 @@ export default {
 			set_holiday_icon: null,
 			get_links: { discord: "https://discord.gg/pufferly", telegram: "https://t.me/pufferly", youtube: "https://www.youtube.com/@pufferly" },
 			get_popular_packs: PACKS,
+			get_friends: () => window.__previewFriends ?? {
+				friends: [["1", "Notch_fan", "microsoft"], ["2", "Kateryna", "pufferly"], ["3", "SixteenLettersXX", "microsoft"]].map(([id, name, account]) => ({ id, name, account, skinUrl: null })),
+				incoming: [{ id: "4", name: "RedstoneFox", account: "pufferly", skinUrl: null }, { id: "5", name: "Alex_2010", account: "microsoft", skinUrl: null }],
+				sent: [{ id: "6", name: "BlockMaster", account: "pufferly", skinUrl: null }],
+				blocked: [{ id: "7", name: "Griefer666", account: "microsoft", skinUrl: null }]
+			},
+			find_players: ({ name }) => name === "Twins" ? [
+				{ id: "8", name, account: "microsoft", skinUrl: null, relation: "none" },
+				{ id: "9", name, account: "pufferly", skinUrl: null, relation: "friend" }
+			] : [],
+			change_friends: null,
 			get_unread_news: ["update-1-0-0", "new-year", "works", "catalog"],
 			read_news: ["works", "catalog"],
 			wait_microsoft_sign_in: null,

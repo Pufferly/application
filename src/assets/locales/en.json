@@ -345,5 +345,69 @@
 			"text": "Check your internet and try again.",
 			"retry": "Try again"
 		}
+	},
+	"friends": {
+		"title": "Friends",
+		"title-requests": "Friends · requests: {{number}}",
+		"all": "All friends",
+		"search": "Find a friend",
+		"clear": "Clear",
+		"empty": "No friends yet. Add someone by nickname.",
+		"nothing-found": "No one with that nickname.",
+		"cancel": "Cancel",
+		"retry": "Try again",
+		"tabs": {
+			"label": "Friend sections",
+			"requests": "Requests",
+			"blocked": "Blocked"
+		},
+		"add": {
+			"label": "Player nickname",
+			"send": "Send request",
+			"found": "Several players with this nickname",
+			"wrong": "A nickname has only Latin letters, digits and _.",
+			"self": "That's your nickname.",
+			"not-found": "Player not found.",
+			"friend": "Already your friend.",
+			"incoming": "Already sent you a request. Accept it below.",
+			"sent": "Request already sent.",
+			"blocked": "You blocked this player."
+		},
+		"requests": {
+			"empty": "No requests. Add a friend by nickname.",
+			"incoming": "Incoming",
+			"incoming-text": "Wants to add you as a friend",
+			"sent": "Sent",
+			"sent-text": "Waiting for an answer",
+			"accept": "Accept",
+			"decline": "Decline",
+			"cancel": "Cancel request"
+		},
+		"menu": {
+			"message": "Send a message",
+			"copy": "Copy nickname",
+			"copied": "Nickname copied.",
+			"remove": "Remove friend",
+			"block": "Block"
+		},
+		"remove": {
+			"title": "Remove {{name}} from friends?",
+			"text": "To be friends again, you'll have to send a new request."
+		},
+		"block": {
+			"title": "Block {{name}}?",
+			"text": "{{name}} will be removed from your friends and won't be able to send you requests. You can unblock them on the Blocked tab."
+		},
+		"blocked": {
+			"search": "Find a blocked player",
+			"empty": "No one is blocked.",
+			"unblock": "Unblock"
+		},
+		"errors": {
+			"maintenance": "Maintenance is under way. Friends will be back when it's over.",
+			"switched-off": "Friends are turned off for now. Try again later.",
+			"not-found": "The list has changed, here is the new one.",
+			"user-not-found": "Player not found."
+		}
 	}
 }

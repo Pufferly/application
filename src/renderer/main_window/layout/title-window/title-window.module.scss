@@ -79,6 +79,7 @@
 	}
 
 	&__action {
+		position: relative;
 		display: grid;
 		place-items: center;
 		width: 28px;
@@ -98,6 +99,28 @@
 		&:active {
 			transform: scale(calc(26 / 28));
 		}
+
+		&--disabled,
+		&--disabled:hover {
+			color: var(--base-color-text-muted);
+			background-color: rgba(var(--base-color-text-primary-rgb), 0.04);
+			cursor: not-allowed;
+		}
+
+		&--disabled:active {
+			transform: none;
+		}
+	}
+
+	&__action-mark {
+		position: absolute;
+		top: 2px;
+		right: 2px;
+		width: 8px;
+		height: 8px;
+		border-radius: var(--border-radius-round);
+		background-color: var(--base-color-accent);
+		box-shadow: 0 0 0 2px var(--base-color-bg-secondary);
 	}
 
 	&__controls {

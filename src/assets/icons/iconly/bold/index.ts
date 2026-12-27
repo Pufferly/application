@@ -1,3 +1,4 @@
+export * from "@/assets/icons/iconly/bold/icons/add-user.icon";
 export * from "@/assets/icons/iconly/bold/icons/arrow-down-2.icon";
 export * from "@/assets/icons/iconly/bold/icons/arrow-left-2.icon";
 export * from "@/assets/icons/iconly/bold/icons/box.icon";
@@ -13,3 +14,5 @@ export * from "@/assets/icons/iconly/bold/icons/setting.icon";
 export * from "@/assets/icons/iconly/bold/icons/shirt.icon";
 export * from "@/assets/icons/iconly/bold/icons/show.icon";
 export * from "@/assets/icons/iconly/bold/icons/tick-circle.icon";
+export * from "@/assets/icons/iconly/bold/icons/unlock.icon";
+export * from "@/assets/icons/iconly/bold/icons/users.icon";

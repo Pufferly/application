@@ -1,6 +1,7 @@
 pub mod account;
 pub mod api;
 mod connection;
+pub mod friends;
 pub mod holidays;
 mod images;
 pub mod links;

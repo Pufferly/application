@@ -4,14 +4,17 @@ import { ComponentType } from "react";
 import { useTranslation } from "react-i18next";
 import { windowApi } from "@/api/window.api";
 import { CloseIcon, MaximizeIcon, MinimizeIcon, RestoreIcon } from "@/assets/icons/custom";
-import { SettingIcon } from "@/assets/icons/iconly/bold";
+import { SettingIcon, UsersIcon } from "@/assets/icons/iconly/bold";
 import { fadeRiseAnimated } from "@/renderer/main_window/animated/fade-rise.animated";
 import { SETTINGS_SHORTCUT } from "@/renderer/main_window/constants/shortcut.constant";
 import { useAccount } from "@/renderer/main_window/context/account.context";
+import { useFriends } from "@/renderer/main_window/hooks/friends.use";
+import { useOfflineReason } from "@/renderer/main_window/hooks/offline-reason.use";
 import { useServiceStatus } from "@/renderer/main_window/hooks/service-status.use";
 import { useMaximized } from "@/renderer/main_window/hooks/title-window/maximized.use";
-import { useSettingsPanel } from "@/renderer/main_window/hooks/title-window/settings-panel.use";
+import { useTitlePanels } from "@/renderer/main_window/hooks/title-window/title-panels.use";
 import { ServiceStatus } from "@/renderer/main_window/interfaces/live.interface";
+import { FriendsPanelLayout } from "@/renderer/main_window/layout/friends-panel/friends-panel.layout";
 import { SettingsPanelLayout } from "@/renderer/main_window/layout/settings-panel/settings-panel.layout";
 import styles from "@/renderer/main_window/layout/title-window/title-window.module.scss";
 import { HolidayMarkWidget } from "@/renderer/main_window/widget/holiday-logo/holiday-logo.widget";
@@ -48,14 +51,16 @@ Control.displayName = "TitleWindow.Control";
 interface ActionProps {
 	icon: ComponentType<{ size?: number }>;
 	label: string;
-	shortcut: string;
+	shortcut?: string;
 	isOpen: boolean;
+	isMarked?: boolean;
+	disabledReason?: string;
 	onPress: () => void;
 }
 
-const Action = ({ icon: Icon, label, shortcut, isOpen, onPress }: ActionProps) => (
+const Action = ({ icon: Icon, label, shortcut, isOpen, isMarked = false, disabledReason, onPress }: ActionProps) => (
 	<TooltipWidget
-		text={label}
+		text={disabledReason ?? label}
 		shortcut={shortcut}
 	>
 		<button
@@ -63,15 +68,18 @@ const Action = ({ icon: Icon, label, shortcut, isOpen, onPress }: ActionProps) =
 			aria-label={label}
 			aria-haspopup="dialog"
 			aria-expanded={isOpen}
+			aria-disabled={disabledReason !== undefined}
 			className={clsx(
 				styles["title-window__action"],
 				{
-					[styles["title-window__action--open"]]: isOpen
+					[styles["title-window__action--open"]]: isOpen,
+					[styles["title-window__action--disabled"]]: disabledReason !== undefined
 				}
 			)}
-			onClick={onPress}
+			onClick={disabledReason === undefined ? onPress : undefined}
 		>
 			<Icon size={18} />
+			{isMarked && <span className={styles["title-window__action-mark"]} />}
 		</button>
 	</TooltipWidget>
 );
@@ -105,7 +113,10 @@ export const TitleWindowLayout = () => {
 	const isMaximized = useMaximized();
 	const status = useServiceStatus();
 	const isSignedIn = useAccount().profile !== null;
-	const settings = useSettingsPanel(isSignedIn);
+	const { opened, toggle, close } = useTitlePanels(isSignedIn);
+	const offlineReason = useOfflineReason();
+	const friends = useFriends();
+	const requests = friends.lists?.incoming.length ?? 0;
 
 	return (
 		<>
@@ -139,11 +150,19 @@ export const TitleWindowLayout = () => {
 				{isSignedIn && (
 					<div className={styles["title-window__actions"]}>
 						<Action
+							icon={UsersIcon}
+							label={requests > 0 ? t("friends.title-requests", { number: requests }) : t("friends.title")}
+							isOpen={opened === "friends"}
+							isMarked={requests > 0}
+							disabledReason={opened === "friends" ? undefined : offlineReason}
+							onPress={() => toggle("friends")}
+						/>
+						<Action
 							icon={SettingIcon}
 							label={t("settings.title")}
 							shortcut={SETTINGS_SHORTCUT}
-							isOpen={settings.isOpen}
-							onPress={settings.toggle}
+							isOpen={opened === "settings"}
+							onPress={() => toggle("settings")}
 						/>
 					</div>
 				)}
@@ -173,9 +192,14 @@ export const TitleWindowLayout = () => {
 					/>
 				</div>
 			</header>
+			<FriendsPanelLayout
+				isOpen={opened === "friends"}
+				state={friends}
+				onClose={close}
+			/>
 			<SettingsPanelLayout
-				isOpen={settings.isOpen}
-				onClose={settings.close}
+				isOpen={opened === "settings"}
+				onClose={close}
 			/>
 		</>
 	);
