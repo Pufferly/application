@@ -50,6 +50,27 @@
 		}
 	}
 
+	&__head {
+		position: relative;
+		display: flex;
+		flex-shrink: 0;
+	}
+
+	&__dot {
+		position: absolute;
+		right: -3px;
+		bottom: -3px;
+		width: 12px;
+		height: 12px;
+		border: 2px solid var(--base-color-bg-secondary);
+		border-radius: var(--border-radius-round);
+		background-color: var(--base-color-text-muted);
+
+		&--online {
+			background-color: var(--base-color-success);
+		}
+	}
+
 	&__texts {
 		display: flex;
 		flex: 1;

@@ -1,8 +1,10 @@
 import { useTranslation } from "react-i18next";
 import { SettingIcon } from "@/assets/icons/iconly/bold";
 import { useSettings } from "@/renderer/main_window/context/settings.context";
+import { FriendsState } from "@/renderer/main_window/interfaces/friends.interface";
 import { BehaviorSection } from "@/renderer/main_window/layout/settings-panel/sections/behavior.section";
 import { FolderSection } from "@/renderer/main_window/layout/settings-panel/sections/folder.section";
+import { FriendsSection } from "@/renderer/main_window/layout/settings-panel/sections/friends.section";
 import { LanguageSection } from "@/renderer/main_window/layout/settings-panel/sections/language.section";
 import { MemorySection } from "@/renderer/main_window/layout/settings-panel/sections/memory.section";
 import { WindowSection } from "@/renderer/main_window/layout/settings-panel/sections/window.section";
@@ -10,10 +12,11 @@ import { SlideInPanelWidget } from "@/renderer/main_window/widget/slide-in-panel
 
 interface SettingsPanelLayoutProps {
 	isOpen: boolean;
+	friends: FriendsState;
 	onClose: () => void;
 }
 
-export const SettingsPanelLayout = ({ isOpen, onClose }: SettingsPanelLayoutProps) => {
+export const SettingsPanelLayout = ({ isOpen, friends, onClose }: SettingsPanelLayoutProps) => {
 	const { t } = useTranslation();
 	const { info, change } = useSettings();
 
@@ -42,6 +45,7 @@ export const SettingsPanelLayout = ({ isOpen, onClose }: SettingsPanelLayoutProp
 					/>
 				</>
 			)}
+			<FriendsSection state={friends} />
 			<LanguageSection />
 		</SlideInPanelWidget>
 	);

@@ -54,6 +54,11 @@
 			"minimize": "Minimize the launcher",
 			"close": "Close the launcher"
 		},
+		"friends": {
+			"text": "What friends see about you.",
+			"hidden": "Don't show that I'm online",
+			"unknown": "Friends could not be loaded"
+		},
 		"language": {
 			"text": "The launcher interface language."
 		}
@@ -349,7 +354,9 @@
 	"friends": {
 		"title": "Friends",
 		"title-requests": "Friends · requests: {{number}}",
-		"all": "All friends",
+		"title-online": "Friends · {{number}} online",
+		"online": "Online",
+		"offline": "Offline",
 		"search": "Find a friend",
 		"clear": "Clear",
 		"empty": "No friends yet. Add someone by nickname.",

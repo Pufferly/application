@@ -2,7 +2,8 @@ use super::state::{Live, LiveStatus};
 use crate::backend;
 use crate::backend::account::{self, Account};
 use crate::backend::api::ApiError;
-use crate::backend::{friends, links};
+use crate::backend::friends::{self, Presence};
+use crate::backend::links;
 use futures_util::{SinkExt, StreamExt};
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
@@ -41,6 +42,7 @@ enum ServerMessage {
         error: Option<ApiError>
     },
     Friends,
+    Presence(Presence),
     #[serde(other)]
     Other
 }
@@ -103,6 +105,10 @@ fn receive(app: &AppHandle, text: &str, token: Option<&str>, delayed: &mut Delay
         }
         Ok(ServerMessage::Friends) => {
             friends::announce(app);
+            return false;
+        }
+        Ok(ServerMessage::Presence(presence)) => {
+            friends::announce_presence(app, presence);
             return false;
         }
         Ok(ServerMessage::Other) | Err(_) => return false
@@ -205,6 +211,7 @@ mod tests {
         let blocked = read(r#"{"type":"account","isSignedIn":false,"error":{"code":"account-blocked","reason":"x"}}"#);
         assert!(matches!(blocked, Ok(ServerMessage::Account { error: Some(error), .. }) if error.details["reason"] == "x"));
         assert!(matches!(read(r#"{"type":"friends"}"#), Ok(ServerMessage::Friends)));
+        assert!(matches!(read(r#"{"type":"presence","id":"a1","isOnline":true}"#), Ok(ServerMessage::Presence(_))));
         assert!(matches!(read(r#"{"type":"something-new"}"#), Ok(ServerMessage::Other)));
     }
 

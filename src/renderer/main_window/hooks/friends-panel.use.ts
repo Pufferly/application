@@ -50,7 +50,7 @@ export const useFriendsPanel = ({ lists, refresh }: FriendsState) => {
 		return () => window.clearTimeout(timer);
 	}, [notice]);
 
-	const visible = (players: Player[]) => players.filter(({ name }) => name.toLowerCase().includes(query.trim().toLowerCase()));
+	const visible = <Listed extends Player>(players: Listed[]) => players.filter(({ name }) => name.toLowerCase().includes(query.trim().toLowerCase()));
 
 	const changeNickname = (value: string) => {
 		setNickname(value);

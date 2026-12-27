@@ -11,6 +11,7 @@ macro_rules! handler {
             crate::backend::friends::change_friends,
             crate::backend::friends::find_players,
             crate::backend::friends::get_friends,
+            crate::backend::friends::hide_presence,
             crate::backend::holidays::get_holiday_image,
             crate::backend::holidays::get_holidays,
             crate::backend::holidays::set_holiday_icon,

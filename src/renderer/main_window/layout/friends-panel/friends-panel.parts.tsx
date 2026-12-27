@@ -1,3 +1,4 @@
+import clsx from "clsx";
 import { AnimatePresence } from "framer-motion";
 import { KeyboardEvent, PropsWithChildren, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -34,11 +35,12 @@ Group.displayName = "Friends.Group";
 interface RowProps {
 	player: Player;
 	text?: string;
+	isOnline?: boolean;
 	actions?: ReactNode;
 	onMenu?: (left: number, top: number) => void;
 }
 
-const Row = ({ player: { name, account, skinUrl }, text, actions, onMenu }: RowProps) => {
+const Row = ({ player: { name, account, skinUrl }, text, isOnline, actions, onMenu }: RowProps) => {
 	const { t } = useTranslation();
 
 	const openByKey = (event: KeyboardEvent<HTMLLIElement>) => {
@@ -61,11 +63,23 @@ const Row = ({ player: { name, account, skinUrl }, text, actions, onMenu }: RowP
 				onMenu?.(event.clientX, event.clientY);
 			}}
 		>
-			<AccountMenu.Head
-				name={name}
-				skin={skinUrl}
-				size="medium"
-			/>
+			<span className={styles["friends-panel__head"]}>
+				<AccountMenu.Head
+					name={name}
+					skin={skinUrl}
+					size="medium"
+				/>
+				{isOnline !== undefined && (
+					<span
+						className={clsx(
+							styles["friends-panel__dot"],
+							{
+								[styles["friends-panel__dot--online"]]: isOnline
+							}
+						)}
+					/>
+				)}
+			</span>
 			<div className={styles["friends-panel__texts"]}>
 				<AccountMenu.Name
 					name={name}
@@ -156,15 +170,23 @@ const FriendList = ({ panel, lists }: { panel: PanelState; lists: FriendLists })
 	const { t } = useTranslation();
 	if (panel.friends.length === 0) return <Empty text={t(lists.friends.length === 0 ? "friends.empty" : "friends.nothing-found")} />;
 
-	return (
+	const groups = [
+		{ key: "online", friends: panel.friends.filter(({ isOnline }) => isOnline) },
+		{ key: "offline", friends: panel.friends.filter(({ isOnline }) => !isOnline) }
+	];
+
+	return groups.filter(({ friends }) => friends.length > 0).map(({ key, friends }) => (
 		<Group
-			title={t("friends.all")}
-			count={panel.friends.length}
+			key={key}
+			title={t(`friends.${key}`)}
+			count={friends.length}
 		>
-			{panel.friends.map(player => (
+			{friends.map(player => (
 				<Row
 					key={player.id}
 					player={player}
+					text={t(`friends.${key}`)}
+					isOnline={player.isOnline}
 					actions={(
 						<IconButtonWidget
 							icon={ChatIcon}
@@ -176,7 +198,7 @@ const FriendList = ({ panel, lists }: { panel: PanelState; lists: FriendLists })
 				/>
 			))}
 		</Group>
-	);
+	));
 }
 
 FriendList.displayName = "Friends.FriendList";

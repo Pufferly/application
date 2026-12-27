@@ -6,6 +6,7 @@ use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Manager};
 
 const CHANGED_EVENT: &str = "friends:changed";
+const PRESENCE_EVENT: &str = "friends:presence";
 const LONGEST_NAME: usize = 16;
 
 #[derive(Deserialize, Serialize)]
@@ -18,6 +19,21 @@ pub struct Player {
 }
 
 #[derive(Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Friend {
+    #[serde(flatten)]
+    player: Player,
+    is_online: bool
+}
+
+#[derive(Clone, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Presence {
+    id: String,
+    is_online: bool
+}
+
+#[derive(Deserialize, Serialize)]
 pub struct FoundPlayer {
     #[serde(flatten)]
     player: Player,
@@ -25,8 +41,10 @@ pub struct FoundPlayer {
 }
 
 #[derive(Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct FriendLists {
-    friends: Vec<Player>,
+    is_hidden: bool,
+    friends: Vec<Friend>,
     incoming: Vec<Player>,
     sent: Vec<Player>,
     blocked: Vec<Player>
@@ -68,6 +86,10 @@ pub fn announce(app: &AppHandle) {
     let _ = app.emit_to(windows::MAIN, CHANGED_EVENT, ());
 }
 
+pub fn announce_presence(app: &AppHandle, presence: Presence) {
+    let _ = app.emit_to(windows::MAIN, PRESENCE_EVENT, presence);
+}
+
 #[tauri::command]
 pub async fn get_friends(app: AppHandle) -> Result<FriendLists, ApiError> {
     let token = app.state::<Account>().token().await?;
@@ -93,6 +115,13 @@ pub async fn change_friends(app: AppHandle, id: String, change: FriendChange) ->
     api::change(method, &path, &token).await
 }
 
+#[tauri::command]
+pub async fn hide_presence(app: AppHandle, is_hidden: bool) -> Result<(), ApiError> {
+    let token = app.state::<Account>().token().await?;
+    let method = if is_hidden { Method::PUT } else { Method::DELETE };
+    api::change(method, "friends/hidden", &token).await
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -102,6 +131,13 @@ mod tests {
     fn passes_players_to_the_page_as_the_server_sent_them() {
         let found = json!({ "id": "a1", "name": "Alex", "account": "microsoft", "skinUrl": null, "relation": "none" });
         assert_eq!(to_value(from_value::<FoundPlayer>(found.clone()).unwrap()).unwrap(), found);
+    }
+
+    #[test]
+    fn knows_which_friends_are_online() {
+        let friend = json!({ "id": "a1", "name": "Alex", "account": "pufferly", "skinUrl": null, "isOnline": true });
+        let lists = json!({ "isHidden": false, "friends": [friend], "incoming": [], "sent": [], "blocked": [] });
+        assert_eq!(to_value(from_value::<FriendLists>(lists.clone()).unwrap()).unwrap(), lists);
     }
 
     #[test]

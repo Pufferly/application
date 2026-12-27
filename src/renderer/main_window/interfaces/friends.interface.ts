@@ -9,12 +9,22 @@ export interface Player {
 	skinUrl: string | null;
 }
 
+export interface Friend extends Player {
+	isOnline: boolean;
+}
+
+export interface Presence {
+	id: string;
+	isOnline: boolean;
+}
+
 export interface FoundPlayer extends Player {
 	relation: Relation;
 }
 
 export interface FriendLists {
-	friends: Player[];
+	isHidden: boolean;
+	friends: Friend[];
 	incoming: Player[];
 	sent: Player[];
 	blocked: Player[];
@@ -23,6 +33,7 @@ export interface FriendLists {
 export interface FriendsState {
 	lists: FriendLists | null;
 	refresh: () => Promise<void>;
+	setHidden: (isHidden: boolean) => Promise<void>;
 }
 
 export interface FriendMenu {

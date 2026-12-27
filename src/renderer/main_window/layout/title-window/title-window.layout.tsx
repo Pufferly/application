@@ -117,6 +117,8 @@ export const TitleWindowLayout = () => {
 	const offlineReason = useOfflineReason();
 	const friends = useFriends();
 	const requests = friends.lists?.incoming.length ?? 0;
+	const online = friends.lists?.friends.filter(({ isOnline }) => isOnline).length ?? 0;
+	const friendsLabel = online > 0 ? t("friends.title-online", { number: online }) : t("friends.title");
 
 	return (
 		<>
@@ -151,7 +153,7 @@ export const TitleWindowLayout = () => {
 					<div className={styles["title-window__actions"]}>
 						<Action
 							icon={UsersIcon}
-							label={requests > 0 ? t("friends.title-requests", { number: requests }) : t("friends.title")}
+							label={requests > 0 ? t("friends.title-requests", { number: requests }) : friendsLabel}
 							isOpen={opened === "friends"}
 							isMarked={requests > 0}
 							disabledReason={opened === "friends" ? undefined : offlineReason}
@@ -199,6 +201,7 @@ export const TitleWindowLayout = () => {
 			/>
 			<SettingsPanelLayout
 				isOpen={opened === "settings"}
+				friends={friends}
 				onClose={close}
 			/>
 		</>
