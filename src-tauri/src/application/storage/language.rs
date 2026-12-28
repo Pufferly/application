@@ -24,6 +24,14 @@ impl Language {
         }
     }
 
+    pub fn game_code(self) -> &'static str {
+        match self {
+            Self::En => "en_us",
+            Self::Ru => "ru_ru",
+            Self::Uk => "uk_ua"
+        }
+    }
+
     fn from_locale(locale: &str) -> Option<Self> {
         let code = locale.split(['-', '_', '.']).next()?;
         [Self::En, Self::Ru, Self::Uk].into_iter().find(|language| language.code().eq_ignore_ascii_case(code))

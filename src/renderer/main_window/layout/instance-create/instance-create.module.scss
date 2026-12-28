@@ -1,0 +1,40 @@
+.instance-create {
+	display: flex;
+	flex-direction: column;
+	gap: var(--spacing-large);
+	margin-top: var(--spacing-extra-large);
+
+	&__identity {
+		display: flex;
+		gap: var(--spacing-medium);
+	}
+
+	&__name {
+		flex: 1;
+		min-width: 0;
+	}
+
+	&__field {
+		display: flex;
+		flex-direction: column;
+		gap: var(--spacing-small);
+		min-width: 0;
+	}
+
+	&__caption {
+		font-size: 14px;
+		font-weight: 500;
+		line-height: 20px;
+		color: var(--base-color-text-secondary);
+	}
+
+	&__versions {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: var(--spacing-medium);
+	}
+
+	&__notice {
+		margin-bottom: calc(-1 * var(--spacing-large));
+	}
+}

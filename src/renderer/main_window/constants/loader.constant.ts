@@ -6,3 +6,4 @@ export const LOADER_NAMES = {
 	neoforge: "NeoForge",
 	quilt: "Quilt"
 } as const;
+export const LOADER_CHIPS = LOADERS.map(name => ({ name, text: LOADER_NAMES[name], color: `var(--base-color-loader-${name})` }));

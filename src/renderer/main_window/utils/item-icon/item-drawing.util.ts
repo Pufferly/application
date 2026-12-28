@@ -5,7 +5,15 @@ import { drawFlatItem } from "@/renderer/main_window/utils/item-icon/flat-item.u
 import { forgetAssets, loadFile } from "@/renderer/main_window/utils/item-icon/game-assets.util";
 import { loadModel, modelNodesOf } from "@/renderer/main_window/utils/item-icon/item-model.util";
 
+const IDLE_TIME = 10_000;
+
 let drawing = 0;
+let idleTimer: number | undefined;
+
+const release = () => {
+	closeRenderer();
+	forgetAssets();
+}
 
 const loadPart = async ({ model: id = "", tints = [], transformation }: ItemNode): Promise<ItemPart | null> => {
 	const model = await loadModel(id);
@@ -30,13 +38,11 @@ const draw = async (item: string) => {
 
 export const drawItemIcon = async (item: string): Promise<string | null> => {
 	drawing++;
+	window.clearTimeout(idleTimer);
 	try {
 		return await draw(item);
 	} finally {
 		drawing--;
-		if (drawing === 0) {
-			closeRenderer();
-			forgetAssets();
-		}
+		if (drawing === 0) idleTimer = window.setTimeout(release, IDLE_TIME);
 	}
 }

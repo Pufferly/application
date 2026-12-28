@@ -5,13 +5,13 @@ const FOCUSABLE = "a[href], button:not([disabled]), input:not([disabled]), texta
 
 const opened: HTMLElement[] = [];
 
-export const useFocusTrap = (ref: RefObject<HTMLElement | null>) => {
+export const useFocusTrap = (ref: RefObject<HTMLElement | null>, firstRef?: RefObject<HTMLElement | null>) => {
 	useEffect(() => {
 		const container = ref.current;
 		if (!container) return;
 		const returnFocus = rememberFocus();
 		opened.push(container);
-		container.focus({ preventScroll: true });
+		(firstRef?.current ?? container).focus({ preventScroll: true });
 
 		const keepInside = (event: KeyboardEvent) => {
 			if (event.key !== "Tab" || event.defaultPrevented || opened[opened.length - 1] !== container) return;
@@ -31,5 +31,5 @@ export const useFocusTrap = (ref: RefObject<HTMLElement | null>) => {
 			const isFocusTaken = opened.some(other => other.contains(document.activeElement));
 			if (!isFocusTaken) returnFocus();
 		}
-	}, [ref]);
+	}, [ref, firstRef]);
 }

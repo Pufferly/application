@@ -96,9 +96,15 @@ export default {
 			set_holiday_icon: null,
 			get_links: { discord: "https://discord.gg/pufferly", telegram: "https://t.me/pufferly", youtube: "https://www.youtube.com/@pufferly" },
 			get_popular_packs: PACKS,
-			get_instances: INSTANCES,
-			get_item_icon: null,
-			save_item_icon: null,
+			get_instances: () => window.__previewInstances ?? INSTANCES,
+			create_instance: ({ instance }) => ({ ...instance, id: "new", createdAt: 100 }),
+			get_minecraft_versions: ["26.4.1", "26.4", "26.3.1", "26.3", "26.2", "26.1.2", "1.21.11", "1.21.4", "1.21.1", "1.20.1", "1.16.5", "1.12.2", "1.8.9"],
+			get_loader_versions: ({ loader, minecraftVersion }) => loader === "forge" && minecraftVersion === "26.4.1"
+				? { versions: [], recommended: null, nearest: "26.4" }
+				: { versions: ["0.21.0-beta.1", "0.20.1", "0.20.0", "0.19.4"], recommended: "0.20.1", nearest: null },
+			get_game_items: ["apple", "beacon", "bookshelf", "cake", "clock", "diamond_sword", "grass_block", "oak_sapling", "tnt"].map(id => ({ id, name: id })),
+			get_item_icons: ({ items }) => items.map(() => null),
+			save_item_icons: null,
 			get_game_assets: ({ names }) => names.map(() => null),
 			get_friends: () => window.__previewFriends ?? {
 				isHidden: false,

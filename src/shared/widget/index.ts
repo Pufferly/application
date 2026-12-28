@@ -6,6 +6,7 @@ export * from "@/shared/widget/base-widget/input-floating/input-floating.widget"
 export * from "@/shared/widget/base-widget/input-search/input-search.widget";
 export * from "@/shared/widget/base-widget/range-slider/range-slider.widget";
 export * from "@/shared/widget/base-widget/segmented-control/segmented-control.widget";
+export * from "@/shared/widget/base-widget/select/select.widget";
 export * from "@/shared/widget/base-widget/tabs/tabs.widget";
 export * from "@/shared/widget/base-widget/toggle-switch/toggle-switch.widget";
 export * from "@/shared/widget/base-widget/tooltip/tooltip.widget";

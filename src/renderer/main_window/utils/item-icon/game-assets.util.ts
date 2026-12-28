@@ -1,33 +1,17 @@
 import { itemIconsApi } from "@/api/item-icons.api";
+import { batched } from "@/renderer/main_window/utils/batch.util";
 
-interface AssetRequest {
-	name: string;
-	resolve: (content: string | null) => void;
-	reject: (error: unknown) => void;
-}
-
-let requests: AssetRequest[] = [];
 const files = new Map<string, Promise<unknown>>();
 const pictures = new Map<string, Promise<HTMLCanvasElement | null>>();
 
-const sendRequests = () => {
-	const sent = requests;
-	requests = [];
-	itemIconsApi.getAssets(sent.map(({ name }) => name))
-		.then(contents => sent.forEach(({ resolve }, index) => resolve(contents[index] ?? null)))
-		.catch(error => sent.forEach(({ reject }) => reject(error)));
-}
-
-const loadAsset = (name: string) => new Promise<string | null>((resolve, reject) => {
-	if (requests.length === 0) setTimeout(sendRequests);
-	requests.push({ name, resolve, reject });
-});
+const loadAsset = batched(itemIconsApi.getAssets);
 
 const remember = <T,>(loaded: Map<string, Promise<T>>, name: string, load: () => Promise<T>): Promise<T> => {
 	const known = loaded.get(name);
 	if (known) return known;
 	const content = load();
 	loaded.set(name, content);
+	content.catch(() => loaded.delete(name));
 	return content;
 }
 

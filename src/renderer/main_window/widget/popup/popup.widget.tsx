@@ -1,26 +1,28 @@
+import clsx from "clsx";
 import { motion, useIsPresent } from "framer-motion";
-import { ReactNode, useId, useRef } from "react";
+import { PropsWithChildren, ReactNode, RefObject, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import { popupBackdropAnimated, popupCardAnimated } from "@/renderer/main_window/animated/popup.animated";
-import { useEscape } from "@/renderer/main_window/hooks/escape.use";
 import { useFocusTrap } from "@/renderer/main_window/hooks/focus-trap.use";
 import styles from "@/renderer/main_window/widget/popup/popup.module.scss";
+import { useEscape } from "@/shared/hooks/escape.use";
 
 interface PopupWidgetProps {
 	title: string;
 	text: string;
 	actions: ReactNode;
+	focusRef?: RefObject<HTMLElement | null>;
 	onClose: () => void;
 }
 
-export const PopupWidget = ({ title, text, actions, onClose }: PopupWidgetProps) => {
+export const PopupWidget = ({ title, text, actions, focusRef, children, onClose }: PropsWithChildren<PopupWidgetProps>) => {
 	const ref = useRef<HTMLDivElement>(null);
 	const isPressedOutsideRef = useRef(false);
 	const titleId = useId();
 	const textId = useId();
 	const isPresent = useIsPresent();
 	useEscape(isPresent ? onClose : undefined, true);
-	useFocusTrap(ref);
+	useFocusTrap(ref, focusRef);
 
 	return createPortal(
 		<motion.div
@@ -38,12 +40,17 @@ export const PopupWidget = ({ title, text, actions, onClose }: PopupWidgetProps)
 		>
 			<motion.div
 				ref={ref}
-				role="alertdialog"
+				role={children ? "dialog" : "alertdialog"}
 				tabIndex={-1}
 				aria-modal
 				aria-labelledby={titleId}
 				aria-describedby={textId}
-				className={styles["popup__card"]}
+				className={clsx(
+					styles["popup__card"],
+					{
+						[styles["popup__card--wide"]]: children
+					}
+				)}
 				variants={popupCardAnimated}
 			>
 				<h2
@@ -58,6 +65,7 @@ export const PopupWidget = ({ title, text, actions, onClose }: PopupWidgetProps)
 				>
 					{text}
 				</p>
+				{children}
 				<div className={styles["popup__actions"]}>{actions}</div>
 			</motion.div>
 		</motion.div>,

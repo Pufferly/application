@@ -435,5 +435,35 @@
 			"loader": "No instances with the {{loader}} loader.",
 			"show-all": "Show all"
 		}
+	},
+	"instance-create": {
+		"title": "New instance",
+		"text": "You can change everything later.",
+		"name": "Name",
+		"loader": "Loader",
+		"minecraft-version": "Minecraft version",
+		"loader-version": "Loader version",
+		"version-of": "{{loader}} version",
+		"recommended": "{{version}} · recommended",
+		"vanilla": "Vanilla runs without a loader",
+		"loading": "Loading the list of versions",
+		"no-name": "Enter a name",
+		"no-versions": "No list of versions",
+		"no-loader": "There is no {{loader}} for Minecraft {{version}}.",
+		"take": "Use {{version}}",
+		"minecraft-failed": "Could not load Minecraft versions. Check your connection.",
+		"loader-failed": "Could not load {{loader}} versions. Check your connection.",
+		"retry": "Try again",
+		"not-saved": "Could not save the instance. Check that the disk has free space.",
+		"cancel": "Cancel",
+		"create": "Create"
+	},
+	"icon-picker": {
+		"label": "Instance icon",
+		"search": "Search icons",
+		"clear": "Clear search",
+		"loading": "Loading icons. The first time may take a minute.",
+		"failed": "Icons did not load. Check your connection.",
+		"nothing": "Nothing found"
 	}
 }

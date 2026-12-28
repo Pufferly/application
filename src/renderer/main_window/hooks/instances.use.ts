@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { instancesApi } from "@/api/instances.api";
 import { Instance } from "@/renderer/main_window/interfaces/instance.interface";
 
-export const useInstances = (): Instance[] | null => {
+export const useInstances = () => {
 	const [instances, setInstances] = useState<Instance[] | null>(null);
 
 	useEffect(() => {
@@ -17,5 +17,7 @@ export const useInstances = (): Instance[] | null => {
 		}
 	}, []);
 
-	return instances;
+	const add = useCallback((instance: Instance) => setInstances(known => [instance, ...known ?? []]), []);
+
+	return { instances, add }
 }

@@ -5,7 +5,7 @@ import { noticeAnimated } from "@/renderer/main_window/animated/notice.animated"
 import { Notice } from "@/renderer/main_window/interfaces/notice.interface";
 import styles from "@/renderer/main_window/widget/notice/notice.module.scss";
 
-export const NoticeWidget = ({ text, kind }: Notice) => {
+export const NoticeWidget = ({ text, kind, action }: Notice) => {
 	const Icon = kind === "success" ? TickCircleIcon : InfoCircleIcon;
 
 	return (
@@ -30,7 +30,18 @@ export const NoticeWidget = ({ text, kind }: Notice) => {
 									size={20}
 									className={styles["notice__icon"]}
 								/>
-								<p className={styles["notice__text"]}>{text}</p>
+								<p className={styles["notice__text"]}>
+									{text}
+									{action && (
+										<button
+											type="button"
+											className={styles["notice__action"]}
+											onClick={action.onPress}
+										>
+											{action.text}
+										</button>
+									)}
+								</p>
 							</div>
 						</div>
 					</motion.div>

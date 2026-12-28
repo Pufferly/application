@@ -7,10 +7,11 @@ interface InputSearchWidgetProps {
 	value: string;
 	label: string;
 	clearLabel: string;
+	isAutoFocused?: boolean;
 	onChange: (value: string) => void;
 }
 
-export const InputSearchWidget = ({ value, label, clearLabel, onChange }: InputSearchWidgetProps) => {
+export const InputSearchWidget = ({ value, label, clearLabel, isAutoFocused = false, onChange }: InputSearchWidgetProps) => {
 	const ref = useRef<HTMLInputElement>(null);
 
 	const clear = () => {
@@ -32,6 +33,7 @@ export const InputSearchWidget = ({ value, label, clearLabel, onChange }: InputS
 				placeholder={label}
 				aria-label={label}
 				autoComplete="off"
+				autoFocus={isAutoFocused}
 				spellCheck={false}
 				className={styles["input-search__input"]}
 				onChange={event => onChange(event.target.value)}

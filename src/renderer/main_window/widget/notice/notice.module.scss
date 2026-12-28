@@ -44,4 +44,17 @@
 		line-height: 20px;
 		overflow-wrap: anywhere;
 	}
+
+	&__action {
+		margin-left: var(--spacing-small);
+		padding: 0;
+		border: 0;
+		font-size: inherit;
+		font-weight: 600;
+		line-height: inherit;
+		color: inherit;
+		text-decoration: underline;
+		background: none;
+		cursor: pointer;
+	}
 }

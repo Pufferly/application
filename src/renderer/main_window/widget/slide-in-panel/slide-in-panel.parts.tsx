@@ -3,9 +3,9 @@ import { motion } from "framer-motion";
 import { ComponentType, PropsWithChildren, ReactNode, useId, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { slideInBackdropAnimated, slideInPanelAnimated } from "@/renderer/main_window/animated/slide-in-panel.animated";
-import { useEscape } from "@/renderer/main_window/hooks/escape.use";
 import { useFocusTrap } from "@/renderer/main_window/hooks/focus-trap.use";
 import styles from "@/renderer/main_window/widget/slide-in-panel/slide-in-panel.module.scss";
+import { useEscape } from "@/shared/hooks/escape.use";
 
 export type SlideInPanelProps = PropsWithChildren<{
 	title: string;

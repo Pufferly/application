@@ -2,7 +2,7 @@ import clsx from "clsx";
 import { useTranslation } from "react-i18next";
 import { SearchIcon } from "@/assets/icons/custom";
 import { BoxIcon, CategoryIcon, PlusIcon } from "@/assets/icons/iconly/bold";
-import { LOADER_NAMES, LOADERS } from "@/renderer/main_window/constants/loader.constant";
+import { LOADER_CHIPS, LOADER_NAMES } from "@/renderer/main_window/constants/loader.constant";
 import { Instance, LoaderFilter } from "@/renderer/main_window/interfaces/instance.interface";
 import styles from "@/renderer/main_window/routes/instances/instances.module.scss";
 import { EmptyStateWidget } from "@/renderer/main_window/widget/empty-state/empty-state.widget";
@@ -13,7 +13,13 @@ import { ButtonWidget, InputSearchWidget } from "@/shared/widget";
 const CARD_DELAY = 0.03;
 const LAST_DELAYED_CARD = 10;
 
-const Tools = ({ query, onSearch }: { query: string; onSearch: (query: string) => void }) => {
+interface ToolsProps {
+	query: string;
+	onSearch: (query: string) => void;
+	onCreate: () => void;
+}
+
+const Tools = ({ query, onSearch, onCreate }: ToolsProps) => {
 	const { t } = useTranslation();
 
 	return (
@@ -32,7 +38,7 @@ const Tools = ({ query, onSearch }: { query: string; onSearch: (query: string) =
 				size="medium"
 				icon={PlusIcon}
 				borderRadius="12px"
-				disabledReason={t("auth.soon")}
+				onPress={onCreate}
 			/>
 		</div>
 	);
@@ -46,10 +52,7 @@ const Filters = ({ loader, onSelect }: { loader: LoaderFilter; onSelect: (loader
 	return (
 		<FilterChipsWidget<LoaderFilter>
 			label={t("instances.loader")}
-			chips={[
-				{ name: "all", text: t("instances.all") },
-				...LOADERS.map(name => ({ name, text: LOADER_NAMES[name], color: `var(--base-color-loader-${name})` }))
-			]}
+			chips={[{ name: "all", text: t("instances.all") }, ...LOADER_CHIPS]}
 			selected={loader}
 			onSelect={onSelect}
 		/>
@@ -90,7 +93,7 @@ const Card = ({ instance: { name, icon, loader, minecraftVersion }, index }: { i
 
 Card.displayName = "Instances.Card";
 
-const Empty = () => {
+const Empty = ({ onCreate }: { onCreate: () => void }) => {
 	const { t } = useTranslation();
 
 	return (
@@ -105,7 +108,7 @@ const Empty = () => {
 					variant="primary"
 					icon={PlusIcon}
 					borderRadius="12px"
-					disabledReason={t("auth.soon")}
+					onPress={onCreate}
 				/>
 				<ButtonWidget
 					text={t("instances.catalog")}

@@ -9,6 +9,7 @@ interface ButtonWidgetProps {
 	text: string;
 	variant: "primary" | "secondary" | "danger";
 	type?: "button" | "submit";
+	form?: string;
 	size?: "small" | "medium" | "large";
 	icon?: ComponentType<{ size?: number }>;
 	borderRadius?: "12px" | "40px";
@@ -20,12 +21,13 @@ interface ButtonWidgetProps {
 }
 
 export const ButtonWidget = ({
-	text, variant, type = "button", size = "small", icon: Icon, borderRadius = "40px", isWide = false, isDisabled = false, disabledReason, isLoading = false, onPress
+	text, variant, type = "button", form, size = "small", icon: Icon, borderRadius = "40px", isWide = false, isDisabled = false, disabledReason, isLoading = false, onPress
 }: ButtonWidgetProps) => {
 	const isOff = isDisabled || disabledReason !== undefined;
 	const button = (
 		<button
 			type={isOff ? "button" : type}
+			form={form}
 			className={clsx(
 				styles["button-link"],
 				styles[`button-link--${isOff ? "disabled" : variant}`],

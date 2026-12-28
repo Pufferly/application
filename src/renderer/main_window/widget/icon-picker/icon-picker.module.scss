@@ -1,0 +1,120 @@
+@use "@/assets/styles/mixins" as *;
+
+.icon-picker {
+	position: relative;
+	flex-shrink: 0;
+
+	&__trigger {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 48px;
+		height: 48px;
+		padding: 0;
+		border: 1px solid var(--base-color-border-faint);
+		border-radius: var(--border-radius-12px);
+		background-color: var(--base-color-bg-tertiary);
+		cursor: pointer;
+		transition: background-color var(--ease-out-strong-02s), transform var(--ease-out-strong-02s);
+
+		&:hover,
+		&--open {
+			background-color: var(--base-color-bg-tertiary-hover);
+		}
+
+		&:active {
+			transform: scale(0.96);
+		}
+
+		&:focus-visible {
+			border-radius: var(--border-radius-12px);
+		}
+	}
+
+	&__menu {
+		position: absolute;
+		top: calc(100% + var(--spacing-small));
+		left: 0;
+		z-index: 2;
+		display: flex;
+		flex-direction: column;
+		gap: var(--spacing-small);
+		width: 284px;
+		padding: var(--spacing-medium);
+		border: 1px solid var(--base-color-border-light);
+		border-radius: var(--border-radius-12px);
+		background-color: var(--base-color-bg-tertiary);
+		box-shadow: var(--base-shadow-dropdown);
+		transform-origin: top left;
+		outline: none;
+
+		&--up {
+			top: auto;
+			bottom: calc(100% + var(--spacing-small));
+			transform-origin: bottom left;
+		}
+	}
+
+	&__grid {
+		@include scrollbar(4px);
+		overflow: hidden scroll;
+	}
+
+	&__cells {
+		position: relative;
+		margin: 0 4px;
+	}
+
+	&__place {
+		position: absolute;
+		margin-top: 5px;
+	}
+
+	&__cell {
+		display: block;
+		width: 32px;
+		height: 32px;
+		padding: 0;
+		border: 0;
+		border-radius: var(--border-radius-8px);
+		background-color: transparent;
+		cursor: pointer;
+		transition: background-color var(--ease-out-strong-02s);
+
+		&:hover {
+			background-color: var(--base-color-bg-tertiary-hover);
+		}
+
+		&:focus-visible {
+			border-radius: var(--border-radius-8px);
+		}
+
+		&--selected:not(:focus-visible) {
+			box-shadow: 0 0 0 2px var(--base-color-accent);
+		}
+	}
+
+	&__message {
+		display: flex;
+		flex-direction: column;
+		gap: var(--spacing-small);
+		align-items: center;
+		justify-content: center;
+		font-size: 14px;
+		line-height: 20px;
+		color: var(--base-color-text-secondary);
+		text-align: center;
+		text-wrap: balance;
+	}
+
+	&__retry {
+		padding: 0;
+		border: 0;
+		font-size: inherit;
+		font-weight: 600;
+		line-height: inherit;
+		color: var(--base-color-accent-light);
+		background: none;
+		cursor: pointer;
+	}
+}

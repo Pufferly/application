@@ -17,6 +17,10 @@
 		background-color: var(--base-color-bg-secondary);
 		box-shadow: var(--base-shadow-popup);
 
+		&--wide {
+			max-width: 580px;
+		}
+
 		&:focus-visible {
 			outline: none;
 			box-shadow: var(--base-shadow-popup);
