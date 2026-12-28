@@ -35,8 +35,9 @@ struct XboxRefusal {
 }
 
 #[derive(Deserialize)]
-struct MinecraftToken {
-    access_token: String
+pub struct MinecraftToken {
+    pub access_token: String,
+    pub expires_in: u64
 }
 
 #[derive(Deserialize)]
@@ -47,7 +48,7 @@ struct Skin {
 
 #[derive(Deserialize)]
 pub struct Player {
-    id: String,
+    pub id: String,
     pub name: String,
     #[serde(default)]
     skins: Vec<Skin>
@@ -74,7 +75,7 @@ fn post(url: &str, body: Value) -> RequestBuilder {
     CLIENT.post(address(url)).header("Accept", "application/json").json(&body)
 }
 
-pub async fn sign_in(microsoft_token: &str) -> Result<String, ApiError> {
+pub async fn sign_in(microsoft_token: &str) -> Result<MinecraftToken, ApiError> {
     let ticket = format!("d={microsoft_token}");
     let request = post(XBOX_URL, json!({
         "Properties": { "AuthMethod": "RPS", "SiteName": "user.auth.xboxlive.com", "RpsTicket": ticket },
@@ -99,7 +100,7 @@ pub async fn sign_in(microsoft_token: &str) -> Result<String, ApiError> {
     if response.status() == StatusCode::FORBIDDEN {
         return Err(ApiError::local("microsoft-unavailable"));
     }
-    Ok(read::<MinecraftToken>(response).await?.access_token)
+    read(response).await
 }
 
 pub async fn player(token: &str) -> Result<Player, ApiError> {

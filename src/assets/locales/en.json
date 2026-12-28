@@ -458,6 +458,8 @@
 			"download-failed": "A game file didn't download. Press “Play” again, the download will continue.",
 			"version-unavailable": "Mojang doesn't provide this Minecraft version. Try later or choose another one.",
 			"java-unavailable": "There is no Java for this Minecraft version on your system.",
+			"microsoft-sign-in": "Microsoft asks you to sign in again. Sign out and sign in with Microsoft once more.",
+			"minecraft-not-owned": "This Microsoft account doesn't have Minecraft: Java Edition.",
 			"not-saved": "Couldn't save the game files. Check that there is free disk space.",
 			"not-started": "Couldn't start the game. Try again.",
 			"crashed": "The game closed with an error."

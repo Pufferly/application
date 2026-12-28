@@ -7,6 +7,8 @@ pub enum Failure {
     DownloadFailed,
     VersionUnavailable,
     JavaUnavailable,
+    MicrosoftSignIn,
+    MinecraftNotOwned,
     NotSaved,
     NotStarted,
     Crashed

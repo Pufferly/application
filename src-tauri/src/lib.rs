@@ -15,6 +15,7 @@ use backend::account::Account;
 use backend::content::news_reads::NewsReads;
 use backend::live::Live;
 use game::activities::Activities;
+use microsoft::session::Sessions;
 use microsoft::sign_in::Microsoft;
 use tauri::Manager;
 use tauri::webview::PageLoadEvent;
@@ -32,6 +33,7 @@ pub fn run() {
         .manage(Live::default())
         .manage(Account::default())
         .manage(Microsoft::default())
+        .manage(Sessions::default())
         .manage(NewsReads::default())
         .manage(Activities::default())
         .invoke_handler(commands::handler::handler!())

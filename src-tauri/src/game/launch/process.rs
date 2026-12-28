@@ -13,6 +13,7 @@ use tokio::time::{Instant, sleep};
 use uuid::Uuid;
 
 pub const LOG_FILE: &str = "pufferly-launch.log";
+const GAME_LOG_FILE: &str = "latest.log";
 const WINDOW_MARKS: [&str; 2] = ["Backend library: LWJGL", "LWJGL Version:"];
 const OLD_CLOSE_MARK: &str = "Someone is closing me!";
 const LOOK_STEP: Duration = Duration::from_millis(300);
@@ -25,6 +26,16 @@ const FOREIGN_SETTINGS: [&str; 4] = ["JAVA_TOOL_OPTIONS", "_JAVA_OPTIONS", "JDK_
 
 pub fn logs_of(instance: &Path) -> PathBuf {
     instance.join("logs")
+}
+
+pub fn hide_in_logs(instance: &Path, secret: &str) {
+    for name in [LOG_FILE, GAME_LOG_FILE] {
+        let log = logs_of(instance).join(name);
+        let Ok(content) = fs::read(&log) else { continue };
+        if content.windows(secret.len()).any(|part| part == secret.as_bytes()) {
+            let _ = fs::write(&log, String::from_utf8_lossy(&content).replace(secret, "***"));
+        }
+    }
 }
 
 fn is_window_open(log: &Path) -> bool {
@@ -107,6 +118,20 @@ mod tests {
         fs::write(&log, "[INFO] LWJGL Version: 2.9.0\r\nSomeone is closing me!\r\n").unwrap();
         assert!(was_closed_by_player(&log));
         fs::remove_file(log).unwrap();
+    }
+
+    #[test]
+    fn the_token_does_not_stay_in_the_logs() {
+        let instance = std::env::temp_dir().join(format!("pufferly-{}", Uuid::new_v4()));
+        fs::create_dir_all(logs_of(&instance)).unwrap();
+        for name in [LOG_FILE, GAME_LOG_FILE] {
+            fs::write(logs_of(&instance).join(name), "(Session ID is token:key:1)").unwrap();
+        }
+        hide_in_logs(&instance, "key");
+        for name in [LOG_FILE, GAME_LOG_FILE] {
+            assert_eq!(fs::read_to_string(logs_of(&instance).join(name)).unwrap(), "(Session ID is token:***:1)");
+        }
+        fs::remove_dir_all(instance).unwrap();
     }
 
     #[test]

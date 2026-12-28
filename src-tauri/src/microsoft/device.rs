@@ -52,6 +52,11 @@ pub async fn request() -> Result<DeviceCode, ApiError> {
     read(send(CLIENT.post(address(CODE_URL)).form(&form)).await?).await
 }
 
+pub async fn refresh(refresh_token: &str) -> Result<Tokens, ApiError> {
+    let form = [("grant_type", "refresh_token"), ("client_id", CLIENT_ID), ("scope", SCOPE), ("refresh_token", refresh_token)];
+    read(send(CLIENT.post(address(TOKEN_URL)).form(&form)).await?).await
+}
+
 pub async fn wait(device: &DeviceCode) -> Result<Tokens, ApiError> {
     let form = [("grant_type", GRANT_TYPE), ("client_id", CLIENT_ID), ("device_code", &device.device_code)];
     let deadline = Instant::now() + Duration::from_secs(device.expires_in);

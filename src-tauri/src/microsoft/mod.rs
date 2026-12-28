@@ -1,5 +1,6 @@
 mod device;
 mod minecraft;
+pub mod session;
 pub mod sign_in;
 pub mod skin;
 

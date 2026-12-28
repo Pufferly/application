@@ -1,11 +1,13 @@
 use crate::application::storage::player::profile::Profile;
+use crate::microsoft::session::Session;
 use md5::{Digest, Md5};
 use uuid::{Builder, Uuid};
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Player {
     pub name: String,
-    pub id: String
+    pub id: String,
+    pub token: Option<String>
 }
 
 fn offline_id(name: &str) -> Uuid {
@@ -15,11 +17,23 @@ fn offline_id(name: &str) -> Uuid {
 impl Player {
     pub fn of(profile: Profile) -> Option<Self> {
         if let Some((name, id)) = profile.minecraft_name.zip(profile.minecraft_uuid) {
-            return Some(Self { name, id: id.replace("-", "") });
+            return Some(Self { name, id: id.replace("-", ""), token: None });
         }
         let name = profile.nickname?;
         let id = offline_id(&name).simple().to_string();
-        Some(Self { name, id })
+        Some(Self { name, id, token: None })
+    }
+
+    pub fn online(session: Session) -> Self {
+        Self { name: session.name, id: session.id, token: Some(session.token) }
+    }
+
+    pub fn access_token(&self) -> String {
+        self.token.clone().unwrap_or_else(|| "0".into())
+    }
+
+    pub fn old_session(&self) -> String {
+        self.token.as_ref().map_or_else(|| "0".into(), |token| format!("token:{token}:{}", self.id))
     }
 }
 

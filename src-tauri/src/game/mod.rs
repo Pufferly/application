@@ -5,10 +5,12 @@ mod install;
 mod launch;
 
 use crate::application::storage::launcher::settings::{AfterLaunch, SETTINGS, most_ram_mb};
+use crate::application::storage::player::profile::Profile;
 use crate::application::ui::windows;
 use crate::backend::account::Account;
 use crate::backend::api::ApiError;
 use crate::instances::{self, Instance};
+use crate::microsoft::session;
 use crate::minecraft::loaders::Loader;
 use activities::{Activities, Activity};
 use failure::Failure;
@@ -24,7 +26,26 @@ use tauri_plugin_opener::OpenerExt;
 use tokio::sync::Notify;
 use uuid::Uuid;
 
-async fn play(app: &AppHandle, folders: &Folders, instance: &Instance, player: &Player, stop: &Notify) -> Result<(), Failure> {
+fn microsoft_failure(error: &ApiError) -> Option<Failure> {
+    match error.code.as_str() {
+        "minecraft-not-owned" => Some(Failure::MinecraftNotOwned),
+        "microsoft-rejected" => Some(Failure::MicrosoftSignIn),
+        code if code.starts_with("xbox-") => Some(Failure::MicrosoftSignIn),
+        _ => None
+    }
+}
+
+async fn player_of(app: &AppHandle, profile: &Profile) -> Result<Player, Failure> {
+    let offline = || Player::of(profile.clone()).ok_or(Failure::NotStarted);
+    let Some(uuid) = &profile.minecraft_uuid else { return offline() };
+    match session::open(app, uuid).await {
+        Ok(Some(session)) => Ok(Player::online(session)),
+        Ok(None) => offline(),
+        Err(error) => microsoft_failure(&error).map_or_else(offline, Err)
+    }
+}
+
+async fn play(app: &AppHandle, folders: &Folders, instance: &Instance, profile: &Profile, stop: &Notify) -> Result<(), Failure> {
     let id = instance.id;
     let game_dir = folders.instance(id);
     let installing = async {
@@ -33,15 +54,20 @@ async fn play(app: &AppHandle, folders: &Folders, instance: &Instance, player: &
         let show = |done, total| activities::change(app, id, Activity::Downloading { done, total });
         install(folders, &instance.minecraft_version, game_dir.clone(), show).await
     };
-    let installed = tokio::select! {
-        installed = installing => installed?,
+    let preparing = async { tokio::try_join!(installing, player_of(app, profile)) };
+    let (installed, player) = tokio::select! {
+        prepared = preparing => prepared?,
         () = stop.notified() => return Ok(())
     };
     activities::change(app, id, Activity::Launching);
     let settings = SETTINGS.read(app).unwrap_or_default().checked(most_ram_mb());
-    let arguments = arguments_of(folders, instance, &installed, player, &settings);
+    let arguments = arguments_of(folders, instance, &installed, &player, &settings);
     let step_aside = || windows::step_aside(app, settings.after_launch == AfterLaunch::Close);
-    process::run(app, id, &installed.java, &arguments, &game_dir, stop, step_aside).await
+    let result = process::run(app, id, &installed.java, &arguments, &game_dir, stop, step_aside).await;
+    if let Some(token) = &player.token {
+        process::hide_in_logs(&game_dir, token);
+    }
+    result
 }
 
 #[tauri::command(async)]
@@ -49,13 +75,12 @@ pub fn play_game(app: AppHandle, account: State<'_, Account>, activities: State<
     let profile = account.profile().ok_or_else(|| ApiError::local("unauthorized"))?;
     let instance = instances::find(&app, &profile.id, id).filter(|instance| instance.loader == Loader::Vanilla);
     let instance = instance.ok_or_else(|| ApiError::local("not-found"))?;
-    let player = Player::of(profile).ok_or_else(|| ApiError::local("unauthorized"))?;
     let folders = Folders::of(&app).ok_or_else(|| ApiError::local("not-saved"))?;
     let Some(stop) = activities.begin(id) else { return Ok(()) };
     activities::show(&app);
     let app = app.clone();
     async_runtime::spawn(async move {
-        let result = play(&app, &folders, &instance, &player, &stop).await;
+        let result = play(&app, &folders, &instance, &profile, &stop).await;
         let activities = app.state::<Activities>();
         activities.end(id, result);
         activities::show(&app);
@@ -81,4 +106,19 @@ pub fn open_game_logs(app: AppHandle, id: Uuid) -> Result<(), ApiError> {
     let logs = Folders::of(&app).map(|folders| process::logs_of(&folders.instance(id))).ok_or_else(|| ApiError::local("not-found"))?;
     fs::create_dir_all(&logs).map_err(|_| ApiError::local("not-saved"))?;
     app.opener().open_path(logs.to_string_lossy(), None::<&str>).map_err(|_| ApiError::local("not-found"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_a_refusal_stops_the_game_and_a_lost_connection_does_not() {
+        let failure = |code| microsoft_failure(&ApiError::local(code));
+        assert_eq!(failure("microsoft-rejected"), Some(Failure::MicrosoftSignIn));
+        assert_eq!(failure("xbox-child"), Some(Failure::MicrosoftSignIn));
+        assert_eq!(failure("minecraft-not-owned"), Some(Failure::MinecraftNotOwned));
+        assert_eq!(failure("no-connection"), None);
+        assert_eq!(failure("microsoft-down"), None);
+    }
 }

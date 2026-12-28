@@ -458,6 +458,8 @@
 			"download-failed": "Файл гри не завантажився. Натисніть «Грати» ще раз, завантаження продовжиться.",
 			"version-unavailable": "Mojang не віддає цю версію Minecraft. Спробуйте пізніше або виберіть іншу.",
 			"java-unavailable": "Для цієї версії Minecraft немає Java під вашу систему.",
+			"microsoft-sign-in": "Microsoft просить увійти знову. Вийдіть з акаунта й увійдіть через Microsoft ще раз.",
+			"minecraft-not-owned": "У цього акаунта Microsoft немає Minecraft: Java Edition.",
 			"not-saved": "Не вдалося зберегти файли гри. Перевірте, чи є місце на диску.",
 			"not-started": "Не вдалося запустити гру. Спробуйте ще раз.",
 			"crashed": "Гра закрилася з помилкою."

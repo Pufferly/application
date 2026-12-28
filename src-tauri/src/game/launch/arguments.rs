@@ -76,8 +76,8 @@ impl Launch<'_> {
             ("launcher_version", env!("CARGO_PKG_VERSION").into()),
             ("auth_player_name", self.player.name.clone()),
             ("auth_uuid", self.player.id.clone()),
-            ("auth_access_token", "0".into()),
-            ("auth_session", "0".into()),
+            ("auth_access_token", self.player.access_token()),
+            ("auth_session", self.player.old_session()),
             ("user_type", "msa".into()),
             ("user_properties", "{}".into()),
             ("version_name", self.version.into()),
@@ -137,18 +137,22 @@ mod tests {
     use super::*;
     use serde_json::{Value, json};
 
-    fn arguments(version: Value, size: Option<(u64, u64)>) -> Vec<String> {
+    fn arguments_for(token: Option<&str>, version: Value, size: Option<(u64, u64)>) -> Vec<String> {
         let source = json!({ "id": "19", "url": "", "sha1": "", "size": 1 });
         let mut details = json!({ "type": "release", "mainClass": "Main", "assetIndex": source, "downloads": { "client": source } });
         details.as_object_mut().unwrap().extend(version.as_object().unwrap().clone());
         let details = serde_json::from_value(details).unwrap();
-        let player = Player { name: "builder".into(), id: "1".into() };
+        let player = Player { name: "builder".into(), id: "1".into(), token: token.map(Into::into) };
         let path = Path::new("x");
         let launch = Launch {
             details: &details, version: "1.21.4", player: &player, classpath: vec!["a".into(), "b".into()], client: path, natives: path,
             libraries: path, assets: path, game_assets: path, instance: path, log_settings: None, ram_mb: 2048, size
         };
         launch.arguments()
+    }
+
+    fn arguments(version: Value, size: Option<(u64, u64)>) -> Vec<String> {
+        arguments_for(None, version, size)
     }
 
     fn after_main(arguments: &[String]) -> Vec<&str> {
@@ -174,6 +178,13 @@ mod tests {
         let old = arguments(version, Some((1280, 720)));
         assert_eq!(after_main(&old), ["builder", "0", "--unknown", "", "--width", "1280", "--height", "720"]);
         assert!(old.contains(&"-Djava.library.path=x".into()));
+    }
+
+    #[test]
+    fn a_microsoft_player_enters_with_the_token() {
+        let version = json!({ "minecraftArguments": "${auth_access_token} ${auth_session}" });
+        assert_eq!(after_main(&arguments_for(Some("key"), version.clone(), None))[..2], ["key", "token:key:1"]);
+        assert_eq!(after_main(&arguments(version, None))[..2], ["0", "0"]);
     }
 
     #[test]

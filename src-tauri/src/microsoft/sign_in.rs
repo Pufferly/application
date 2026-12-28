@@ -107,7 +107,7 @@ async fn enter(app: &AppHandle, token: String, tokens: Tokens) -> Result<(), Api
 }
 
 async fn prove(tokens: &Tokens) -> Result<(minecraft::Player, Check), ApiError> {
-    let token = minecraft::sign_in(&tokens.access_token).await?;
+    let token = minecraft::sign_in(&tokens.access_token).await?.access_token;
     let player = minecraft::player(&token).await.map_err(|mut error| {
         error.details.extend(tokens.email().map(|email| ("email".into(), email.into())));
         error
