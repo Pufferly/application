@@ -39,10 +39,10 @@ $low-window: 660px;
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		width: 42px;
-		height: 42px;
+		width: 40px;
+		height: 40px;
 		border: 1px solid var(--base-color-border-faint);
-		border-radius: var(--border-radius-round);
+		border-radius: var(--border-radius-12px);
 		background-color: rgba(var(--base-color-text-primary-rgb), 0.1);
 		cursor: pointer;
 		transition: background-color var(--ease-out-02s), transform var(--ease-out-strong-02s);
@@ -56,7 +56,7 @@ $low-window: 660px;
 		}
 
 		&:focus-visible {
-			border-radius: var(--border-radius-round);
+			border-radius: var(--border-radius-12px);
 		}
 	}
 
@@ -81,7 +81,7 @@ $low-window: 660px;
 	&__title {
 		font-size: 20px;
 		font-weight: 600;
-		line-height: 26px;
+		line-height: 28px;
 	}
 
 	&__text {

@@ -12,6 +12,7 @@ $cover-mask: linear-gradient(to top, rgba(0, 0, 0, 0.03) 0%, rgba(0, 0, 0, 0.22)
 		gap: var(--spacing-large);
 		align-items: center;
 		justify-content: space-between;
+		min-height: 40px;
 	}
 
 	&__title {
@@ -20,7 +21,7 @@ $cover-mask: linear-gradient(to top, rgba(0, 0, 0, 0.03) 0%, rgba(0, 0, 0, 0.22)
 		align-items: baseline;
 		font-size: 24px;
 		font-weight: 700;
-		line-height: 36px;
+		line-height: 32px;
 		white-space: nowrap;
 	}
 
@@ -38,7 +39,6 @@ $cover-mask: linear-gradient(to top, rgba(0, 0, 0, 0.03) 0%, rgba(0, 0, 0, 0.22)
 		align-items: center;
 		justify-content: flex-end;
 		min-width: 0;
-		margin: -6px 0;
 	}
 
 	&__search {

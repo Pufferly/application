@@ -45,7 +45,7 @@
 
 	&__title {
 		font-size: 24px;
-		font-weight: 600;
+		font-weight: 700;
 		line-height: 32px;
 	}
 
@@ -53,8 +53,8 @@
 		display: grid;
 		flex-shrink: 0;
 		place-items: center;
-		width: 48px;
-		height: 48px;
+		width: 40px;
+		height: 40px;
 		border: 0;
 		border-radius: var(--border-radius-12px);
 		color: var(--base-color-text-primary);

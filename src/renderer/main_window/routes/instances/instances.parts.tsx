@@ -36,9 +36,7 @@ const Tools = ({ query, onSearch, onCreate }: ToolsProps) => {
 			<ButtonWidget
 				text={t("instances.create")}
 				variant="primary"
-				size="medium"
 				icon={PlusIcon}
-				borderRadius="12px"
 				onPress={onCreate}
 			/>
 		</div>
@@ -120,14 +118,12 @@ const Empty = ({ onCreate }: { onCreate: () => void }) => {
 					text={t("instances.create")}
 					variant="primary"
 					icon={PlusIcon}
-					borderRadius="12px"
 					onPress={onCreate}
 				/>
 				<ButtonWidget
 					text={t("instances.catalog")}
 					variant="secondary"
 					icon={BoxIcon}
-					borderRadius="12px"
 					disabledReason={t("auth.soon")}
 				/>
 			</div>
@@ -149,7 +145,6 @@ const NothingFound = ({ text, onReset }: { text: string; onReset: () => void }) 
 			<ButtonWidget
 				text={t("instances.nothing.show-all")}
 				variant="secondary"
-				borderRadius="12px"
 				onPress={onReset}
 			/>
 		</EmptyStateWidget>

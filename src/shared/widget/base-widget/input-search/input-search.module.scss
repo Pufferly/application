@@ -2,7 +2,7 @@
 	display: flex;
 	align-items: center;
 	gap: var(--spacing-small);
-	height: 48px;
+	height: 40px;
 	padding: 0 var(--spacing-small) 0 var(--spacing-medium);
 	border: 1px solid var(--base-color-border-faint);
 	border-radius: var(--border-radius-12px);
@@ -32,7 +32,7 @@
 		height: 100%;
 		padding: 0;
 		border: 0;
-		font-size: 16px;
+		font-size: 14px;
 		line-height: 20px;
 		background-color: transparent;
 

@@ -58,7 +58,6 @@ const Cover = ({ form: { name, loader, cover } }: FormProps) => {
 				text={t(cover.image ? "instance-create.cover-change" : "instance-create.cover")}
 				variant="secondary"
 				icon={UploadIcon}
-				borderRadius="12px"
 				isLoading={cover.isPreparing}
 				onPress={() => inputRef.current?.click()}
 			/>

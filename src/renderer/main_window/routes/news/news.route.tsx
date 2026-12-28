@@ -53,22 +53,20 @@ export const NewsRoute = () => {
 					<h1 className={styles["news__title"]}>
 						<WholePixelText>{t("news.title")}</WholePixelText>
 					</h1>
-					<News.Filters
-						filter={filter}
-						onSelect={showKind}
-					/>
 					{isKnown && (
-						<div className={styles["news__read-all"]}>
-							<ButtonWidget
-								text={t("news.read-all")}
-								variant="secondary"
-								icon={TickCircleIcon}
-								disabledReason={unread.length === 0 ? t("news.all-read") : undefined}
-								onPress={() => markRead(unread)}
-							/>
-						</div>
+						<ButtonWidget
+							text={t("news.read-all")}
+							variant="secondary"
+							icon={TickCircleIcon}
+							disabledReason={unread.length === 0 ? t("news.all-read") : undefined}
+							onPress={() => markRead(unread)}
+						/>
 					)}
 				</header>
+				<News.Filters
+					filter={filter}
+					onSelect={showKind}
+				/>
 				<News.Saved reason={news.length > 0 ? offlineReason : undefined} />
 				<News.Notice
 					notice={notice}

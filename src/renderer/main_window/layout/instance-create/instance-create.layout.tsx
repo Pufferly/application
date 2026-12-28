@@ -41,7 +41,6 @@ export const InstanceCreateLayout = ({ onCreated, onClose }: InstanceCreateLayou
 					<ButtonWidget
 						text={t("instance-create.cancel")}
 						variant="secondary"
-						borderRadius="12px"
 						onPress={close}
 					/>
 					<ButtonWidget
@@ -50,7 +49,6 @@ export const InstanceCreateLayout = ({ onCreated, onClose }: InstanceCreateLayou
 						type="submit"
 						form={formId}
 						icon={PlusIcon}
-						borderRadius="12px"
 						disabledReason={form.disabledReason}
 						isLoading={form.isCreating}
 					/>

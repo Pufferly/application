@@ -350,14 +350,12 @@ const Overlays = ({ panel: { menu, confirm, closeMenu, closeConfirm, setConfirm,
 								<ButtonWidget
 									variant="secondary"
 									text={t("friends.cancel")}
-									borderRadius="12px"
 									onPress={closeConfirm}
 								/>
 								<ButtonWidget
 									variant="danger"
 									text={t(`friends.menu.${confirm.change}`)}
 									icon={confirm.change === "block" ? LockIcon : undefined}
-									borderRadius="12px"
 									onPress={agree}
 								/>
 							</>
@@ -404,7 +402,6 @@ const Panel = ({ state, onClose }: { state: FriendsState; onClose: () => void })
 					<ButtonWidget
 						variant="secondary"
 						text={t("friends.retry")}
-						borderRadius="12px"
 						onPress={() => void panel.reload()}
 					/>
 				)}

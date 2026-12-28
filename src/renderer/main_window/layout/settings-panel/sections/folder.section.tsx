@@ -22,7 +22,6 @@ export const FolderSection = ({ folder }: { folder: string }) => {
 				<ButtonWidget
 					variant="secondary"
 					size="medium"
-					borderRadius="12px"
 					text={t("settings.folder.change")}
 					disabledReason={t("auth.soon")}
 				/>
@@ -30,7 +29,6 @@ export const FolderSection = ({ folder }: { folder: string }) => {
 			<ButtonWidget
 				variant="secondary"
 				size="medium"
-				borderRadius="12px"
 				text={t("settings.folder.clear-cache")}
 				isWide
 				disabledReason={t("auth.soon")}

@@ -62,7 +62,6 @@ export const WindowSection = ({ settings, onChange }: SettingsSectionProps) => {
 			<ButtonWidget
 				variant="secondary"
 				size="medium"
-				borderRadius="12px"
 				text={t("settings.window.reset")}
 				isWide
 				isDisabled={isUsual}
