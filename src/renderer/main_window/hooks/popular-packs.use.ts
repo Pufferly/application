@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
+import { useLocation } from "react-router";
 import { catalogApi } from "@/api/catalog.api";
 import { useLive } from "@/renderer/main_window/context/live.context";
 import { PopularPack, PopularPacks } from "@/renderer/main_window/interfaces/catalog.interface";
+import { packsAt, turnOf } from "@/renderer/main_window/utils/pack-turn.util";
 
 let loaded: PopularPacks | null = null;
 let pending: Promise<PopularPack[]> | null = null;
@@ -21,6 +23,8 @@ const load = () => {
 
 export const usePopularPacks = (): PopularPack[] | null => {
 	const { status } = useLive();
+	const { key } = useLocation();
+	const [turn] = useState(() => turnOf(key));
 	const [packs, setPacks] = useState(loaded?.packs ?? null);
 
 	useEffect(() => {
@@ -34,5 +38,5 @@ export const usePopularPacks = (): PopularPack[] | null => {
 		}
 	}, [status]);
 
-	return packs;
+	return packs && packsAt(packs, turn);
 }

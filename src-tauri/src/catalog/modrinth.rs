@@ -10,7 +10,7 @@ use tauri::AppHandle;
 const SEARCH_URL: &str = "https://api.modrinth.com/v2/search";
 pub const PACK_URL: &str = "https://modrinth.com/modpack/";
 const IMAGE_HOST: &str = "cdn.modrinth.com";
-const POPULAR_COUNT: &str = "3";
+const POPULAR_COUNT: &str = "12";
 const POPULAR_PACKS: Saved<Vec<Pack>> = Saved::file("popular-packs.json");
 const PAGE_SIZE: usize = 20;
 const LONGEST_TEXT: usize = 100;

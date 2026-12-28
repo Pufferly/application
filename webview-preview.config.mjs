@@ -42,7 +42,10 @@ const PACKS = {
 	packs: [
 		packOf("optimized", "Fabulously Optimized", "Beautiful graphics, speedy performance and familiar features in a simple package.", "Fabric", "26.4.1"),
 		packOf("cobblemon", "Cobblemon Official Modpack [Fabric]", "The official modpack of the Cobblemon mod, for Fabric!", "Fabric", "1.21.1"),
-		packOf("vanilla", "Vanilla Perfected", "A compilation of Vanilla Plus mods & packs to perfect the Minecraft experience.", "NeoForge", "26.3", true)
+		packOf("vanilla", "Vanilla Perfected", "A compilation of Vanilla Plus mods & packs to perfect the Minecraft experience.", "NeoForge", "26.3", true),
+		packOf("cobbleverse", "COBBLEVERSE", "A true Pokémon adventure.", "Fabric", "1.21.1"),
+		packOf("better-mc", "Better MC", "A proper Vanilla+ modpack.", "Forge", "1.20.1"),
+		packOf("sodium-plus", "Sodium Plus", "A client-side optimization modpack.", "Quilt", "26.3")
 	]
 }
 
