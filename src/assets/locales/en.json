@@ -556,6 +556,26 @@
 			"cancel": "Cancel",
 			"agree": "Delete"
 		},
+		"capes": {
+			"title": "Capes",
+			"own": "My capes",
+			"minecraft": "Minecraft capes",
+			"none": "No cape",
+			"card": "Cape {{number}}",
+			"empty": "Your Minecraft account has no capes yet. When it does, you will see them here.",
+			"failed": "The capes did not load",
+			"add": {
+				"label": "Add a cape",
+				"hint": "PNG, 64×32",
+				"full": "You can keep up to {{limit}} capes. Delete one you don’t need"
+			},
+			"delete": {
+				"label": "Delete the cape",
+				"worn": "Take the cape off first",
+				"title": "Delete the cape?",
+				"text": "It will disappear from your capes for good."
+			}
+		},
 		"list-failed": {
 			"title": "The skins did not load",
 			"text": "Try again a little later.",
@@ -569,7 +589,11 @@
 			"not-found": "This skin is already gone. Open the page again.",
 			"skin-broken": "You need a PNG file, 64×64 or 64×32, no larger than 1 MB.",
 			"skin-worn": "You are wearing this skin. Put on another one first.",
-			"skins-full": "“My skins” is full and there is nowhere to save your current skin. Delete one you don’t need and try again."
+			"skins-full": "“My skins” is full and there is nowhere to save your current skin. Delete one you don’t need and try again.",
+			"cape-broken": "You need a PNG file, 64×32, no larger than 1 MB.",
+			"cape-refused": "Minecraft did not accept the cape. Try again a little later.",
+			"cape-worn": "You are wearing this cape. Take it off first.",
+			"capes-full": "There is no room for more capes. Delete one you don’t need and try again."
 		}
 	},
 	"instances": {

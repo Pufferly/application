@@ -1,10 +1,9 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { skinsApi } from "@/api/skins.api";
 import { skinErrorText } from "@/renderer/main_window/utils/skins.util";
 import { useAsyncLoading } from "@/shared/hooks/async-loading.use";
 
-export const useSkinDelete = (onDeleted: (id: string) => void) => {
+export const useTextureDelete = (send: (id: string) => Promise<void>, onDeleted: (id: string) => void) => {
 	const { t, i18n } = useTranslation();
 	const [askedId, setAskedId] = useState<string | null>(null);
 	const [error, setError] = useState<string | null>(null);
@@ -23,7 +22,7 @@ export const useSkinDelete = (onDeleted: (id: string) => void) => {
 		if (!askedId) return;
 		setError(null);
 		try {
-			await load(() => skinsApi.remove(askedId));
+			await load(() => send(askedId));
 			setAskedId(null);
 			onDeleted(askedId);
 		} catch (reason) {

@@ -12,6 +12,7 @@ const XSTS_URL: &str = "https://xsts.auth.xboxlive.com/xsts/authorize";
 const SIGN_IN_URL: &str = "https://api.minecraftservices.com/authentication/login_with_xbox";
 const PROFILE_URL: &str = "https://api.minecraftservices.com/minecraft/profile";
 const SKINS_URL: &str = "https://api.minecraftservices.com/minecraft/profile/skins";
+const CAPE_URL: &str = "https://api.minecraftservices.com/minecraft/profile/capes/active";
 const JOIN_URL: &str = "https://sessionserver.mojang.com/session/minecraft/join";
 
 #[derive(Deserialize)]
@@ -56,7 +57,25 @@ pub struct Player {
     pub id: String,
     pub name: String,
     #[serde(default)]
-    skins: Vec<PlayerSkin>
+    skins: Vec<PlayerSkin>,
+    #[serde(default)]
+    capes: Vec<PlayerCape>
+}
+
+#[derive(Deserialize)]
+struct PlayerCape {
+    id: String,
+    state: String,
+    url: String,
+    alias: Option<String>
+}
+
+#[derive(Debug, PartialEq)]
+pub struct Cape {
+    pub id: String,
+    pub name: Option<String>,
+    pub url: String,
+    pub is_worn: bool
 }
 
 impl Player {
@@ -68,6 +87,13 @@ impl Player {
         let PlayerSkin { url, variant, .. } = self.active_skin()?;
         let model = if variant.eq_ignore_ascii_case(Model::Slim.name()) { Model::Slim } else { Model::Classic };
         Some(Skin { id: skin::id_of(url)?.into(), model: Some(model) })
+    }
+
+    pub fn capes(self) -> Vec<Cape> {
+        let shown = |cape: PlayerCape| {
+            Some(Cape { url: skin::safe_url(&cape.url)?, is_worn: cape.state == "ACTIVE", id: cape.id, name: cape.alias })
+        };
+        self.capes.into_iter().filter_map(shown).collect()
     }
 
     fn active_skin(&self) -> Option<&PlayerSkin> {
@@ -141,6 +167,15 @@ pub async fn wear_skin(token: &str, image: Vec<u8>, model: Model) -> Result<Opti
     Ok(response.json::<Player>().await.ok().and_then(|player| player.worn()))
 }
 
+pub async fn wear_cape(token: &str, id: Option<&str>) -> Result<(), ApiError> {
+    let request = match id {
+        Some(id) => CLIENT.put(address(CAPE_URL)).json(&json!({ "capeId": id })),
+        None => CLIENT.delete(address(CAPE_URL))
+    };
+    let response = send(request.bearer_auth(token)).await?;
+    if response.status().is_success() { Ok(()) } else { Err(ApiError::local("cape-refused")) }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -152,6 +187,17 @@ mod tests {
         let player: Player = serde_json::from_value(json!({ "id": "1", "name": "Notch", "skins": skins })).unwrap();
         assert_eq!(player.skin_url().as_deref(), Some(url));
         assert_eq!(player.worn(), Some(Skin { id: "ab12".into(), model: Some(Model::Slim) }));
+    }
+
+    #[test]
+    fn shows_only_capes_from_minecraft() {
+        let capes = json!([
+            { "id": "1", "state": "ACTIVE", "url": "http://textures.minecraft.net/texture/ab12", "alias": "Migrator" },
+            { "id": "2", "state": "INACTIVE", "url": "https://example.com/ab12", "alias": "Vanilla" }
+        ]);
+        let player: Player = serde_json::from_value(json!({ "id": "1", "name": "Notch", "capes": capes })).unwrap();
+        let url = "https://textures.minecraft.net/texture/ab12".into();
+        assert_eq!(player.capes(), [Cape { id: "1".into(), name: Some("Migrator".into()), url, is_worn: true }]);
     }
 
     #[test]

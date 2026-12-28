@@ -13,7 +13,7 @@ use tauri::{AppHandle, Emitter, Manager};
 use tokio::time::Instant;
 use uuid::Uuid;
 
-const LARGEST_FILE: usize = 1_000_000;
+pub const LARGEST_FILE: usize = 1_000_000;
 
 #[derive(Deserialize, Serialize)]
 pub struct Variant {
@@ -130,7 +130,7 @@ fn show_worn(app: &AppHandle, profile: Profile, image: &[u8], id: String, model:
     discord::refresh(app);
 }
 
-fn signed_in(app: &AppHandle) -> Result<Profile, ApiError> {
+pub fn signed_in(app: &AppHandle) -> Result<Profile, ApiError> {
     app.state::<Account>().profile().ok_or_else(|| ApiError::local("unauthorized"))
 }
 

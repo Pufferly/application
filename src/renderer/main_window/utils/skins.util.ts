@@ -4,10 +4,12 @@ import { OwnSkin, SkinVariant, WearableSkin } from "@/renderer/main_window/inter
 import { apiErrorOf, apiErrorText } from "@/renderer/main_window/utils/api-error.util";
 
 const OWN_TEXTS = [
-	"maintenance", "microsoft-signed-out", "not-found", "skin-broken", "skin-refused", "skin-worn", "skins-full", "too-many-attempts"
+	"cape-broken", "cape-refused", "cape-worn", "capes-full", "maintenance", "microsoft-signed-out", "not-found", "skin-broken", "skin-refused",
+	"skin-worn", "skins-full", "too-many-attempts"
 ];
-const SKIN_WIDTH = 64;
+const TEXTURE_WIDTH = 64;
 const SKIN_HEIGHTS = [64, 32];
+const CAPE_HEIGHTS = [32];
 const LARGEST_FILE = 1_000_000;
 
 const textureUrlOf = (id: string): string => `https://textures.minecraft.net/texture/${id}`;
@@ -27,14 +29,17 @@ const dataUrlOf = (file: File): Promise<string> => new Promise((resolve, reject)
 	reader.readAsDataURL(file);
 });
 
-export const skinFileUrl = async (file: File): Promise<string> => {
-	if (file.type !== "image/png" || file.size > LARGEST_FILE) throw new Error("not a skin");
+const textureFileUrl = async (file: File, heights: number[]): Promise<string> => {
+	if (file.type !== "image/png" || file.size > LARGEST_FILE) throw new Error("wrong file");
 	const picture = await createImageBitmap(file);
-	const isSkin = picture.width === SKIN_WIDTH && SKIN_HEIGHTS.includes(picture.height);
+	const isFitting = picture.width === TEXTURE_WIDTH && heights.includes(picture.height);
 	picture.close();
-	if (!isSkin) throw new Error("wrong size");
+	if (!isFitting) throw new Error("wrong size");
 	return dataUrlOf(file);
 }
+
+export const skinFileUrl = (file: File) => textureFileUrl(file, SKIN_HEIGHTS);
+export const capeFileUrl = (file: File) => textureFileUrl(file, CAPE_HEIGHTS);
 
 export const skinErrorText = (t: TFunction, language: string, error: unknown): string => {
 	const known = apiErrorOf(error);

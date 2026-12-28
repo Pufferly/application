@@ -1,43 +1,40 @@
+import clsx from "clsx";
 import { AnimatePresence } from "framer-motion";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAccount } from "@/renderer/main_window/context/account.context";
-import { useGameSkins } from "@/renderer/main_window/hooks/game-skins.use";
-import { useOwnSkins } from "@/renderer/main_window/hooks/own-skins.use";
-import { useSkinAdd } from "@/renderer/main_window/hooks/skin-add.use";
-import { useSkinDelete } from "@/renderer/main_window/hooks/skin-delete.use";
-import { useSkinWear } from "@/renderer/main_window/hooks/skin-wear.use";
-import { AccountState, Profile } from "@/renderer/main_window/interfaces/account.interface";
+import { useCapeWardrobe } from "@/renderer/main_window/hooks/cape-wardrobe.use";
+import { useSkinWardrobe } from "@/renderer/main_window/hooks/skin-wardrobe.use";
+import { Profile } from "@/renderer/main_window/interfaces/account.interface";
+import { Lists } from "@/renderer/main_window/routes/skins/skins-lists.parts";
 import styles from "@/renderer/main_window/routes/skins/skins.module.scss";
 import { Skins } from "@/renderer/main_window/routes/skins/skins.parts";
 import { providerOf } from "@/renderer/main_window/utils/profile.util";
-import { ownSkinOf } from "@/renderer/main_window/utils/skins.util";
 import { NoticeWidget } from "@/renderer/main_window/widget/notice/notice.widget";
-import { WholePixelText } from "@/shared/widget";
+import { TabsWidget, WholePixelText } from "@/shared/widget";
 
 const PlayerCharacterWidget = lazy(() => import("@/renderer/main_window/widget/player-character/player-character.widget"));
-const GAME_SKELETONS = 9;
-const OWN_SKELETONS = 2;
 
-interface WardrobeProps extends Pick<AccountState, "skin" | "skinId" | "skinModel"> {
-	profile: Profile;
+const TABS = ["skins", "capes"] as const;
+
+type Tab = typeof TABS[number];
+
+interface OpenTab {
+	name: Tab;
+	side: "left" | "right" | null;
 }
 
-const Wardrobe = ({ profile, skin, skinId, skinModel }: WardrobeProps) => {
+interface WardrobeProps {
+	profile: Profile;
+	tab: OpenTab;
+}
+
+const Wardrobe = ({ profile, tab: { name: tab, side } }: WardrobeProps) => {
 	const { t } = useTranslation();
-	const isMicrosoft = providerOf(profile) === "microsoft";
-	const { sections, isFailed, retry } = useGameSkins();
-	const { own, error: ownError, isFailed: isOwnFailed, retry: retryOwn, put, change, drop, changeArms } = useOwnSkins(profile.id, skinId !== null);
-	const { chosen, error, wear } = useSkinWear({ id: skinId, model: skinModel }, ({ ownId }, textureId) => {
-		if (ownId && textureId) change(ownId, { textureId });
-	});
-	const adding = useSkinAdd(added => {
-		put(added);
-		void wear(ownSkinOf(added, isMicrosoft));
-	});
-	const deleting = useSkinDelete(drop);
-	const wornId = chosen?.id ?? skinId;
-	const isFull = own !== null && own.skins.length >= own.limit;
+	const skins = useSkinWardrobe(profile.id, providerOf(profile) === "microsoft");
+	const capes = useCapeWardrobe(profile.id);
+	const { adding, shown } = skins;
+	const skinError = skins.error ?? (adding.isBroken ? t("skins.errors.skin-broken") : null);
 
 	return (
 		<div className={styles["skins__columns"]}>
@@ -45,72 +42,27 @@ const Wardrobe = ({ profile, skin, skinId, skinModel }: WardrobeProps) => {
 				<Suspense>
 					<PlayerCharacterWidget
 						profile={profile}
-						skinUrl={chosen ? chosen.url : skin}
-						skinModel={chosen ? chosen.model : skinModel}
+						skinUrl={shown.url}
+						skinModel={shown.model}
+						capeUrl={capes.worn?.image ?? null}
+						isFromBack={tab === "capes"}
 					/>
 				</Suspense>
 			</div>
-			<div className={styles["skins__choice"]}>
+			<div
+				key={tab}
+				className={clsx(
+					styles["skins__choice"],
+					side && styles[`skins__choice--from-${side}`]
+				)}
+			>
 				<div className={styles["skins__notice"]}>
 					<NoticeWidget
-						text={error ?? ownError ?? (adding.isBroken ? t("skins.errors.skin-broken") : null)}
+						text={tab === "skins" ? skinError : capes.error}
 						kind="error"
 					/>
 				</div>
-				{(own || !isFailed && !isOwnFailed) && (
-					<Skins.Section title={t("skins.own")}>
-						<Skins.AddCard
-							limit={isFull ? own.limit : null}
-							onChoose={file => void adding.choose(file)}
-						/>
-						{!own && <Skins.Skeletons count={OWN_SKELETONS} />}
-						{own?.skins.map((item, index) => {
-							const wearable = ownSkinOf(item, isMicrosoft);
-							const isWorn = wearable.id === wornId;
-							return (
-								<Skins.OwnCard
-									key={item.id}
-									skin={wearable}
-									label={t("skins.own-card", { number: index + 1 })}
-									isWorn={isWorn}
-									onWear={next => void wear(next)}
-									onChangeArms={model => void changeArms(item, model).then(isChanged => {
-										if (isChanged && isWorn) void wear({ ...wearable, model });
-									})}
-									onDelete={() => deleting.ask(item.id)}
-								/>
-							);
-						})}
-					</Skins.Section>
-				)}
-				{!sections && !isFailed && (
-					<Skins.Section title={t("skins.standard")}>
-						<Skins.Skeletons count={GAME_SKELETONS} />
-					</Skins.Section>
-				)}
-				{(isFailed || isOwnFailed && !own) && (
-					<Skins.Failed
-						onRetry={() => {
-							retry();
-							retryOwn();
-						}}
-					/>
-				)}
-				{sections?.map(({ title, skins }) => (
-					<Skins.Section
-						key={title}
-						title={title ?? t("skins.standard")}
-					>
-						{skins.map(item => (
-							<Skins.GameCard
-								key={item.variants[0].id}
-								skin={item}
-								wornId={wornId}
-								onWear={next => void wear(next)}
-							/>
-						))}
-					</Skins.Section>
-				))}
+				{tab === "skins" ? <Lists.AllSkins wardrobe={skins} /> : <Lists.Capes wardrobe={capes} />}
 			</div>
 			<AnimatePresence>
 				{adding.file && (
@@ -120,10 +72,20 @@ const Wardrobe = ({ profile, skin, skinId, skinModel }: WardrobeProps) => {
 						adding={adding}
 					/>
 				)}
-				{deleting.isAsking && (
+				{skins.deleting.isAsking && (
 					<Skins.DeletePopup
-						key="delete"
-						deleting={deleting}
+						key="delete-skin"
+						title={t("skins.delete.title")}
+						text={t("skins.delete.text")}
+						deleting={skins.deleting}
+					/>
+				)}
+				{capes.deleting.isAsking && (
+					<Skins.DeletePopup
+						key="delete-cape"
+						title={t("skins.capes.delete.title")}
+						text={t("skins.capes.delete.text")}
+						deleting={capes.deleting}
 					/>
 				)}
 			</AnimatePresence>
@@ -135,7 +97,12 @@ Wardrobe.displayName = "Wardrobe";
 
 export const SkinsRoute = () => {
 	const { t } = useTranslation();
-	const { profile, skin, skinId, skinModel } = useAccount();
+	const { profile } = useAccount();
+	const [tab, setTab] = useState<OpenTab>({ name: "skins", side: null });
+
+	const openTab = (name: Tab) => {
+		if (name !== tab.name) setTab({ name, side: TABS.indexOf(name) > TABS.indexOf(tab.name) ? "right" : "left" });
+	}
 
 	return (
 		<section
@@ -146,14 +113,23 @@ export const SkinsRoute = () => {
 				<h1 className={styles["skins__title"]}>
 					<WholePixelText>{t("skins.title")}</WholePixelText>
 				</h1>
+				{profile && (
+					<TabsWidget
+						label={t("skins.title")}
+						tabs={[
+							{ value: "skins", label: t("skins.title") },
+							{ value: "capes", label: t("skins.capes.title") }
+						]}
+						value={tab.name}
+						onChange={openTab}
+					/>
+				)}
 			</header>
 			{profile && (
 				<Wardrobe
 					key={profile.id}
 					profile={profile}
-					skin={skin}
-					skinId={skinId}
-					skinModel={skinModel}
+					tab={tab}
 				/>
 			)}
 		</section>

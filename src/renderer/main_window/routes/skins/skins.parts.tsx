@@ -2,26 +2,34 @@ import type { SkinModel } from "@pufferly/skin-viewer";
 import clsx from "clsx";
 import { ChangeEvent, PropsWithChildren, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { PlusIcon, ShirtIcon } from "@/assets/icons/iconly/bold";
+import { HideIcon, PlusIcon, ShirtIcon } from "@/assets/icons/iconly/bold";
 import { DeleteIcon } from "@/assets/icons/iconly/bulk";
 import { useArmsFit } from "@/renderer/main_window/hooks/arms-fit.use";
 import { useCardFlip } from "@/renderer/main_window/hooks/card-flip.use";
 import { useOfflineReason } from "@/renderer/main_window/hooks/offline-reason.use";
 import { useSkinAdd } from "@/renderer/main_window/hooks/skin-add.use";
-import { useSkinDelete } from "@/renderer/main_window/hooks/skin-delete.use";
 import { useSkinPreview } from "@/renderer/main_window/hooks/skin-preview.use";
+import { useTextureDelete } from "@/renderer/main_window/hooks/texture-delete.use";
+import { Cape } from "@/renderer/main_window/interfaces/capes.interface";
 import { GameSkin, SkinFile, WearableSkin } from "@/renderer/main_window/interfaces/skins.interface";
 import styles from "@/renderer/main_window/routes/skins/skins.module.scss";
 import { gameSkinOf, otherArmsOf } from "@/renderer/main_window/utils/skins.util";
 import { EmptyStateWidget } from "@/renderer/main_window/widget/empty-state/empty-state.widget";
 import { PopupWidget } from "@/renderer/main_window/widget/popup/popup.widget";
 import { ButtonWidget, TooltipWidget } from "@/shared/widget";
+import { LoaderSpinnerWidget } from "@/shared/widget/primitive/loader-spinner.widget";
 
 const ARMS: SkinModel[] = ["classic", "slim"];
 
-const Section = ({ title, children }: PropsWithChildren<{ title: string }>) => (
+interface SectionProps {
+	title: string;
+	text?: string;
+}
+
+const Section = ({ title, text, children }: PropsWithChildren<SectionProps>) => (
 	<section className={styles["skins__section"]}>
 		<h2 className={styles["skins__section-title"]}>{title}</h2>
+		{text && <p className={styles["skins__section-text"]}>{text}</p>}
 		<ul className={styles["skins__cards"]}>{children}</ul>
 	</section>
 );
@@ -38,17 +46,15 @@ const Skeletons = ({ count }: { count: number }) => Array.from({ length: count }
 
 Skeletons.displayName = "Skins.Skeletons";
 
-interface FrameProps {
-	skin: WearableSkin;
+interface CardProps {
 	label: string;
 	isWorn: boolean;
-	onWear: (skin: WearableSkin) => void;
+	className?: string;
+	onPress: () => void;
 }
 
-const Frame = ({ skin, label, isWorn, onWear, children }: PropsWithChildren<FrameProps>) => {
+const Card = ({ label, isWorn, className, onPress, children }: PropsWithChildren<CardProps>) => {
 	const offlineReason = useOfflineReason();
-	const { isFlipping, onMouseEnter, onMouseLeave } = useCardFlip();
-	const preview = useSkinPreview(skin);
 
 	const card = (
 		<button
@@ -60,33 +66,39 @@ const Frame = ({ skin, label, isWorn, onWear, children }: PropsWithChildren<Fram
 				styles["skins__card"],
 				{
 					[styles["skins__card--worn"]]: isWorn
-				}
+				},
+				className
 			)}
 			onClick={() => {
-				if (!offlineReason) onWear(skin);
+				if (!offlineReason) onPress();
 			}}
 		>
-			{preview && (
-				<span className={styles["skins__picture"]}>
-					<img
-						src={preview.front}
-						alt=""
-						draggable={false}
-						className={styles["skins__side"]}
-					/>
-					<img
-						src={preview.back}
-						alt=""
-						draggable={false}
-						className={clsx(
-							styles["skins__side"],
-							styles["skins__side--back"]
-						)}
-					/>
-				</span>
-			)}
+			{children}
 		</button>
 	);
+
+	return offlineReason ? (
+		<TooltipWidget
+			text={offlineReason}
+			isWide
+		>
+			{card}
+		</TooltipWidget>
+	) : card;
+}
+
+Card.displayName = "Skins.Card";
+
+interface FrameProps {
+	skin: WearableSkin;
+	label: string;
+	isWorn: boolean;
+	onWear: (skin: WearableSkin) => void;
+}
+
+const Frame = ({ skin, label, isWorn, onWear, children }: PropsWithChildren<FrameProps>) => {
+	const { isFlipping, onMouseEnter, onMouseLeave } = useCardFlip();
+	const preview = useSkinPreview(skin);
 
 	return (
 		<li
@@ -99,20 +111,79 @@ const Frame = ({ skin, label, isWorn, onWear, children }: PropsWithChildren<Fram
 			onMouseEnter={onMouseEnter}
 			onMouseLeave={onMouseLeave}
 		>
-			{offlineReason ? (
-				<TooltipWidget
-					text={offlineReason}
-					isWide
-				>
-					{card}
-				</TooltipWidget>
-			) : card}
+			<Card
+				label={label}
+				isWorn={isWorn}
+				onPress={() => onWear(skin)}
+			>
+				{preview && (
+					<span className={styles["skins__picture"]}>
+						<img
+							src={preview.front}
+							alt=""
+							draggable={false}
+							className={styles["skins__side"]}
+						/>
+						<img
+							src={preview.back}
+							alt=""
+							draggable={false}
+							className={clsx(
+								styles["skins__side"],
+								styles["skins__side--back"]
+							)}
+						/>
+					</span>
+				)}
+			</Card>
 			{children}
 		</li>
 	);
 }
 
 Frame.displayName = "Skins.Frame";
+
+const Name = ({ children }: { children: string }) => (
+	<span
+		aria-hidden
+		className={styles["skins__name"]}
+	>
+		{children}
+	</span>
+);
+
+Name.displayName = "Skins.Name";
+
+interface DeleteProps {
+	label: string;
+	wornReason?: string;
+	onPress: () => void;
+}
+
+const Delete = ({ label, wornReason, onPress }: DeleteProps) => {
+	const offlineReason = useOfflineReason();
+	const reason = offlineReason ?? wornReason;
+
+	return (
+		<span className={styles["skins__delete"]}>
+			<TooltipWidget text={reason ?? label}>
+				<button
+					type="button"
+					aria-label={label}
+					aria-disabled={reason !== undefined}
+					className={styles["skins__delete-button"]}
+					onClick={() => {
+						if (!reason) onPress();
+					}}
+				>
+					<DeleteIcon size={18} />
+				</button>
+			</TooltipWidget>
+		</span>
+	);
+}
+
+Delete.displayName = "Skins.Delete";
 
 interface ArmsProps {
 	model: SkinModel;
@@ -163,12 +234,7 @@ const GameCard = ({ skin: { name, variants }, wornId, onWear }: GameCardProps) =
 			isWorn={worn !== undefined}
 			onWear={onWear}
 		>
-			<span
-				aria-hidden
-				className={styles["skins__name"]}
-			>
-				{name}
-			</span>
+			<Name>{name}</Name>
 			{other && (
 				<Arms
 					model={shown.model}
@@ -197,7 +263,6 @@ const OwnCard = ({ onChangeArms, onDelete, ...frame }: OwnCardProps) => {
 	const fit = useArmsFit(`own:${ownId}`, url);
 	const other = otherArmsOf(model);
 	const armsReason = fit && !fit[other] ? t(`skins.arms.not-fit.${other}`) : undefined;
-	const deleteReason = offlineReason ?? (isWorn ? t("skins.delete.worn") : undefined);
 
 	return (
 		<Frame {...frame}>
@@ -206,37 +271,91 @@ const OwnCard = ({ onChangeArms, onDelete, ...frame }: OwnCardProps) => {
 				reason={offlineReason ?? armsReason}
 				onChange={() => onChangeArms(other)}
 			/>
-			<span className={styles["skins__delete"]}>
-				<TooltipWidget text={deleteReason ?? t("skins.delete.label")}>
-					<button
-						type="button"
-						aria-label={t("skins.delete.label")}
-						aria-disabled={deleteReason !== undefined}
-						className={styles["skins__delete-button"]}
-						onClick={() => {
-							if (!deleteReason) onDelete();
-						}}
-					>
-						<DeleteIcon size={18} />
-					</button>
-				</TooltipWidget>
-			</span>
+			<Delete
+				label={t("skins.delete.label")}
+				wornReason={isWorn ? t("skins.delete.worn") : undefined}
+				onPress={onDelete}
+			/>
 		</Frame>
 	);
 }
 
 OwnCard.displayName = "Skins.OwnCard";
 
+interface CapeCardProps {
+	cape: Cape;
+	label: string;
+	isWorn: boolean;
+	onWear: () => void;
+	onDelete?: () => void;
+}
+
+const CapeCard = ({ cape: { name, image }, label, isWorn, onWear, onDelete }: CapeCardProps) => {
+	const { t } = useTranslation();
+
+	return (
+		<li className={styles["skins__item"]}>
+			<Card
+				label={label}
+				isWorn={isWorn}
+				onPress={onWear}
+			>
+				<span className={styles["skins__cape"]}>
+					<img
+						src={image}
+						alt=""
+						draggable={false}
+						className={styles["skins__cape-image"]}
+					/>
+				</span>
+			</Card>
+			{name && <Name>{name}</Name>}
+			{onDelete && (
+				<Delete
+					label={t("skins.capes.delete.label")}
+					wornReason={isWorn ? t("skins.capes.delete.worn") : undefined}
+					onPress={onDelete}
+				/>
+			)}
+		</li>
+	);
+}
+
+CapeCard.displayName = "Skins.CapeCard";
+
+const NoCapeCard = ({ isWorn, onWear }: { isWorn: boolean; onWear: () => void }) => {
+	const { t } = useTranslation();
+	const label = t("skins.capes.none");
+
+	return (
+		<li className={styles["skins__item"]}>
+			<Card
+				label={label}
+				isWorn={isWorn}
+				className={styles["skins__card--text"]}
+				onPress={onWear}
+			>
+				<HideIcon size={24} />
+				{label}
+			</Card>
+		</li>
+	);
+}
+
+NoCapeCard.displayName = "Skins.NoCapeCard";
+
 interface AddCardProps {
-	limit: number | null;
+	label: string;
+	hint: string;
+	fullReason?: string;
+	isLoading?: boolean;
 	onChoose: (file: File) => void;
 }
 
-const AddCard = ({ limit, onChoose }: AddCardProps) => {
-	const { t } = useTranslation();
+const AddCard = ({ label, hint, fullReason, isLoading = false, onChoose }: AddCardProps) => {
 	const inputRef = useRef<HTMLInputElement>(null);
 	const offlineReason = useOfflineReason();
-	const reason = offlineReason ?? (limit === null ? undefined : t("skins.add.full", { limit }));
+	const reason = offlineReason ?? fullReason;
 
 	const chooseFile = ({ target }: ChangeEvent<HTMLInputElement>) => {
 		const file = target.files?.[0];
@@ -247,22 +366,32 @@ const AddCard = ({ limit, onChoose }: AddCardProps) => {
 	return (
 		<li className={styles["skins__item"]}>
 			<TooltipWidget
-				text={reason ?? t("skins.add.hint")}
+				text={reason ?? hint}
 				isWide
 			>
 				<button
 					type="button"
 					aria-disabled={reason !== undefined}
+					aria-busy={isLoading}
 					className={clsx(
 						styles["skins__card"],
-						styles["skins__card--add"]
+						styles["skins__card--text"]
 					)}
 					onClick={() => {
-						if (!reason) inputRef.current?.click();
+						if (!reason && !isLoading) inputRef.current?.click();
 					}}
 				>
-					<PlusIcon size={24} />
-					{t("skins.add.label")}
+					{isLoading ? (
+						<LoaderSpinnerWidget
+							size={24}
+							width={3}
+						/>
+					) : (
+						<>
+							<PlusIcon size={24} />
+							{label}
+						</>
+					)}
 				</button>
 			</TooltipWidget>
 			<input
@@ -375,14 +504,20 @@ const AddPopup = ({ file, adding }: { file: SkinFile; adding: ReturnType<typeof 
 
 AddPopup.displayName = "Skins.AddPopup";
 
-const DeletePopup = ({ deleting: { error, isDeleting, close, remove } }: { deleting: ReturnType<typeof useSkinDelete> }) => {
+interface DeletePopupProps {
+	title: string;
+	text: string;
+	deleting: ReturnType<typeof useTextureDelete>;
+}
+
+const DeletePopup = ({ title, text, deleting: { error, isDeleting, close, remove } }: DeletePopupProps) => {
 	const { t } = useTranslation();
 	const offlineReason = useOfflineReason();
 
 	return (
 		<PopupWidget
-			title={t("skins.delete.title")}
-			text={error ?? t("skins.delete.text")}
+			title={title}
+			text={error ?? text}
 			actions={
 				<>
 					<ButtonWidget
@@ -407,15 +542,21 @@ const DeletePopup = ({ deleting: { error, isDeleting, close, remove } }: { delet
 
 DeletePopup.displayName = "Skins.DeletePopup";
 
-const Failed = ({ onRetry }: { onRetry: () => void }) => {
+interface FailedProps {
+	title: string;
+	text?: string;
+	onRetry: () => void;
+}
+
+const Failed = ({ title, text, onRetry }: FailedProps) => {
 	const { t } = useTranslation();
 	const offlineReason = useOfflineReason();
 
 	return (
 		<EmptyStateWidget
 			icon={ShirtIcon}
-			title={t("skins.list-failed.title")}
-			text={offlineReason ?? t("skins.list-failed.text")}
+			title={title}
+			text={offlineReason ?? text ?? t("skins.list-failed.text")}
 		>
 			<ButtonWidget
 				text={t("skins.list-failed.retry")}
@@ -428,4 +569,4 @@ const Failed = ({ onRetry }: { onRetry: () => void }) => {
 
 Failed.displayName = "Skins.Failed";
 
-export const Skins = { Section, Skeletons, GameCard, OwnCard, AddCard, AddPopup, DeletePopup, Failed }
+export const Skins = { Section, Skeletons, GameCard, OwnCard, CapeCard, NoCapeCard, AddCard, AddPopup, DeletePopup, Failed }

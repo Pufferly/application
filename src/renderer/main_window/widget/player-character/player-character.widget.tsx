@@ -13,20 +13,23 @@ interface PlayerCharacterWidgetProps {
 	profile: Profile;
 	skinUrl: string | null;
 	skinModel: SkinModel | null;
+	capeUrl: string | null;
+	isFromBack: boolean;
 }
 
-export const PlayerCharacterWidget = ({ profile, skinUrl, skinModel }: PlayerCharacterWidgetProps) => {
+export const PlayerCharacterWidget = ({ profile, skinUrl, skinModel, capeUrl, isFromBack }: PlayerCharacterWidgetProps) => {
 	const { t } = useTranslation();
 	const offlineReason = useOfflineReason();
 	const hint = t("skins.turn-hint");
 	const { boxRef, canvasRef, nameTagRef, hintRef, isReady, hasFailed } = useSkinViewer({
 		skin: skinUrl,
 		skinModel,
-		cape: null,
+		cape: capeUrl,
 		nameTag: mainNameOf(profile),
 		hint,
 		isLively: true,
-		isWindowVisible: true
+		isWindowVisible: true,
+		isFromBack
 	});
 	const isShown = skinUrl !== null && isReady && !hasFailed;
 	const problem = hasFailed ? t("skins.failed") : skinUrl === null && offlineReason;

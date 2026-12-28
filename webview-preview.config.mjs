@@ -156,6 +156,13 @@ export default {
 				return null;
 			},
 			get_game_skins: SKINS,
+			get_capes: () => {
+				if (window.__previewCapeError) throw { code: window.__previewCapeError };
+				return window.__previewCapes ?? { limit: null, capes: [] };
+			},
+			wear_cape: ({ id }) => new Promise((resolve, reject) => setTimeout(() => window.__previewWearError ? reject({ code: window.__previewWearError }) : resolve(id && null), 800)),
+			add_cape: ({ image }) => ({ id: `cape-${Date.now()}`, image, isWorn: false }),
+			delete_cape: null,
 			get_own_skins: () => ({ limit: window.__previewSkinLimit ?? 20, skins: window.__previewOwnSkins ?? [] }),
 			wear_own_skin: ({ id }) => new Promise((resolve, reject) => setTimeout(() => {
 				if (window.__previewSkinError) return reject({ code: window.__previewSkinError });
