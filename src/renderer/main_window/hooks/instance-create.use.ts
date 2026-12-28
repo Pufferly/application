@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { instancesApi } from "@/api/instances.api";
 import { DEFAULT_INSTANCE_ICON } from "@/renderer/main_window/constants/instance.constant";
 import { LOADER_NAMES } from "@/renderer/main_window/constants/loader.constant";
+import { useCoverChoice } from "@/renderer/main_window/hooks/cover-choice.use";
 import { useRequest } from "@/renderer/main_window/hooks/request.use";
 import { Instance, Loader } from "@/renderer/main_window/interfaces/instance.interface";
 import { Notice } from "@/renderer/main_window/interfaces/notice.interface";
@@ -19,6 +20,7 @@ export const useInstanceCreate = (onCreated: (instance: Instance) => void) => {
 	const [chosenLoaderVersion, setLoaderVersion] = useState<string | null>(null);
 	const [isNotSaved, setIsNotSaved] = useState(false);
 	const { isLoading: isCreating, load } = useAsyncLoading();
+	const cover = useCoverChoice();
 	const minecraft = useRequest("minecraft", instancesApi.getMinecraftVersions);
 	const minecraftVersion = chosenMinecraft ?? minecraft.value?.[0] ?? null;
 	const loaderKey = loader !== "vanilla" && minecraftVersion ? `${loader}/${minecraftVersion}` : null;
@@ -53,6 +55,7 @@ export const useInstanceCreate = (onCreated: (instance: Instance) => void) => {
 		if (minecraft.isFailed || loaders.isFailed) return t("instance-create.no-versions");
 		if (isMissing) return t("instance-create.no-loader", names);
 		if (!name.trim()) return t("instance-create.no-name");
+		if (cover.isPreparing) return t("instance-create.cover-preparing");
 		return minecraft.isLoading || loaders.isLoading ? t("instance-create.loading") : undefined;
 	}
 
@@ -63,7 +66,7 @@ export const useInstanceCreate = (onCreated: (instance: Instance) => void) => {
 		setIsNotSaved(false);
 		try {
 			const draft = { name, icon, loader, minecraftVersion, loaderVersion: loader === "vanilla" ? null : loaderVersion }
-			const instance = await load(() => instancesApi.createInstance(draft));
+			const instance = await load(() => instancesApi.createInstance(draft, cover.image));
 			if (instance) onCreated(instance);
 		} catch {
 			setIsNotSaved(true);
@@ -71,7 +74,7 @@ export const useInstanceCreate = (onCreated: (instance: Instance) => void) => {
 	}
 
 	return {
-		name, icon, loader, minecraft, minecraftVersion, loaders, loaderVersion, versions, recommended, isMissing, isCreating, disabledReason,
+		name, icon, cover, loader, minecraft, minecraftVersion, loaders, loaderVersion, versions, recommended, isMissing, isCreating, disabledReason,
 		notice: noticeOf(), setName, setIcon, chooseLoader, chooseMinecraft, setLoaderVersion, create
 	}
 }

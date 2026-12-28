@@ -80,6 +80,7 @@ export const InstanceCreateLayout = ({ onCreated, onClose }: InstanceCreateLayou
 						/>
 					</div>
 				</div>
+				<InstanceCreate.Cover form={form} />
 				<InstanceCreate.Loader form={form} />
 				<InstanceCreate.Versions form={form} />
 				<div className={styles["instance-create__notice"]}>

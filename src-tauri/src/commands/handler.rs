@@ -39,6 +39,7 @@ macro_rules! handler {
             crate::commands::settings::get_settings,
             crate::commands::settings::save_settings,
             crate::instances::create_instance,
+            crate::instances::get_instance_cover,
             crate::instances::get_instances,
             crate::minecraft::game_assets::get_game_assets,
             crate::minecraft::item_icons::get_item_icons,

@@ -97,7 +97,11 @@ export default {
 			get_links: { discord: "https://discord.gg/pufferly", telegram: "https://t.me/pufferly", youtube: "https://www.youtube.com/@pufferly" },
 			get_popular_packs: PACKS,
 			get_instances: () => window.__previewInstances ?? INSTANCES,
-			create_instance: ({ instance }) => ({ ...instance, id: "new", createdAt: 100 }),
+			create_instance: ({ instance, cover }) => {
+				window.__previewCover = cover;
+				return { ...instance, id: "new", hasCover: cover !== null, createdAt: 100 }
+			},
+			get_instance_cover: () => window.__previewCover ?? null,
 			get_minecraft_versions: ["26.4.1", "26.4", "26.3.1", "26.3", "26.2", "26.1.2", "1.21.11", "1.21.4", "1.21.1", "1.20.1", "1.16.5", "1.12.2", "1.8.9"],
 			get_loader_versions: ({ loader, minecraftVersion }) => loader === "forge" && minecraftVersion === "26.4.1"
 				? { versions: [], recommended: null, nearest: "26.4" }

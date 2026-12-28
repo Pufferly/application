@@ -1,5 +1,5 @@
 use super::files;
-use std::fs;
+use std::{fs, io};
 use std::path::PathBuf;
 use tauri::AppHandle;
 use uuid::Uuid;
@@ -17,8 +17,12 @@ impl SavedImages {
         fs::read_to_string(self.dir.join(id.to_string())).ok().filter(|image| image.starts_with("data:image/"))
     }
 
-    pub fn save(&self, id: Uuid, image: &str) {
-        let _ = files::save(&self.dir.join(id.to_string()), image);
+    pub fn save(&self, id: Uuid, image: &str) -> io::Result<()> {
+        files::save(&self.dir.join(id.to_string()), image)
+    }
+
+    pub fn remove(&self, id: Uuid) {
+        let _ = fs::remove_file(self.dir.join(id.to_string()));
     }
 
     pub fn keep(&self, ids: &[Uuid]) {
@@ -41,8 +45,8 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("pufferly-{}", Uuid::new_v4()));
         let images = SavedImages { dir: dir.clone() };
         let (current, old) = (Uuid::new_v4(), Uuid::new_v4());
-        images.save(current, "data:image/webp;base64,AA==");
-        images.save(old, "data:image/webp;base64,AA==");
+        images.save(current, "data:image/webp;base64,AA==").unwrap();
+        images.save(old, "data:image/webp;base64,AA==").unwrap();
         images.keep(&[current]);
         assert!(images.read(current).is_some() && images.read(old).is_none());
         fs::write(dir.join(current.to_string()), "broken").unwrap();

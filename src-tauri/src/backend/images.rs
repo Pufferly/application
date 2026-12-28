@@ -29,7 +29,7 @@ impl ServerImages {
         }
         let image = api::image(&format!("{}/{id}", self.name)).await?;
         if let Some(saved) = saved {
-            saved.save(id, &image);
+            let _ = saved.save(id, &image);
         }
         Ok(image)
     }

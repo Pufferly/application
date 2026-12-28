@@ -3,7 +3,8 @@ import { Instance, Loader, LoaderVersions, NewInstance } from "@/renderer/main_w
 
 export const instancesApi = {
 	getInstances: () => invoke<Instance[]>("get_instances"),
-	createInstance: (instance: NewInstance) => invoke<Instance>("create_instance", { instance }),
+	getCover: (id: string) => invoke<string | null>("get_instance_cover", { id }),
+	createInstance: (instance: NewInstance, cover: string | null) => invoke<Instance>("create_instance", { instance, cover }),
 	getMinecraftVersions: () => invoke<string[]>("get_minecraft_versions"),
 	getLoaderVersions: (loader: Loader, minecraftVersion: string) => invoke<LoaderVersions>("get_loader_versions", { loader, minecraftVersion })
 }

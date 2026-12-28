@@ -15,4 +15,5 @@ export * from "@/assets/icons/iconly/bold/icons/shirt.icon";
 export * from "@/assets/icons/iconly/bold/icons/show.icon";
 export * from "@/assets/icons/iconly/bold/icons/tick-circle.icon";
 export * from "@/assets/icons/iconly/bold/icons/unlock.icon";
+export * from "@/assets/icons/iconly/bold/icons/upload.icon";
 export * from "@/assets/icons/iconly/bold/icons/users.icon";

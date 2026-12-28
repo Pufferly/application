@@ -13,6 +13,7 @@ export interface NewInstance {
 
 export interface Instance extends NewInstance {
 	id: string;
+	hasCover: boolean;
 	createdAt: number;
 }
 

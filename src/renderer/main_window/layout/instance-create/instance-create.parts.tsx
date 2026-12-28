@@ -1,10 +1,15 @@
-import { PropsWithChildren } from "react";
+import clsx from "clsx";
+import { ChangeEvent, PropsWithChildren, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { CloseIcon } from "@/assets/icons/custom";
+import { UploadIcon } from "@/assets/icons/iconly/bold";
 import { LOADER_CHIPS, LOADER_NAMES } from "@/renderer/main_window/constants/loader.constant";
 import { useInstanceCreate } from "@/renderer/main_window/hooks/instance-create.use";
 import styles from "@/renderer/main_window/layout/instance-create/instance-create.module.scss";
 import { FilterChipsWidget } from "@/renderer/main_window/widget/filter-chips/filter-chips.widget";
-import { SelectWidget } from "@/shared/widget";
+import { ButtonWidget, IconButtonWidget, SelectWidget } from "@/shared/widget";
+
+const PICTURES = "image/png, image/jpeg, image/webp, image/gif, image/bmp, image/avif";
 
 interface FormProps {
 	form: ReturnType<typeof useInstanceCreate>;
@@ -23,6 +28,70 @@ const Field = ({ caption, children }: PropsWithChildren<{ caption: string }>) =>
 );
 
 Field.displayName = "InstanceCreate.Field";
+
+const Cover = ({ form: { name, loader, cover } }: FormProps) => {
+	const { t } = useTranslation();
+	const inputRef = useRef<HTMLInputElement>(null);
+
+	const chooseFile = ({ target }: ChangeEvent<HTMLInputElement>) => {
+		const file = target.files?.[0];
+		target.value = "";
+		if (file) void cover.choose(file);
+	}
+
+	return (
+		<div className={styles["instance-create__cover"]}>
+			<div
+				className={styles["instance-create__preview"]}
+				style={{ background: `var(--base-color-loader-${loader}-bg)` }}
+			>
+				{cover.image ? (
+					<img
+						src={cover.image}
+						alt=""
+						draggable={false}
+						className={styles["instance-create__picture"]}
+					/>
+				) : [...name.trim()][0]?.toUpperCase()}
+			</div>
+			<ButtonWidget
+				text={t(cover.image ? "instance-create.cover-change" : "instance-create.cover")}
+				variant="secondary"
+				icon={UploadIcon}
+				borderRadius="12px"
+				isLoading={cover.isPreparing}
+				onPress={() => inputRef.current?.click()}
+			/>
+			<input
+				ref={inputRef}
+				type="file"
+				accept={PICTURES}
+				hidden
+				onChange={chooseFile}
+			/>
+			<p
+				role="status"
+				className={clsx(
+					styles["instance-create__cover-text"],
+					{
+						[styles["instance-create__cover-text--error"]]: cover.isBroken
+					}
+				)}
+			>
+				{t(cover.isBroken ? "instance-create.cover-broken" : "instance-create.cover-hint")}
+			</p>
+			{cover.image && (
+				<IconButtonWidget
+					icon={CloseIcon}
+					label={t("instance-create.cover-remove")}
+					onPress={cover.remove}
+				/>
+			)}
+		</div>
+	);
+}
+
+Cover.displayName = "InstanceCreate.Cover";
 
 const Loader = ({ form: { loader, chooseLoader } }: FormProps) => {
 	const { t } = useTranslation();
@@ -83,4 +152,4 @@ const Versions = ({ form }: FormProps) => {
 
 Versions.displayName = "InstanceCreate.Versions";
 
-export const InstanceCreate = { Field, Loader, Versions }
+export const InstanceCreate = { Cover, Field, Loader, Versions }
