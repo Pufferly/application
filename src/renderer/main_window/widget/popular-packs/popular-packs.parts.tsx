@@ -1,33 +1,33 @@
 import clsx from "clsx";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
 import { ArrowLeft2Icon } from "@/assets/icons/iconly/bold";
+import { ROUTES } from "@/renderer/main_window/constants/routes.constant";
 import { PopularPack } from "@/renderer/main_window/interfaces/catalog.interface";
 import { HolidayCapWidget } from "@/renderer/main_window/widget/holiday-cap/holiday-cap.widget";
 import styles from "@/renderer/main_window/widget/popular-packs/popular-packs.module.scss";
-import { TooltipWidget, WholePixelText } from "@/shared/widget";
+import { WholePixelText } from "@/shared/widget";
 
-const CatalogButton = () => {
+const CatalogLink = () => {
 	const { t } = useTranslation();
 
 	return (
-		<TooltipWidget text={t("auth.soon")}>
-			<button
-				type="button"
-				aria-disabled
-				className={styles["popular-packs__catalog"]}
-			>
-				<WholePixelText>{t("home.popular.catalog")}</WholePixelText>
-				<ArrowLeft2Icon
-					size={16}
-					className={styles["popular-packs__arrow"]}
-				/>
-			</button>
-		</TooltipWidget>
+		<Link
+			to={ROUTES.catalog}
+			draggable={false}
+			className={styles["popular-packs__catalog"]}
+		>
+			<WholePixelText>{t("home.popular.catalog")}</WholePixelText>
+			<ArrowLeft2Icon
+				size={16}
+				className={styles["popular-packs__arrow"]}
+			/>
+		</Link>
 	);
 }
 
-CatalogButton.displayName = "PopularPacks.CatalogButton";
+CatalogLink.displayName = "PopularPacks.CatalogLink";
 
 const Card = ({ pack: { url, title, description, image, isIcon, loader, minecraftVersion } }: { pack: PopularPack }) => {
 	const [isFailed, setIsFailed] = useState(false);
@@ -84,4 +84,4 @@ const Skeleton = () => (
 
 Skeleton.displayName = "PopularPacks.Skeleton";
 
-export const PopularPacks = { CatalogButton, Card, Skeleton }
+export const PopularPacks = { CatalogLink, Card, Skeleton }

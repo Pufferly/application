@@ -10,7 +10,7 @@ import { holidayLook } from "@/renderer/main_window/utils/holiday-look.util";
 import { SnowEdgeWidget } from "@/renderer/main_window/widget/snow-edge/snow-edge.widget";
 import { StartCard } from "@/renderer/main_window/widget/start-card/start-card.parts";
 import styles from "@/renderer/main_window/widget/start-card/start-card.module.scss";
-import { TooltipWidget, WholePixelText } from "@/shared/widget";
+import { WholePixelText } from "@/shared/widget";
 
 export const StartCardWidget = () => {
 	const { t } = useTranslation();
@@ -57,19 +57,17 @@ export const StartCardWidget = () => {
 						<PlusIcon size={20} />
 						<WholePixelText>{t("home.start.create")}</WholePixelText>
 					</button>
-					<TooltipWidget text={t("auth.soon")}>
-						<button
-							type="button"
-							aria-disabled
-							className={clsx(
-								styles["start-card__button"],
-								styles["start-card__button--catalog"]
-							)}
-						>
-							<BoxIcon size={20} />
-							<WholePixelText>{t("home.start.catalog")}</WholePixelText>
-						</button>
-					</TooltipWidget>
+					<button
+						type="button"
+						className={clsx(
+							styles["start-card__button"],
+							styles["start-card__button--catalog"]
+						)}
+						onClick={() => void navigate(ROUTES.catalog)}
+					>
+						<BoxIcon size={20} />
+						<WholePixelText>{t("home.start.catalog")}</WholePixelText>
+					</button>
 				</div>
 			</div>
 		</div>

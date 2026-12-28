@@ -37,6 +37,7 @@ macro_rules! handler {
             crate::backend::account::sign_up::verify_sign_up,
             crate::backend::account::sign_up::cancel_sign_up,
             crate::catalog::modrinth::get_popular_packs,
+            crate::catalog::modrinth::search_packs,
             crate::commands::language::get_language,
             crate::commands::language::set_language,
             crate::commands::settings::get_settings,

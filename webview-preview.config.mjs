@@ -99,6 +99,20 @@ export default {
 			set_holiday_icon: null,
 			get_links: { discord: "https://discord.gg/pufferly", telegram: "https://t.me/pufferly", youtube: "https://www.youtube.com/@pufferly" },
 			get_popular_packs: PACKS,
+			search_packs: async ({ search: { text, minecraftVersion, loader, sort, page } }) => {
+				const facets = ["project_type:modpack", minecraftVersion && `versions:${minecraftVersion}`, loader && `categories:${loader}`].filter(Boolean).map(facet => [facet]);
+				const index = { popular: text.trim() ? "relevance" : "downloads", updated: "updated", newest: "newest" }[sort];
+				const params = new URLSearchParams({ query: text.trim(), facets: JSON.stringify(facets), index, offset: page * 20, limit: 20 });
+				const found = await (await fetch(`https://api.modrinth.com/v2/search?${params}`)).json();
+				return {
+					hasMore: (page + 1) * 20 < found.total_hits,
+					packs: found.hits.map(hit => ({
+						slug: hit.slug, url: `https://modrinth.com/modpack/${hit.slug}`, title: hit.title, author: hit.author, description: hit.description, icon: hit.icon_url,
+						downloads: hit.downloads, updatedAt: hit.date_modified, loaders: ["fabric", "forge", "neoforge", "quilt"].filter(name => hit.categories.includes(name)),
+						minecraftVersion: minecraftVersion ?? hit.versions.at(-1)
+					}))
+				}
+			},
 			get_instances: () => window.__previewInstances ?? INSTANCES,
 			create_instance: ({ instance, cover }) => {
 				window.__previewCover = cover;

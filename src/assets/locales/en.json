@@ -437,6 +437,37 @@
 			"user-not-found": "Player not found."
 		}
 	},
+	"catalog": {
+		"title": "Catalog",
+		"search": "Search modpacks",
+		"clear": "Clear search",
+		"source": "Source",
+		"version": "Minecraft version",
+		"any-version": "Any version",
+		"no-versions": "Could not get Minecraft versions",
+		"loader": "Loader",
+		"any-loader": "Any loader",
+		"sort": "Order",
+		"sorts": {
+			"popular": "Popular",
+			"updated": "Updated",
+			"newest": "New"
+		},
+		"downloads": "Downloads: {{number}}",
+		"updated": "Updated {{day}}",
+		"more": "Show more",
+		"failed": {
+			"title": "The catalog did not load",
+			"text": "Check your connection. Downloaded modpacks work without it.",
+			"retry": "Try again",
+			"instances": "My instances"
+		},
+		"nothing": {
+			"title": "Nothing found",
+			"text": "Try another name, version or loader.",
+			"reset": "Reset filters"
+		}
+	},
 	"instances": {
 		"title": "My instances",
 		"search": "Search instances",

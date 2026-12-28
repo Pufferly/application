@@ -8,7 +8,7 @@ export const MAIN_ITEMS = [
 
 export const PLAYER_ITEMS = [
 	{ name: "instances", icon: CategoryIcon, route: ROUTES.instances },
-	{ name: "catalog", icon: BoxIcon, route: null },
+	{ name: "catalog", icon: BoxIcon, route: ROUTES.catalog },
 	{ name: "skins", icon: ShirtIcon, route: null },
 	{ name: "chats", icon: ChatIcon, route: null }
 ] as const;

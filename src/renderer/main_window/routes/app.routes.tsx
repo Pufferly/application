@@ -13,6 +13,7 @@ import { ResetCodeRoute } from "@/renderer/main_window/routes/auth/reset-code/re
 import { SignInRoute } from "@/renderer/main_window/routes/auth/sign-in/sign-in.route";
 import { SignUpRoute } from "@/renderer/main_window/routes/auth/sign-up/sign-up.route";
 import { SignUpCodeRoute } from "@/renderer/main_window/routes/auth/sign-up-code/sign-up-code.route";
+import { CatalogRoute } from "@/renderer/main_window/routes/catalog/catalog.route";
 import { HomeRoute } from "@/renderer/main_window/routes/home/home.route";
 import { InstanceConfigureRoute } from "@/renderer/main_window/routes/instance-configure/instance-configure.route";
 import { InstanceRoute } from "@/renderer/main_window/routes/instance/instance.route";
@@ -69,6 +70,10 @@ export const AppRoutes = () => {
 							<Route
 								path={ROUTES.instanceConfigure}
 								element={<InstanceConfigureRoute />}
+							/>
+							<Route
+								path={ROUTES.catalog}
+								element={<CatalogRoute />}
 							/>
 						</Route>
 						{redirectTo(ROUTES.home)}

@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { generatePath } from "react-router";
+import { generatePath, useNavigate } from "react-router";
 import { BoxIcon, CategoryIcon, PlusIcon, SearchIcon } from "@/assets/icons/iconly/bold";
 import { LOADER_CHIPS } from "@/renderer/main_window/constants/loader.constant";
 import { ROUTES } from "@/renderer/main_window/constants/routes.constant";
@@ -86,6 +86,7 @@ Card.displayName = "Instances.Card";
 
 const Empty = ({ onCreate }: { onCreate: () => void }) => {
 	const { t } = useTranslation();
+	const navigate = useNavigate();
 
 	return (
 		<EmptyStateWidget
@@ -104,7 +105,7 @@ const Empty = ({ onCreate }: { onCreate: () => void }) => {
 					text={t("instances.catalog")}
 					variant="secondary"
 					icon={BoxIcon}
-					disabledReason={t("auth.soon")}
+					onPress={() => void navigate(ROUTES.catalog)}
 				/>
 			</div>
 		</EmptyStateWidget>

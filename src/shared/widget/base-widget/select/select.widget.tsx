@@ -10,6 +10,7 @@ const TALLEST_MENU = 260;
 
 interface SelectWidgetProps {
 	label: string;
+	size?: "small" | "medium";
 	options: readonly string[];
 	value: string | null;
 	disabledReason?: string;
@@ -19,7 +20,7 @@ interface SelectWidgetProps {
 }
 
 export const SelectWidget = ({
-	label, options, value, disabledReason, isLoading = false, textOf = option => option, onChange
+	label, size = "medium", options, value, disabledReason, isLoading = false, textOf = option => option, onChange
 }: SelectWidgetProps) => {
 	const { ref, isOpen, activeIndex, setActiveIndex, toggle, select, onKeyDown } = useSelect(options, value, onChange);
 	const [isUp, setIsUp] = useState(false);
@@ -45,6 +46,7 @@ export const SelectWidget = ({
 			aria-label={`${label}: ${text}`}
 			className={clsx(
 				styles["select__control"],
+				styles[`select__control--${size}`],
 				{
 					[styles["select__control--open"]]: isOpen,
 					[styles["select__control--disabled"]]: disabledReason !== undefined

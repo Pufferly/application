@@ -1,5 +1,9 @@
 import { RefObject, useEffect } from "react";
 
+const MENU_CONTROL = "[aria-haspopup]:not([aria-disabled=true])";
+
+const opensMenu = ({ target }: MouseEvent): boolean => target instanceof Element && target.closest(MENU_CONTROL) !== null;
+
 export const useCloseOutside = (ref: RefObject<HTMLElement | null>, isOpen: boolean, close: () => void) => {
 	useEffect(() => {
 		if (!isOpen) return;
@@ -10,8 +14,10 @@ export const useCloseOutside = (ref: RefObject<HTMLElement | null>, isOpen: bool
 		}
 		const closeOnClick = (event: MouseEvent) => {
 			if (isPressedInside || isInside(event)) return;
-			event.preventDefault();
-			event.stopPropagation();
+			if (!opensMenu(event)) {
+				event.preventDefault();
+				event.stopPropagation();
+			}
 			close();
 		}
 		const closeOnMenu = (event: MouseEvent) => {

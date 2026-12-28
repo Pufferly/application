@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
-import { PopularPacks } from "@/renderer/main_window/interfaces/catalog.interface";
+import { CatalogPage, CatalogSearch, PopularPacks } from "@/renderer/main_window/interfaces/catalog.interface";
 
 export const catalogApi = {
-	getPopularPacks: () => invoke<PopularPacks>("get_popular_packs")
+	getPopularPacks: () => invoke<PopularPacks>("get_popular_packs"),
+	searchPacks: (search: CatalogSearch) => invoke<CatalogPage>("search_packs", { search })
 }

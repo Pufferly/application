@@ -20,7 +20,7 @@ export const PopularPacksWidget = () => {
 					{t("home.popular.title")}
 					<span className={styles["popular-packs__source"]}>{t("home.popular.source")}</span>
 				</h2>
-				<PopularPacks.CatalogButton />
+				<PopularPacks.CatalogLink />
 			</div>
 			<div className={styles["popular-packs__cards"]}>
 				{packs === null && SKELETON_CARDS.map(card => <PopularPacks.Skeleton key={card} />)}
