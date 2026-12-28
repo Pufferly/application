@@ -1,7 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { generatePath } from "react-router";
-import { SearchIcon } from "@/assets/icons/custom";
-import { BoxIcon, CategoryIcon, PlusIcon } from "@/assets/icons/iconly/bold";
+import { BoxIcon, CategoryIcon, PlusIcon, SearchIcon } from "@/assets/icons/iconly/bold";
 import { LOADER_CHIPS } from "@/renderer/main_window/constants/loader.constant";
 import { ROUTES } from "@/renderer/main_window/constants/routes.constant";
 import { useInstanceCover } from "@/renderer/main_window/hooks/instance-cover.use";
