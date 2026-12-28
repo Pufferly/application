@@ -38,6 +38,7 @@ export const AccountMenuWidget = ({ profile, skin }: PlayerProps) => {
 					name={name}
 					skin={skin}
 					provider={provider}
+					role={profile.role}
 				/>
 				<AccountMenu.Divider />
 				<AccountMenu.Item text={t("account-menu.account")} />
@@ -69,6 +70,7 @@ export const AccountMenuWidget = ({ profile, skin }: PlayerProps) => {
 				<AccountMenu.Name
 					name={name}
 					provider={provider}
+					role={profile.role}
 				/>
 				<ArrowDown2Icon
 					size={18}

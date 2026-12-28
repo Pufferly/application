@@ -28,6 +28,7 @@ macro_rules! handler {
             crate::backend::password_reset::verify_password_reset,
             crate::backend::password_reset::complete_password_reset,
             crate::backend::password_reset::cancel_password_reset,
+            crate::backend::role_icons::get_role_icons,
             crate::backend::sign_up::is_nickname_taken,
             crate::backend::sign_up::start_sign_up,
             crate::backend::sign_up::resend_sign_up,

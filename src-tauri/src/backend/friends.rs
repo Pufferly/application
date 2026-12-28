@@ -15,7 +15,8 @@ pub struct Player {
     id: String,
     name: String,
     account: String,
-    skin_url: Option<String>
+    skin_url: Option<String>,
+    role: Option<String>
 }
 
 #[derive(Deserialize, Serialize)]
@@ -129,13 +130,13 @@ mod tests {
 
     #[test]
     fn passes_players_to_the_page_as_the_server_sent_them() {
-        let found = json!({ "id": "a1", "name": "Alex", "account": "microsoft", "skinUrl": null, "relation": "none" });
+        let found = json!({ "id": "a1", "name": "Alex", "account": "microsoft", "skinUrl": null, "role": "moderator", "relation": "none" });
         assert_eq!(to_value(from_value::<FoundPlayer>(found.clone()).unwrap()).unwrap(), found);
     }
 
     #[test]
     fn knows_which_friends_are_online() {
-        let friend = json!({ "id": "a1", "name": "Alex", "account": "pufferly", "skinUrl": null, "isOnline": true });
+        let friend = json!({ "id": "a1", "name": "Alex", "account": "pufferly", "skinUrl": null, "role": "user", "isOnline": true });
         let lists = json!({ "isHidden": false, "friends": [friend], "incoming": [], "sent": [], "blocked": [] });
         assert_eq!(to_value(from_value::<FriendLists>(lists.clone()).unwrap()).unwrap(), lists);
     }

@@ -9,6 +9,7 @@ pub mod live;
 pub mod news;
 pub mod news_reads;
 pub mod password_reset;
+pub mod role_icons;
 pub mod sign_up;
 
 pub use connection::{ConnectionError, check};

@@ -40,7 +40,7 @@ interface RowProps {
 	onMenu?: (left: number, top: number) => void;
 }
 
-const Row = ({ player: { name, account, skinUrl }, text, isOnline, actions, onMenu }: RowProps) => {
+const Row = ({ player: { name, account, skinUrl, role }, text, isOnline, actions, onMenu }: RowProps) => {
 	const { t } = useTranslation();
 
 	const openByKey = (event: KeyboardEvent<HTMLLIElement>) => {
@@ -84,6 +84,7 @@ const Row = ({ player: { name, account, skinUrl }, text, isOnline, actions, onMe
 				<AccountMenu.Name
 					name={name}
 					provider={account}
+					role={role}
 				/>
 				<span className={styles["friends-panel__text"]}>{text ?? t(`auth-start.${account}.title`)}</span>
 			</div>

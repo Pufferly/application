@@ -9,5 +9,6 @@ pub struct Profile {
     pub id: String,
     pub nickname: Option<String>,
     pub minecraft_name: Option<String>,
-    pub minecraft_uuid: Option<String>
+    pub minecraft_uuid: Option<String>,
+    pub role: Option<String>
 }

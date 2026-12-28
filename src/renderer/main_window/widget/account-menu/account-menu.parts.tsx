@@ -1,9 +1,11 @@
 import clsx from "clsx";
 import { useTranslation } from "react-i18next";
 import { MojangIcon } from "@/assets/icons/brand";
+import { Role } from "@/renderer/main_window/interfaces/account.interface";
 import styles from "@/renderer/main_window/widget/account-menu/account-menu.module.scss";
 import { HolidayMarkWidget } from "@/renderer/main_window/widget/holiday-logo/holiday-logo.widget";
 import { PlayerHeadWidget } from "@/renderer/main_window/widget/player-head/player-head.widget";
+import { RoleIconWidget } from "@/renderer/main_window/widget/role-icon/role-icon.widget";
 import { TooltipWidget } from "@/shared/widget";
 
 interface HeadProps {
@@ -36,14 +38,16 @@ type Provider = "microsoft" | "pufferly";
 interface NameProps {
 	name: string;
 	provider: Provider;
+	role: Role | null;
 }
 
-const Name = ({ name, provider }: NameProps) => {
+const Name = ({ name, provider, role }: NameProps) => {
 	const { t } = useTranslation();
 
 	return (
 		<span className={styles["account-menu__title"]}>
 			<strong className={styles["account-menu__name"]}>{name}</strong>
+			<RoleIconWidget role={role} />
 			<TooltipWidget text={t(`auth-start.${provider}.title`)}>
 				{provider === "microsoft" ? <MojangIcon size={16} /> : <HolidayMarkWidget size={16} />}
 			</TooltipWidget>
@@ -57,7 +61,7 @@ interface PlayerProps extends NameProps {
 	skin: string | null;
 }
 
-const Player = ({ name, skin, provider }: PlayerProps) => {
+const Player = ({ name, skin, provider, role }: PlayerProps) => {
 	const { t } = useTranslation();
 
 	return (
@@ -71,6 +75,7 @@ const Player = ({ name, skin, provider }: PlayerProps) => {
 				<Name
 					name={name}
 					provider={provider}
+					role={role}
 				/>
 				<span className={styles["account-menu__text"]}>{t(`auth-start.${provider}.title`)}</span>
 			</div>

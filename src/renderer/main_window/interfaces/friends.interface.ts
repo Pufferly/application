@@ -1,3 +1,5 @@
+import { Role } from "@/renderer/main_window/interfaces/account.interface";
+
 export type FriendsTab = "friends" | "requests" | "blocked";
 export type Relation = "none" | "friend" | "incoming" | "sent" | "blocked";
 export type FriendChange = "request" | "accept" | "remove-request" | "remove" | "block" | "unblock";
@@ -7,6 +9,7 @@ export interface Player {
 	name: string;
 	account: "microsoft" | "pufferly";
 	skinUrl: string | null;
+	role: Role | null;
 }
 
 export interface Friend extends Player {

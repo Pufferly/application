@@ -119,9 +119,12 @@ export default {
 			get_item_icons: ({ items }) => items.map(() => null),
 			save_item_icons: null,
 			get_game_assets: ({ names }) => names.map(() => null),
+			get_role_icons: Object.fromEntries([["moderator", "%233B9DFF"], ["administrator", "%23F0414A"], ["owner", "%23FFB72E"]].map(([role, color]) => [
+				role, `data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><rect x="2" y="2" width="12" height="12" fill="${color}"/></svg>`
+			])),
 			get_friends: () => window.__previewFriends ?? {
 				isHidden: false,
-				friends: [["1", "Notch_fan", "microsoft"], ["2", "Kateryna", "pufferly"], ["3", "SixteenLettersXX", "microsoft"]].map(([id, name, account]) => ({ id, name, account, skinUrl: null, isOnline: id !== "3" })),
+				friends: [["1", "Notch_fan", "microsoft", "moderator"], ["2", "Kateryna", "pufferly", "administrator"], ["3", "SixteenLettersXX", "microsoft", "owner"], ["10", "Steve_2012", "microsoft", "user"]].map(([id, name, account, role]) => ({ id, name, account, role, skinUrl: null, isOnline: id !== "3" })),
 				incoming: [{ id: "4", name: "RedstoneFox", account: "pufferly", skinUrl: null }, { id: "5", name: "Alex_2010", account: "microsoft", skinUrl: null }],
 				sent: [{ id: "6", name: "BlockMaster", account: "pufferly", skinUrl: null }],
 				blocked: [{ id: "7", name: "Griefer666", account: "microsoft", skinUrl: null }]

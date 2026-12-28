@@ -352,6 +352,11 @@
 			"retry": "Попробовать ещё раз"
 		}
 	},
+	"roles": {
+		"moderator": "Модератор Pufferly",
+		"administrator": "Администратор Pufferly",
+		"owner": "Владелец Pufferly"
+	},
 	"friends": {
 		"title": "Друзья",
 		"title-requests": "Друзья · заявки: {{number}}",
