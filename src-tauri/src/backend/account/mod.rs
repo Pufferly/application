@@ -1,5 +1,6 @@
 pub mod password_reset;
 pub mod sign_up;
+pub mod wardrobe;
 
 use super::api::{Api, ApiError, GUEST};
 use crate::application::discord;
@@ -7,7 +8,7 @@ use crate::application::storage::player::profile::{PROFILE, Profile};
 use crate::application::storage::player::skin as saved_skin;
 use crate::application::storage::player::token::{self, Secret};
 use crate::application::ui::windows;
-use crate::microsoft::skin;
+use crate::microsoft::skin::{self, Model};
 use reqwest::Method;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -15,18 +16,30 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 use tauri::{AppHandle, Emitter, Manager, State, async_runtime};
 use tokio::sync::watch;
-use tokio::time::timeout;
+use tokio::time::{Instant, timeout};
 
 const STATE_EVENT: &str = "account:state";
 const LONGEST_NAME: usize = 64;
 const TOKEN_LIMIT: Duration = Duration::from_secs(3);
+const MOJANG_DELAY: Duration = Duration::from_secs(2 * 60);
+
+#[derive(Clone, Default, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct Worn {
+    skin: Option<String>,
+    skin_id: Option<String>,
+    skin_model: Option<Model>,
+    #[serde(skip)]
+    changed_at: Option<Instant>
+}
 
 #[derive(Clone, Default, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AccountState {
     is_known: bool,
     profile: Option<Profile>,
-    skin: Option<String>,
+    #[serde(flatten)]
+    worn: Worn,
     ended: Option<ApiError>,
     #[serde(skip)]
     is_fresh: bool
@@ -35,7 +48,9 @@ pub struct AccountState {
 impl AccountState {
     fn wears(&self, profile: &Profile) -> bool {
         self.profile.as_ref().is_some_and(|current| {
-            current.id == profile.id && current.game_id() == profile.game_id()
+            current.id == profile.id
+                && current.game_id() == profile.game_id()
+                && current.default_skin == profile.default_skin
         })
     }
 }
@@ -67,6 +82,10 @@ impl Account {
         self.state().profile.as_ref().map(|profile| profile.id.clone())
     }
 
+    pub fn skin_id(&self) -> Option<String> {
+        self.state().worn.skin_id.clone()
+    }
+
     pub async fn token(&self) -> Result<String, ApiError> {
         let mut token = self.watch_token();
         let known = timeout(TOKEN_LIMIT, token.wait_for(Option::is_some)).await;
@@ -88,25 +107,32 @@ fn show(app: &AppHandle, state: AccountState) {
 
 fn show_signed_in(app: &AppHandle, profile: Profile, is_fresh: bool) {
     PROFILE.save(app, &profile);
-    let skin = {
+    let worn = {
         let account = app.state::<Account>();
         let state = account.state();
-        state.skin.clone().filter(|_| state.wears(&profile))
+        if state.wears(&profile) { state.worn.clone() } else { Worn::default() }
     };
-    show(app, AccountState { profile: Some(profile.clone()), skin, is_fresh, ..Default::default() });
-    async_runtime::spawn(refresh_skin(app.clone(), profile));
+    let is_settled = worn.changed_at.is_none_or(|changed_at| changed_at.elapsed() > MOJANG_DELAY);
+    show(app, AccountState { profile: Some(profile.clone()), worn, is_fresh, ..Default::default() });
+    if is_settled {
+        async_runtime::spawn(refresh_skin(app.clone(), profile));
+    }
 }
 
 async fn refresh_skin(app: AppHandle, profile: Profile) {
-    let Ok(image) = skin::load(profile.minecraft_uuid.as_deref(), profile.game_id()).await else { return };
+    let started_at = Instant::now();
+    let chosen = profile.default_skin.as_deref();
+    let Ok(skin) = skin::worn(profile.minecraft_uuid.as_deref(), chosen, profile.game_id()).await else { return };
+    let Ok(image) = skin::download(&skin.id).await else { return };
     let account = app.state::<Account>();
     let mut state = account.state();
-    if !state.wears(&profile) {
+    if !state.wears(&profile) || state.worn.changed_at.is_some_and(|changed_at| changed_at > started_at) {
         return;
     }
     saved_skin::save(&app, Some(&image));
-    state.skin = skin::to_page(&image);
+    state.worn = Worn { skin: skin::to_page(&image), skin_id: Some(skin.id), skin_model: skin.model, changed_at: None };
     let _ = app.emit_to(windows::MAIN, STATE_EVENT, state.clone());
+    discord::refresh(&app);
 }
 
 fn device_name(host: &str) -> String {
@@ -155,7 +181,8 @@ pub async fn end(app: AppHandle, token: String, error: ApiError) {
 pub async fn restore(app: &AppHandle) {
     let (token, profile) = token::read(app, Secret::Account).await.zip(PROFILE.read(app)).unzip();
     let skin = profile.as_ref().and_then(|_| saved_skin::read(app)).and_then(|image| skin::to_page(&image));
-    show(app, AccountState { profile, skin, ..Default::default() });
+    let skin_id = profile.as_ref().and_then(|profile| profile.default_skin.clone());
+    show(app, AccountState { profile, worn: Worn { skin, skin_id, ..Default::default() }, ..Default::default() });
     app.state::<Account>().token.send_replace(token);
 }
 

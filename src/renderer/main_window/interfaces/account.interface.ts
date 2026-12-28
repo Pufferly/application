@@ -1,3 +1,4 @@
+import type { SkinModel } from "@pufferly/skin-viewer";
 import { ApiError } from "@/renderer/main_window/interfaces/api-error.interface";
 
 export type Role = "user" | "moderator" | "administrator" | "owner";
@@ -15,6 +16,8 @@ export interface AccountState {
 	isKnown: boolean;
 	profile: Profile | null;
 	skin: string | null;
+	skinId: string | null;
+	skinModel: SkinModel | null;
 	ended: ApiError | null;
 }
 

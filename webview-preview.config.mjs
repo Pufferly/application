@@ -49,6 +49,18 @@ const PACKS = {
 	]
 }
 
+const skinsOf = (title, skins) => ({ title, skins: skins.map(([name, ...ids]) => ({ name, variants: ids.map((id, index) => ({ id, model: ids.length > 1 && index === 0 ? "slim" : "classic" })) })) });
+const SKINS = [
+	skinsOf(null, [
+		["Alex", "46acd06e8483b176e8ea39fc12fe105eb3a2a4970f5100057e9d84d4b60bdfa7", "1abc803022d8300ab7578b189294cce39622d9a404cdc00d3feacfdf45be6981"],
+		["Ari", "6ac6ca262d67bcfb3dbc924ba8215a18195497c780058a5749de674217721892", "4c05ab9e07b3505dc3ec11370c3bdce5570ad2fb2b562e9b9dd9cf271f81aa44"],
+		["Steve", "d5c4ee5ce20aed9e33e866c66caa37178606234b3721084bf01d13320fb2eb3f", "31f477eb1a7beee631c2ca64d06f8f68fa93a3386d04452ab27f43acdf1b60cb"]
+	]),
+	skinsOf("Striding Hero", [
+		["Snowfeather", "721c05483a435d4362047ccb62e075ef5f001aa63a7e0e2afe03e60759bab91d"]
+	])
+];
+
 const INSTANCES = [
 	["Выживание с друзьями", "grass_block", "fabric", "26.4.1"],
 	["Create: Arctic Adventure", "clock", "forge", "1.20.1"],
@@ -143,6 +155,12 @@ export default {
 				window.__webviewPreview.emit("packs:installs", []);
 				return null;
 			},
+			get_game_skins: () => window.__previewSkins ?? SKINS,
+			wear_skin: ({ id, model }) => new Promise((resolve, reject) => setTimeout(() => {
+				if (window.__previewSkinError) return reject({ code: window.__previewSkinError });
+				window.__previewWorn?.(id, model);
+				resolve(null);
+			}, 1500)),
 			get_instances: () => window.__previewInstances ?? INSTANCES,
 			create_instance: ({ instance, cover }) => {
 				window.__previewCover = cover;

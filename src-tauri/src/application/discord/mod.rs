@@ -31,7 +31,8 @@ fn situation(app: &AppHandle) -> Option<Situation> {
 fn current(app: &AppHandle) -> Option<Presence> {
     let is_enabled = SETTINGS.read(app).unwrap_or_default().is_discord_status_enabled;
     let situation = is_enabled.then(|| situation(app)).flatten()?;
-    let head = app.state::<Account>().profile().as_ref().and_then(Head::of);
+    let account = app.state::<Account>();
+    let head = account.profile().and_then(|profile| Head::of(&profile, account.skin_id().as_deref()));
     Some(Presence::of(situation, head, language::current(app)))
 }
 

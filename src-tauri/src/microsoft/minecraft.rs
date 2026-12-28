@@ -1,6 +1,8 @@
-use super::{address, read, rejected, send, skin};
+use super::skin::{self, Model};
+use super::{address, read, rejected, send};
 use crate::backend::CLIENT;
 use crate::backend::api::ApiError;
+use reqwest::multipart::{Form, Part};
 use reqwest::{RequestBuilder, StatusCode};
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -9,6 +11,7 @@ const XBOX_URL: &str = "https://user.auth.xboxlive.com/user/authenticate";
 const XSTS_URL: &str = "https://xsts.auth.xboxlive.com/xsts/authorize";
 const SIGN_IN_URL: &str = "https://api.minecraftservices.com/authentication/login_with_xbox";
 const PROFILE_URL: &str = "https://api.minecraftservices.com/minecraft/profile";
+const SKINS_URL: &str = "https://api.minecraftservices.com/minecraft/profile/skins";
 const JOIN_URL: &str = "https://sessionserver.mojang.com/session/minecraft/join";
 
 #[derive(Deserialize)]
@@ -115,6 +118,13 @@ pub async fn join(token: &str, player: &Player, server_id: &str) -> Result<(), A
     let body = json!({ "accessToken": token, "selectedProfile": player.id, "serverId": server_id });
     let response = send(post(JOIN_URL, body)).await?;
     if response.status().is_success() { Ok(()) } else { Err(ApiError::local("minecraft-refused")) }
+}
+
+pub async fn wear_skin(token: &str, image: Vec<u8>, model: Model) -> Result<(), ApiError> {
+    let picture = Part::bytes(image).file_name("skin.png").mime_str("image/png").map_err(|_| rejected())?;
+    let form = Form::new().text("variant", model.name()).part("file", picture);
+    let response = send(CLIENT.post(address(SKINS_URL)).bearer_auth(token).multipart(form)).await?;
+    if response.status().is_success() { Ok(()) } else { Err(ApiError::local("skin-refused")) }
 }
 
 #[cfg(test)]

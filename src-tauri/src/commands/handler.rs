@@ -36,6 +36,8 @@ macro_rules! handler {
             crate::backend::account::sign_up::resend_sign_up,
             crate::backend::account::sign_up::verify_sign_up,
             crate::backend::account::sign_up::cancel_sign_up,
+            crate::backend::account::wardrobe::get_game_skins,
+            crate::backend::account::wardrobe::wear_skin,
             crate::catalog::install::get_pack_installs,
             crate::catalog::install::install_pack,
             crate::catalog::install::stop_pack_install,

@@ -21,9 +21,13 @@ pub struct Head {
 }
 
 impl Head {
-    pub fn of(profile: &Profile) -> Option<Self> {
-        let uuid = Uuid::parse_str(profile.minecraft_uuid.as_deref()?).ok()?.simple();
-        Some(Self { image: format!("{HEADS_URL}/{uuid}/{HEAD_SIZE}"), nickname: profile.minecraft_name.clone()? })
+    pub fn of(profile: &Profile, skin_id: Option<&str>) -> Option<Self> {
+        let nickname = profile.minecraft_name.as_ref().or(profile.nickname.as_ref())?;
+        let source = match skin_id {
+            Some(id) => id.into(),
+            None => Uuid::parse_str(profile.minecraft_uuid.as_deref()?).ok()?.simple().to_string()
+        };
+        Some(Self { image: format!("{HEADS_URL}/{source}/{HEAD_SIZE}"), nickname: nickname.clone() })
     }
 }
 
@@ -107,19 +111,22 @@ mod tests {
     }
 
     #[test]
-    fn only_a_minecraft_player_has_a_head() {
+    fn a_new_skin_changes_the_head() {
         let profile = |uuid: Option<&str>| Profile {
             id: "1".into(),
             nickname: Some("Builder".into()),
             minecraft_name: uuid.map(|_| "Notch".into()),
             minecraft_uuid: uuid.map(Into::into),
+            default_skin: None,
             role: None
         };
-        let head = Head::of(&profile(Some("069a79f4-44e9-4726-a5be-fca90e38aaf5"))).unwrap();
-        assert_eq!(head.image, "https://mc-heads.net/avatar/069a79f444e94726a5befca90e38aaf5/128");
-        assert_eq!(head.nickname, "Notch");
-        assert_eq!(Head::of(&profile(None)), None);
-        assert_eq!(Head::of(&profile(Some("../broken"))), None);
+        let notch = profile(Some("069a79f4-44e9-4726-a5be-fca90e38aaf5"));
+        let head = |image: &str, nickname: &str| Some(Head { image: image.into(), nickname: nickname.into() });
+        assert_eq!(Head::of(&notch, None), head("https://mc-heads.net/avatar/069a79f444e94726a5befca90e38aaf5/128", "Notch"));
+        assert_eq!(Head::of(&notch, Some("ab12")), head("https://mc-heads.net/avatar/ab12/128", "Notch"));
+        assert_eq!(Head::of(&profile(None), Some("c3")), head("https://mc-heads.net/avatar/c3/128", "Builder"));
+        assert_eq!(Head::of(&profile(None), None), None);
+        assert_eq!(Head::of(&profile(Some("../broken")), None), None);
     }
 
     #[test]

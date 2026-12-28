@@ -1,4 +1,4 @@
-import { useSkinViewer } from "@pufferly/skin-viewer";
+import { type SkinModel, useSkinViewer } from "@pufferly/skin-viewer";
 import clsx from "clsx";
 import { useTranslation } from "react-i18next";
 import { useOfflineReason } from "@/renderer/main_window/hooks/offline-reason.use";
@@ -12,15 +12,16 @@ const BADGE_SIZE = 24;
 interface PlayerCharacterWidgetProps {
 	profile: Profile;
 	skinUrl: string | null;
+	skinModel: SkinModel | null;
 }
 
-export const PlayerCharacterWidget = ({ profile, skinUrl }: PlayerCharacterWidgetProps) => {
+export const PlayerCharacterWidget = ({ profile, skinUrl, skinModel }: PlayerCharacterWidgetProps) => {
 	const { t } = useTranslation();
 	const offlineReason = useOfflineReason();
 	const hint = t("skins.turn-hint");
 	const { boxRef, canvasRef, nameTagRef, hintRef, isReady, hasFailed } = useSkinViewer({
 		skin: skinUrl,
-		skinModel: null,
+		skinModel,
 		cape: null,
 		nameTag: mainNameOf(profile),
 		hint,

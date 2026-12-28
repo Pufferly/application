@@ -526,7 +526,24 @@
 	"skins": {
 		"title": "Skins",
 		"turn-hint": "Drag to rotate",
-		"failed": "The skin did not load"
+		"failed": "The skin did not load",
+		"standard": "Default skins",
+		"arms": {
+			"classic": "Classic arms",
+			"slim": "Slim arms",
+			"change": "Change arms"
+		},
+		"list-failed": {
+			"title": "The skins did not load",
+			"text": "Try again a little later.",
+			"retry": "Try again"
+		},
+		"errors": {
+			"maintenance": "Maintenance is under way. You can change your skin when it is over.",
+			"microsoft-signed-out": "You are signed out of Microsoft on this computer. Sign out of your account and sign in again.",
+			"skin-refused": "Minecraft did not accept the skin. Try again a little later.",
+			"too-many-attempts": "You changed your skin too often. Wait a little and try again."
+		}
 	},
 	"instances": {
 		"title": "My instances",

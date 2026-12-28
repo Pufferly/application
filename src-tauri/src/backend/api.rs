@@ -109,6 +109,10 @@ impl Api {
         self.send(Method::POST, path, Some(body)).await.map(|_| ())
     }
 
+    pub async fn put(&self, path: &str, body: Value) -> Result<(), ApiError> {
+        self.send(Method::PUT, path, Some(body)).await.map(|_| ())
+    }
+
     pub async fn change(&self, method: Method, path: &str) -> Result<(), ApiError> {
         self.send(method, path, None).await.map(|_| ())
     }

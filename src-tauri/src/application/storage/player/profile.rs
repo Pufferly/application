@@ -12,6 +12,7 @@ pub struct Profile {
     pub nickname: Option<String>,
     pub minecraft_name: Option<String>,
     pub minecraft_uuid: Option<String>,
+    pub default_skin: Option<String>,
     pub role: Option<String>
 }
 

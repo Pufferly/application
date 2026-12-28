@@ -33,7 +33,7 @@ export default defineConfig({
 		port: 5170,
 		strictPort: true,
 		watch: {
-			ignored: ["**/src-tauri/**"]
+			ignored: ["**/src-tauri/**", "!**/node_modules/@pufferly/skin-viewer/**"]
 		}
 	}
 });

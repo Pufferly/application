@@ -1,10 +1,11 @@
-use super::{address, default_skin, read, rejected, send};
+use super::{address, default_skin, minecraft, read, rejected, send, session};
 use crate::backend::CLIENT;
 use crate::backend::api::ApiError;
 use base64::Engine;
 use base64::prelude::BASE64_STANDARD;
 use reqwest::StatusCode;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
+use tauri::AppHandle;
 use uuid::Uuid;
 
 const PLAYER_URL: &str = "https://sessionserver.mojang.com/session/minecraft/profile";
@@ -35,19 +36,55 @@ struct Worn {
 
 #[derive(Deserialize)]
 struct Texture {
-    url: String
+    url: String,
+    metadata: Option<Metadata>
+}
+
+#[derive(Deserialize)]
+struct Metadata {
+    model: Option<Model>
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Deserialize, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Model {
+    Classic,
+    Slim
+}
+
+impl Model {
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Classic => "classic",
+            Self::Slim => "slim"
+        }
+    }
+}
+
+#[derive(Debug, PartialEq)]
+pub struct Skin {
+    pub id: String,
+    pub model: Option<Model>
+}
+
+fn is_texture(id: &str) -> bool {
+    !id.is_empty() && id.bytes().all(|char| char.is_ascii_hexdigit())
+}
+
+fn id_of(url: &str) -> Option<&str> {
+    url.split_once(TEXTURES).map(|(_, id)| id).filter(|id| is_texture(id))
 }
 
 pub fn safe_url(url: &str) -> Option<String> {
-    let (_, texture) = url.split_once(TEXTURES)?;
-    let is_texture = texture.chars().all(|char| char.is_ascii_hexdigit());
-    is_texture.then(|| format!("https://{TEXTURES}{texture}"))
+    id_of(url).map(|id| format!("https://{TEXTURES}{id}"))
 }
 
-fn url_of(player: &Player) -> Option<String> {
+fn worn_by(player: &Player) -> Option<Skin> {
     let property = player.properties.iter().find(|property| property.name == "textures")?;
     let textures: Textures = serde_json::from_slice(&BASE64_STANDARD.decode(&property.value).ok()?).ok()?;
-    safe_url(&textures.textures.skin?.url)
+    let texture = textures.textures.skin?;
+    let model = texture.metadata.and_then(|metadata| metadata.model).unwrap_or(Model::Classic);
+    Some(Skin { id: id_of(&texture.url)?.into(), model: Some(model) })
 }
 
 fn is_png(image: &[u8]) -> bool {
@@ -58,16 +95,19 @@ pub fn to_page(image: &[u8]) -> Option<String> {
     is_png(image).then(|| format!("data:image/png;base64,{}", BASE64_STANDARD.encode(image)))
 }
 
-async fn find(uuid: &str) -> Result<Option<String>, ApiError> {
+async fn find(uuid: &str) -> Result<Option<Skin>, ApiError> {
     let response = send(CLIENT.get(address(&format!("{PLAYER_URL}/{uuid}")))).await?;
     if response.status() == StatusCode::NO_CONTENT {
         return Ok(None);
     }
-    Ok(url_of(&read(response).await?))
+    Ok(worn_by(&read(response).await?))
 }
 
-async fn download(url: &str) -> Result<Vec<u8>, ApiError> {
-    let response = send(CLIENT.get(address(url))).await?;
+pub async fn download(id: &str) -> Result<Vec<u8>, ApiError> {
+    if !is_texture(id) {
+        return Err(rejected());
+    }
+    let response = send(CLIENT.get(address(&format!("https://{TEXTURES}{id}")))).await?;
     if !response.status().is_success() {
         return Err(rejected());
     }
@@ -75,13 +115,19 @@ async fn download(url: &str) -> Result<Vec<u8>, ApiError> {
     if is_png(&image) { Ok(image) } else { Err(rejected()) }
 }
 
-pub async fn load(minecraft_uuid: Option<&str>, player: Uuid) -> Result<Vec<u8>, ApiError> {
+pub async fn worn(minecraft_uuid: Option<&str>, chosen: Option<&str>, player: Uuid) -> Result<Skin, ApiError> {
     let worn = match minecraft_uuid {
         Some(uuid) => find(uuid).await?,
-        None => None
+        None => chosen.map(|id| Skin { id: id.into(), model: None })
     };
-    let url = worn.unwrap_or_else(|| format!("https://{TEXTURES}{}", default_skin::texture_of(player)));
-    download(&url).await
+    Ok(worn.unwrap_or_else(|| Skin { id: default_skin::texture_of(player).into(), model: None }))
+}
+
+pub async fn wear(app: &AppHandle, uuid: &str, image: Vec<u8>, model: Model) -> Result<(), ApiError> {
+    let Some(session) = session::open(app, uuid).await? else {
+        return Err(ApiError::local("microsoft-signed-out"));
+    };
+    minecraft::wear_skin(&session.token, image, model).await
 }
 
 #[cfg(test)]
@@ -89,10 +135,10 @@ mod tests {
     use super::*;
     use serde_json::json;
 
-    fn url_from(textures: &str) -> Option<String> {
+    fn skin_from(textures: &str) -> Option<Skin> {
         let value = BASE64_STANDARD.encode(textures);
         let player = json!({ "properties": [{ "name": "textures", "value": value }] });
-        url_of(&serde_json::from_value(player).unwrap())
+        worn_by(&serde_json::from_value(player).unwrap())
     }
 
     #[test]
@@ -106,8 +152,10 @@ mod tests {
     #[test]
     fn finds_the_skin_a_player_wears() {
         let worn = r#"{"textures":{"SKIN":{"url":"http://textures.minecraft.net/texture/ab12"},"CAPE":{"url":"x"}}}"#;
-        assert_eq!(url_from(worn).as_deref(), Some("https://textures.minecraft.net/texture/ab12"));
-        assert_eq!(url_from(r#"{"textures":{}}"#), None);
+        assert_eq!(skin_from(worn), Some(Skin { id: "ab12".into(), model: Some(Model::Classic) }));
+        let slim = r#"{"textures":{"SKIN":{"url":"http://textures.minecraft.net/texture/c3","metadata":{"model":"slim"}}}}"#;
+        assert_eq!(skin_from(slim), Some(Skin { id: "c3".into(), model: Some(Model::Slim) }));
+        assert_eq!(skin_from(r#"{"textures":{}}"#), None);
     }
 
     #[test]
