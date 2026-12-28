@@ -303,6 +303,7 @@
 	"account-menu": {
 		"label": "Меню аккаунта",
 		"account": "Аккаунт",
+		"panel": "Панель команды",
 		"sign-out": "Выйти"
 	},
 	"news": {

@@ -5,7 +5,7 @@ import { accountApi } from "@/api/account.api";
 import { ArrowDown2Icon } from "@/assets/icons/iconly/bold";
 import { useAccountMenu } from "@/renderer/main_window/hooks/account-menu.use";
 import { PlayerProps } from "@/renderer/main_window/interfaces/account.interface";
-import { mainNameOf } from "@/renderer/main_window/utils/profile.util";
+import { isInTeam, mainNameOf } from "@/renderer/main_window/utils/profile.util";
 import styles from "@/renderer/main_window/widget/account-menu/account-menu.module.scss";
 import { AccountMenu } from "@/renderer/main_window/widget/account-menu/account-menu.parts";
 import { HolidayCapWidget } from "@/renderer/main_window/widget/holiday-cap/holiday-cap.widget";
@@ -16,6 +16,11 @@ export const AccountMenuWidget = ({ profile, skin }: PlayerProps) => {
 	const menuId = useId();
 	const name = mainNameOf(profile);
 	const provider = profile.minecraftName ? "microsoft" : "pufferly";
+
+	const openPanel = () => {
+		toggle();
+		void accountApi.openPanel();
+	}
 
 	return (
 		<div
@@ -42,6 +47,13 @@ export const AccountMenuWidget = ({ profile, skin }: PlayerProps) => {
 				/>
 				<AccountMenu.Divider />
 				<AccountMenu.Item text={t("account-menu.account")} />
+				{isInTeam(profile) && (
+					<AccountMenu.Item
+						text={t("account-menu.panel")}
+						isExternal
+						onPress={openPanel}
+					/>
+				)}
 				<AccountMenu.Divider />
 				<AccountMenu.Item
 					text={t("account-menu.sign-out")}

@@ -76,6 +76,7 @@ export default {
 			get_account_state: { isKnown: true, profile: null, ended: null },
 			sign_in: null,
 			sign_out: null,
+			open_panel: null,
 			start_password_reset: { resetToken: "preview" },
 			resend_password_reset: null,
 			verify_password_reset: null,

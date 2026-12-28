@@ -5,6 +5,7 @@ mod connection;
 pub mod content;
 mod images;
 pub mod live;
+pub mod panel;
 
 pub use connection::{ConnectionError, check};
 

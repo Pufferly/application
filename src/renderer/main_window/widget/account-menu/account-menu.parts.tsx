@@ -1,6 +1,7 @@
 import clsx from "clsx";
 import { useTranslation } from "react-i18next";
 import { MojangIcon } from "@/assets/icons/brand";
+import { ArrowUpRightIcon } from "@/assets/icons/custom";
 import { Role } from "@/renderer/main_window/interfaces/account.interface";
 import styles from "@/renderer/main_window/widget/account-menu/account-menu.module.scss";
 import { HolidayMarkWidget } from "@/renderer/main_window/widget/holiday-logo/holiday-logo.widget";
@@ -94,7 +95,15 @@ const Divider = () => (
 
 Divider.displayName = "AccountMenu.Divider";
 
-const Item = ({ text, onPress }: { text: string; onPress?: () => void }) => {
+const EXTERNAL_ICON_SIZE = 16;
+
+interface ItemProps {
+	text: string;
+	isExternal?: boolean;
+	onPress?: () => void;
+}
+
+const Item = ({ text, isExternal = false, onPress }: ItemProps) => {
 	const { t } = useTranslation();
 	const item = (
 		<button
@@ -105,7 +114,8 @@ const Item = ({ text, onPress }: { text: string; onPress?: () => void }) => {
 			className={styles["account-menu__item"]}
 			onClick={onPress}
 		>
-			{text}
+			<span className={styles["account-menu__item-text"]}>{text}</span>
+			{isExternal && <ArrowUpRightIcon size={EXTERNAL_ICON_SIZE} />}
 		</button>
 	);
 
