@@ -2,6 +2,7 @@ pub mod password_reset;
 pub mod sign_up;
 
 use super::api::{self, ApiError};
+use crate::application::discord;
 use crate::application::storage::player::profile::{PROFILE, Profile};
 use crate::application::storage::player::skin as saved_skin;
 use crate::application::storage::player::token::{self, Secret};
@@ -81,6 +82,7 @@ fn show(app: &AppHandle, state: AccountState) {
     let state = AccountState { is_known: true, ..state };
     *app.state::<Account>().state() = state.clone();
     let _ = app.emit_to(windows::MAIN, STATE_EVENT, state);
+    discord::refresh(app);
 }
 
 fn show_signed_in(app: &AppHandle, profile: Profile, is_fresh: bool) {

@@ -4,6 +4,7 @@ pub mod folders;
 mod install;
 mod launch;
 
+use crate::application::discord;
 use crate::application::storage::launcher::settings::{AfterLaunch, SETTINGS, most_ram_mb};
 use crate::application::storage::player::profile::Profile;
 use crate::application::ui::windows;
@@ -11,7 +12,7 @@ use crate::backend::account::Account;
 use crate::backend::api::ApiError;
 use crate::instances::{self, Instance};
 use crate::microsoft::session;
-use activities::{Activities, Activity};
+use activities::{Activities, Activity, Game};
 use failure::Failure;
 use folders::Folders;
 use install::install;
@@ -74,7 +75,7 @@ pub fn play_game(app: AppHandle, account: State<'_, Account>, activities: State<
     let instance = instances::find(&app, &profile.id, id);
     let instance = instance.ok_or_else(|| ApiError::local("not-found"))?;
     let folders = Folders::of(&app).ok_or_else(|| ApiError::local("not-saved"))?;
-    let Some(stop) = activities.begin(id) else { return Ok(()) };
+    let Some(stop) = activities.begin(id, Game::of(&instance)) else { return Ok(()) };
     activities::show(&app);
     let app = app.clone();
     async_runtime::spawn(async move {
@@ -82,6 +83,7 @@ pub fn play_game(app: AppHandle, account: State<'_, Account>, activities: State<
         let activities = app.state::<Activities>();
         activities.end(id, result);
         activities::show(&app);
+        discord::refresh(&app);
         if !activities.has_games() {
             windows::come_back(&app);
         }

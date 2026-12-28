@@ -8,6 +8,7 @@ mod microsoft;
 mod minecraft;
 mod system;
 
+use application::discord;
 use application::ui::window::navigation;
 use application::ui::window::restore::Restore;
 use application::ui::{bootstrap_window, holiday_icon, platform, tray, windows};
@@ -42,6 +43,7 @@ pub fn run() {
             holiday_icon::restore(app.handle());
             tray::create(app.handle())?;
             windows::prepare(app.handle());
+            discord::start(app.handle());
             bootstrap_window::start(app.handle());
             Ok(())
         })

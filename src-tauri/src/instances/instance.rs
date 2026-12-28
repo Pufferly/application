@@ -10,7 +10,7 @@ const LONGEST_NAME: usize = 32;
 #[serde(rename_all = "camelCase")]
 pub struct Instance {
     pub id: Uuid,
-    name: String,
+    pub name: String,
     icon: String,
     pub loader: Loader,
     pub minecraft_version: String,

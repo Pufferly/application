@@ -28,7 +28,7 @@ pub struct Settings {
     pub window_height: u64,
     pub is_fullscreen: bool,
     pub after_launch: AfterLaunch,
-    is_discord_status_enabled: bool
+    pub is_discord_status_enabled: bool
 }
 
 impl Default for Settings {

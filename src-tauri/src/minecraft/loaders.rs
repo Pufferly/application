@@ -35,6 +35,16 @@ impl Loader {
             Self::Quilt => "quilt"
         }
     }
+
+    pub fn title(self) -> &'static str {
+        match self {
+            Self::Vanilla => "Vanilla",
+            Self::Fabric => "Fabric",
+            Self::Forge => "Forge",
+            Self::NeoForge => "NeoForge",
+            Self::Quilt => "Quilt"
+        }
+    }
 }
 
 #[derive(Debug, Default, PartialEq, Serialize)]

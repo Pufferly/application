@@ -1,6 +1,7 @@
 use super::holiday_icon;
 use super::window::placement::{Area, placed_in};
 use super::window::{fixed_size, menu, restore, visibility};
+use crate::application::discord;
 use crate::backend::live::Live;
 use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::{AppHandle, LogicalPosition, LogicalSize, Manager, WebviewWindow, WindowEvent};
@@ -67,6 +68,7 @@ pub fn prepare(app: &AppHandle) {
 fn hide(window: &WebviewWindow) {
     let _ = window.hide();
     visibility::sync(window);
+    discord::refresh(window.app_handle());
 }
 
 fn focus(window: &WebviewWindow) {
@@ -74,6 +76,11 @@ fn focus(window: &WebviewWindow) {
     let _ = window.unminimize();
     let _ = window.set_focus();
     visibility::sync(window);
+    discord::refresh(window.app_handle());
+}
+
+pub fn is_any_open(app: &AppHandle) -> bool {
+    app.webview_windows().values().any(|window| window.is_visible().unwrap_or(false))
 }
 
 pub fn show(app: &AppHandle, label: &str) {

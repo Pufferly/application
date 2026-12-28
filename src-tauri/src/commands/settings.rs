@@ -1,3 +1,4 @@
+use crate::application::discord;
 use crate::application::storage::launcher::settings::{SETTINGS, Settings, most_ram_mb};
 use serde::Serialize;
 use tauri::{AppHandle, Manager};
@@ -23,4 +24,5 @@ pub fn get_settings(app: AppHandle) -> SettingsInfo {
 #[tauri::command(async)]
 pub fn save_settings(app: AppHandle, settings: Settings) {
     SETTINGS.save(&app, &settings.checked(most_ram_mb()));
+    discord::refresh(&app);
 }
