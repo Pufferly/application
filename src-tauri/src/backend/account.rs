@@ -76,14 +76,14 @@ fn show(app: &AppHandle, state: AccountState) {
     let _ = app.emit_to(windows::MAIN, STATE_EVENT, state);
 }
 
-fn show_signed_in(app: &AppHandle, profile: Profile) {
+fn show_signed_in(app: &AppHandle, profile: Profile, is_fresh: bool) {
     PROFILE.save(app, &profile);
     let skin = {
         let account = app.state::<Account>();
         let state = account.state();
         state.skin.clone().filter(|_| state.wears(&profile))
     };
-    show(app, AccountState { profile: Some(profile.clone()), skin, is_fresh: true, ..Default::default() });
+    show(app, AccountState { profile: Some(profile.clone()), skin, is_fresh, ..Default::default() });
     async_runtime::spawn(refresh_skin(app.clone(), profile));
 }
 
@@ -128,7 +128,7 @@ async fn forget(app: &AppHandle, ended: Option<ApiError>) {
 }
 
 pub async fn confirm(app: AppHandle, token: String) {
-    if app.state::<Account>().state().is_fresh {
+    if std::mem::take(&mut app.state::<Account>().state().is_fresh) {
         return;
     }
     let answer = api::get::<Profile>("me", Some(&token)).await;
@@ -136,7 +136,7 @@ pub async fn confirm(app: AppHandle, token: String) {
         return;
     }
     match answer {
-        Ok(profile) => show_signed_in(&app, profile),
+        Ok(profile) => show_signed_in(&app, profile, false),
         Err(error) if error.ends_session() => forget(&app, Some(error)).await,
         Err(_) => {}
     }
@@ -169,7 +169,7 @@ pub async fn open(app: &AppHandle, token: String) -> Result<(), ApiError> {
         }
     };
     token::save(app, Secret::Account, token.clone()).await;
-    show_signed_in(app, profile);
+    show_signed_in(app, profile, true);
     app.state::<Account>().token.send_replace(Some(token));
     Ok(())
 }
