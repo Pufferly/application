@@ -4,6 +4,7 @@ pub mod folders;
 mod install;
 mod launch;
 mod playtime;
+pub mod sessions;
 
 use crate::application::discord;
 use crate::application::storage::launcher::settings::{AfterLaunch, SETTINGS, most_ram_mb};

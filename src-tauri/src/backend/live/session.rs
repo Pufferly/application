@@ -4,6 +4,7 @@ use crate::backend::account::{self, Account};
 use crate::backend::api::ApiError;
 use crate::backend::community::friends::{self, Presence};
 use crate::backend::content::links;
+use crate::game::sessions;
 use futures_util::{SinkExt, StreamExt};
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
@@ -99,6 +100,7 @@ fn receive(app: &AppHandle, text: &str, token: Option<&str>, delayed: &mut Delay
         Ok(ServerMessage::Account { is_signed_in, error }) => {
             if is_signed_in {
                 friends::announce(app);
+                sessions::send_soon(app);
             }
             answer(app, token, is_signed_in, error);
             return false;
