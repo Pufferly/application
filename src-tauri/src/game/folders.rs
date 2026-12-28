@@ -47,7 +47,7 @@ impl Folders {
 
 pub fn inside(dir: &Path, name: &str) -> Option<PathBuf> {
     let path = Path::new(name);
-    let is_safe = !name.is_empty() && !name.contains('\\') && path.components().all(|part| matches!(part, Component::Normal(_)));
+    let is_safe = !name.is_empty() && !name.contains("\\") && path.components().all(|part| matches!(part, Component::Normal(_)));
     is_safe.then(|| dir.join(path))
 }
 

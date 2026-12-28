@@ -1,6 +1,6 @@
 use super::holiday_icon;
 use super::windows::{focus_current, toggle_current};
-use crate::application::storage::language::{self, Language};
+use crate::application::storage::launcher::language::{self, Language};
 use tauri::image::Image;
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};

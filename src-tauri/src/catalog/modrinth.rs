@@ -61,7 +61,7 @@ fn is_slug(slug: &str) -> bool {
 }
 
 fn is_release(version: &str) -> bool {
-    version.split('.').all(|part| !part.is_empty() && part.bytes().all(|byte| byte.is_ascii_digit()))
+    version.split(".").all(|part| !part.is_empty() && part.bytes().all(|byte| byte.is_ascii_digit()))
 }
 
 impl Hit {

@@ -1,4 +1,4 @@
-use crate::application::storage::settings::{SETTINGS, Settings, most_ram_mb};
+use crate::application::storage::launcher::settings::{SETTINGS, Settings, most_ram_mb};
 use serde::Serialize;
 use tauri::{AppHandle, Manager};
 

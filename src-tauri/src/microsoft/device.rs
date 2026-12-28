@@ -41,7 +41,7 @@ struct Refusal {
 
 impl Tokens {
     pub fn email(&self) -> Option<String> {
-        let claims = self.id_token.as_deref()?.split('.').nth(1)?;
+        let claims = self.id_token.as_deref()?.split(".").nth(1)?;
         let claims = BASE64_URL_SAFE_NO_PAD.decode(claims).ok()?;
         serde_json::from_slice::<Claims>(&claims).ok()?.email
     }

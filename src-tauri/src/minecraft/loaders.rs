@@ -65,11 +65,11 @@ struct Promotions {
 }
 
 fn numbers(version: &str) -> Vec<u64> {
-    version.split(['.', '-', '+']).filter_map(|part| part.parse().ok()).collect()
+    version.split(|char: char| ".-+".contains(char)).filter_map(|part| part.parse().ok()).collect()
 }
 
 fn age(version: &str) -> (Vec<u64>, bool, Vec<u64>) {
-    match version.split_once(['-', '+']) {
+    match version.split_once(|char: char| "-+".contains(char)) {
         Some((release, draft)) => (numbers(release), false, numbers(draft)),
         None => (numbers(version), true, Vec::new())
     }
@@ -99,7 +99,7 @@ async fn with_nearest(list: LoaderVersions, minecraft: &str, supported: &[String
 
 fn meta_versions(entries: Vec<MetaEntry>) -> LoaderVersions {
     let loaders = entries.into_iter().map(|entry| entry.loader);
-    let (stable, other): (Vec<_>, Vec<_>) = loaders.partition(|loader| loader.stable.unwrap_or(!loader.version.contains('-')));
+    let (stable, other): (Vec<_>, Vec<_>) = loaders.partition(|loader| loader.stable.unwrap_or(!loader.version.contains("-")));
     let names = |loaders: Vec<MetaLoader>| newest_first(loaders.into_iter().map(|loader| loader.version).collect());
     let stable = names(stable);
     let recommended = stable.first().cloned();
@@ -124,7 +124,7 @@ fn versions_for(builds: &[Build], minecraft: &str) -> Vec<String> {
 }
 
 fn prefixed_build(name: &str) -> Option<Build> {
-    let (minecraft, version) = name.split_once('-')?;
+    let (minecraft, version) = name.split_once("-")?;
     Some(Build { minecraft: minecraft.into(), version: version.into() })
 }
 
@@ -135,12 +135,12 @@ fn forge_builds(metadata: &str) -> Vec<Build> {
 
 fn forge_recommended(versions: &[String], promos: &HashMap<String, String>, minecraft: &str) -> Option<String> {
     let promo = ["recommended", "latest"].iter().find_map(|kind| promos.get(&format!("{minecraft}-{kind}")))?;
-    let is_promoted = |version: &&String| version.split('-').next() == Some(promo);
+    let is_promoted = |version: &&String| version.split("-").next() == Some(promo);
     versions.iter().find(is_promoted).cloned()
 }
 
 fn neoforge_build(version: &str) -> Option<Build> {
-    let release = version.split('-').next()?.split('.').map(str::parse).collect::<Result<Vec<u64>, _>>().ok()?;
+    let release = version.split("-").next()?.split(".").map(str::parse).collect::<Result<Vec<u64>, _>>().ok()?;
     let minecraft = match release[..] {
         [year, drop, 0, _] if year >= FIRST_YEAR => format!("{year}.{drop}"),
         [year, drop, patch, _] if year >= FIRST_YEAR => format!("{year}.{drop}.{patch}"),
@@ -166,7 +166,7 @@ async fn from_neoforge(minecraft: &str) -> reqwest::Result<LoaderVersions> {
     let current = current.versions.iter().filter_map(|version| neoforge_build(version));
     let builds = current.chain(first.versions.iter().filter_map(|name| prefixed_build(name))).collect::<Vec<_>>();
     let versions = versions_for(&builds, minecraft);
-    let recommended = versions.iter().find(|version| !version.contains('-')).cloned();
+    let recommended = versions.iter().find(|version| !version.contains("-")).cloned();
     let supported = builds.into_iter().map(|build| build.minecraft).collect::<Vec<_>>();
     with_nearest(LoaderVersions { versions, recommended, nearest: None }, minecraft, &supported).await
 }

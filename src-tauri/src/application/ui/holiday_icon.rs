@@ -1,7 +1,7 @@
 use super::tray;
 #[cfg(windows)]
 use super::window::icon;
-use crate::application::storage::holidays::{self, HOLIDAY_ICON, SavedIcon};
+use crate::application::storage::launcher::holidays::{self, HOLIDAY_ICON, SavedIcon};
 use std::path::PathBuf;
 use std::sync::{Mutex, PoisonError};
 use std::time::{SystemTime, UNIX_EPOCH};

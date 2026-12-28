@@ -19,7 +19,7 @@ impl ServerImages {
     }
 
     pub fn id_of(self, path: &str) -> Option<Uuid> {
-        path.strip_prefix(API_PATH)?.strip_prefix(self.name)?.strip_prefix('/')?.parse().ok()
+        path.strip_prefix(API_PATH)?.strip_prefix(self.name)?.strip_prefix("/")?.parse().ok()
     }
 
     pub async fn load(self, app: &AppHandle, id: Uuid) -> Result<String, ApiError> {

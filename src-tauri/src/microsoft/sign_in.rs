@@ -1,6 +1,6 @@
 use super::device::{self, DeviceCode, Tokens};
 use super::minecraft;
-use crate::application::storage::token::{self, Secret};
+use crate::application::storage::player::token::{self, Secret};
 use crate::backend::account::{self, SignedIn};
 use crate::backend::api::{self, ApiError};
 use serde::{Deserialize, Serialize};

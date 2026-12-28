@@ -1,16 +1,10 @@
 pub mod account;
 pub mod api;
+pub mod community;
 mod connection;
-pub mod friends;
-pub mod holidays;
+pub mod content;
 mod images;
-pub mod links;
 pub mod live;
-pub mod news;
-pub mod news_reads;
-pub mod password_reset;
-pub mod role_icons;
-pub mod sign_up;
 
 pub use connection::{ConnectionError, check};
 

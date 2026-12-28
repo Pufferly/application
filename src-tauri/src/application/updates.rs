@@ -1,4 +1,4 @@
-use super::storage::install_id;
+use super::storage::launcher::install_id;
 use crate::backend;
 use std::time::Duration;
 use tauri::utils::config::BundleType;

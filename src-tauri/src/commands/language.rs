@@ -1,4 +1,4 @@
-use crate::application::storage::language::{self, Language};
+use crate::application::storage::launcher::language::{self, Language};
 use crate::application::ui::tray;
 use tauri::AppHandle;
 

@@ -1,6 +1,6 @@
 use super::versions::{self, Manifest, load};
 use crate::application::storage::files;
-use crate::application::storage::language::Language;
+use crate::application::storage::launcher::language::Language;
 use crate::backend::CLIENT;
 use reqwest::Url;
 use serde::Deserialize;

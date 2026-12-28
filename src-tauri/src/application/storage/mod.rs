@@ -1,10 +1,5 @@
 pub mod files;
-pub mod holidays;
 pub mod images;
-pub mod install_id;
-pub mod language;
-pub mod profile;
+pub mod launcher;
+pub mod player;
 pub mod saved;
-pub mod settings;
-pub mod skin;
-pub mod token;
