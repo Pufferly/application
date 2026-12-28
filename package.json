@@ -14,8 +14,10 @@
 	"dependencies": {
 		"@tauri-apps/api": "^2",
 		"clsx": "^2.1.1",
+		"dompurify": "^3.5.2",
 		"framer-motion": "^15.0.3",
 		"i18next": "^27.2.16",
+		"marked": "^18.4.4",
 		"react": "^19.3.1",
 		"react-dom": "^19.3.1",
 		"react-i18next": "^18.0.4",

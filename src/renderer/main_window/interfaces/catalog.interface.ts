@@ -48,3 +48,51 @@ export interface CatalogPage {
 	packs: CatalogPack[];
 	hasMore: boolean;
 }
+
+export interface PackPicture {
+	url: string;
+	fullUrl: string;
+	title: string | null;
+}
+
+export interface PackDetails {
+	slug: string;
+	url: string;
+	title: string;
+	author: string | null;
+	body: string;
+	icon: string | null;
+	cover: string | null;
+	gallery: PackPicture[];
+	downloads: number;
+	updatedAt: string;
+	license: string | null;
+	loaders: PackLoader[];
+	minecraftVersion: string | null;
+}
+
+export interface PackVersion {
+	id: string;
+	number: string;
+	kind: string;
+	loader: Loader;
+	minecraftVersion: string;
+	publishedAt: string;
+	downloads: number;
+}
+
+export interface ChosenPack {
+	slug: string;
+	versionId: string;
+	name: string;
+}
+
+export interface PackInstall {
+	id: string;
+	slug: string;
+	name: string;
+	loader: Loader;
+	minecraftVersion: string;
+}
+
+export type PackTab = "description" | "versions" | "gallery";

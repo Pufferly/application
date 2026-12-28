@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router";
+import { generatePath, Link, useNavigate } from "react-router";
 import { instancesApi } from "@/api/instances.api";
 import { BoxIcon, CategoryIcon, SearchIcon } from "@/assets/icons/iconly/bold";
 import { PACK_LOADERS, PACK_SORTS } from "@/renderer/main_window/constants/catalog.constant";
@@ -10,6 +10,7 @@ import { useRequest } from "@/renderer/main_window/hooks/request.use";
 import { CatalogFilters, CatalogPack, PackLoader, PackSort } from "@/renderer/main_window/interfaces/catalog.interface";
 import styles from "@/renderer/main_window/routes/catalog/catalog.module.scss";
 import { dayOf } from "@/renderer/main_window/utils/calendar.util";
+import { compactNumberOf } from "@/renderer/main_window/utils/number.util";
 import { EmptyStateWidget } from "@/renderer/main_window/widget/empty-state/empty-state.widget";
 import { FilterChipsWidget } from "@/renderer/main_window/widget/filter-chips/filter-chips.widget";
 import { Locale } from "@/shared/interfaces/localization.interface";
@@ -102,17 +103,14 @@ Icon.displayName = "Catalog.Icon";
 
 const Card = ({ pack }: { pack: CatalogPack }) => {
 	const { t, i18n } = useTranslation();
-	const { url, title, author, description, icon, downloads, updatedAt, loaders, minecraftVersion } = pack;
+	const { slug, title, author, description, icon, downloads, updatedAt, loaders, minecraftVersion } = pack;
 	const locale = i18n.language as Locale;
-	const number = new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 }).format(downloads);
 	const updated = new Date(updatedAt);
 
 	return (
 		<li className={styles["catalog__item"]}>
-			<a
-				href={url}
-				target="_blank"
-				rel="noreferrer"
+			<Link
+				to={generatePath(ROUTES.catalogPack, { slug })}
 				draggable={false}
 				className={styles["catalog__card"]}
 			>
@@ -133,11 +131,11 @@ const Card = ({ pack }: { pack: CatalogPack }) => {
 							</span>
 						))}
 						{minecraftVersion && <span>{minecraftVersion}</span>}
-						<span>{t("catalog.downloads", { number })}</span>
+						<span>{t("catalog.downloads", { number: compactNumberOf(downloads, locale) })}</span>
 						{!Number.isNaN(updated.getTime()) && <span>{t("catalog.updated", { day: dayOf(updated, new Date(), locale, "short") })}</span>}
 					</span>
 				</span>
-			</a>
+			</Link>
 		</li>
 	);
 }

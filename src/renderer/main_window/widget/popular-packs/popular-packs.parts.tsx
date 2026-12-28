@@ -1,7 +1,7 @@
 import clsx from "clsx";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
+import { generatePath, Link } from "react-router";
 import { ArrowLeft2Icon } from "@/assets/icons/iconly/bold";
 import { ROUTES } from "@/renderer/main_window/constants/routes.constant";
 import { PopularPack } from "@/renderer/main_window/interfaces/catalog.interface";
@@ -29,14 +29,13 @@ const CatalogLink = () => {
 
 CatalogLink.displayName = "PopularPacks.CatalogLink";
 
-const Card = ({ pack: { url, title, description, image, isIcon, loader, minecraftVersion } }: { pack: PopularPack }) => {
+const Card = ({ pack: { slug, title, description, image, isIcon, loader, minecraftVersion } }: { pack: PopularPack }) => {
 	const [isFailed, setIsFailed] = useState(false);
 
 	return (
-		<a
-			href={url}
-			target="_blank"
-			rel="noreferrer"
+		<Link
+			to={generatePath(ROUTES.catalogPack, { slug })}
+			draggable={false}
 			className={styles["popular-packs__card"]}
 		>
 			<span className={styles["popular-packs__cover"]}>
@@ -61,7 +60,7 @@ const Card = ({ pack: { url, title, description, image, isIcon, loader, minecraf
 				<span className={styles["popular-packs__description"]}>{description}</span>
 			</span>
 			<HolidayCapWidget place="packs" />
-		</a>
+		</Link>
 	);
 }
 

@@ -1,7 +1,7 @@
 pub mod activities;
-mod failure;
+pub mod failure;
 pub mod folders;
-mod install;
+pub mod install;
 mod launch;
 mod playtime;
 pub mod sessions;

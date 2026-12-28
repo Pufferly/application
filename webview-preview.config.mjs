@@ -113,6 +113,33 @@ export default {
 					}))
 				}
 			},
+			get_pack: async ({ slug }) => {
+				const project = await (await fetch(`https://api.modrinth.com/v2/project/${slug}`)).json();
+				const gallery = project.gallery.map(({ url, raw_url, title }) => ({ url, fullUrl: raw_url, title }));
+				return {
+					slug: project.slug, url: `https://modrinth.com/modpack/${project.slug}`, title: project.title, author: "robotkoer", body: project.body, icon: project.icon_url,
+					cover: gallery[0]?.fullUrl ?? null, gallery, downloads: project.downloads, updatedAt: project.updated, license: project.license.name, loaders: project.loaders,
+					minecraftVersion: project.game_versions.at(-1)
+				}
+			},
+			get_pack_versions: async ({ slug }) => {
+				const versions = await (await fetch(`https://api.modrinth.com/v2/project/${slug}/version?include_changelog=false`)).json();
+				return versions.map(version => ({
+					id: version.id, number: version.version_number, kind: version.version_type, loader: version.loaders[0] ?? "vanilla", minecraftVersion: version.game_versions.at(-1),
+					publishedAt: version.date_published, downloads: version.downloads
+				}));
+			},
+			get_pack_installs: [],
+			install_pack: ({ pack, cover }) => {
+				window.__previewInstall = { ...pack, coverLength: cover?.length ?? 0 };
+				window.__webviewPreview.emit("packs:installs", [{ id: "pack", slug: pack.slug, name: pack.name, loader: "fabric", minecraftVersion: "1.21.1" }]);
+				window.__webviewPreview.emit("game:activities", { pack: { kind: "downloading", done: 214 * 1024 * 1024, total: 346 * 1024 * 1024 } });
+				return null;
+			},
+			stop_pack_install: () => {
+				window.__webviewPreview.emit("packs:installs", []);
+				return null;
+			},
 			get_instances: () => window.__previewInstances ?? INSTANCES,
 			create_instance: ({ instance, cover }) => {
 				window.__previewCover = cover;

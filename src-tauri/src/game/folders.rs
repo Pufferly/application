@@ -37,6 +37,10 @@ impl Folders {
         self.root.join("building")
     }
 
+    pub fn installing(&self) -> PathBuf {
+        self.root.join("installing")
+    }
+
     pub fn libraries(&self) -> PathBuf {
         self.root.join("libraries")
     }

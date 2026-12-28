@@ -8,14 +8,14 @@ use serde_json::json;
 use tauri::AppHandle;
 
 const SEARCH_URL: &str = "https://api.modrinth.com/v2/search";
-const PACK_URL: &str = "https://modrinth.com/modpack/";
+pub const PACK_URL: &str = "https://modrinth.com/modpack/";
 const IMAGE_HOST: &str = "cdn.modrinth.com";
 const POPULAR_COUNT: &str = "3";
 const POPULAR_PACKS: Saved<Vec<Pack>> = Saved::file("popular-packs.json");
 const PAGE_SIZE: usize = 20;
 const LONGEST_TEXT: usize = 100;
 const LAST_PAGE: usize = 500;
-const LOADERS: [(&str, &str); 4] = [("fabric", "Fabric"), ("forge", "Forge"), ("neoforge", "NeoForge"), ("quilt", "Quilt")];
+pub const LOADERS: [(&str, &str); 4] = [("fabric", "Fabric"), ("forge", "Forge"), ("neoforge", "NeoForge"), ("quilt", "Quilt")];
 
 #[derive(Deserialize)]
 struct SearchPage {
@@ -104,11 +104,11 @@ pub struct CatalogPage {
     has_more: bool
 }
 
-fn is_image(url: &str) -> bool {
+pub fn is_image(url: &str) -> bool {
     Url::parse(url).is_ok_and(|url| url.scheme() == "https" && url.host_str() == Some(IMAGE_HOST))
 }
 
-fn is_slug(slug: &str) -> bool {
+pub fn is_slug(slug: &str) -> bool {
     !slug.is_empty() && slug.bytes().all(|byte| byte.is_ascii_alphanumeric() || b"-_.!+()'".contains(&byte))
 }
 
@@ -116,7 +116,7 @@ fn release_of(version: &str) -> Option<Vec<u32>> {
     version.split(".").map(|part| part.parse().ok()).collect()
 }
 
-fn newest(versions: Vec<String>) -> Option<String> {
+pub fn newest(versions: Vec<String>) -> Option<String> {
     versions.into_iter().filter_map(|version| Some((release_of(&version)?, version))).max().map(|(_, version)| version)
 }
 
@@ -193,6 +193,12 @@ impl Search {
 
 async fn ask(url: Url) -> reqwest::Result<SearchPage> {
     CLIENT.get(url).send().await?.error_for_status()?.json().await
+}
+
+pub async fn author_of(project_id: &str) -> Option<String> {
+    let facets = json!([[format!("project_id:{project_id}")]]).to_string();
+    let url = Url::parse_with_params(SEARCH_URL, [("facets", facets)]).ok()?;
+    ask(url).await.ok()?.hits.into_iter().next().map(|hit| hit.author)
 }
 
 async fn load() -> reqwest::Result<Vec<Pack>> {

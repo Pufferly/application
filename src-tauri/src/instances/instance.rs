@@ -5,6 +5,16 @@ use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
 const LONGEST_NAME: usize = 32;
+const PACK_ICON: &str = "grass_block";
+
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PackOrigin {
+    pub project_id: String,
+    pub slug: String,
+    pub version_id: String,
+    pub version: String
+}
 
 #[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -21,7 +31,9 @@ pub struct Instance {
     #[serde(default)]
     last_played_at: Option<u64>,
     #[serde(default)]
-    played_seconds: u64
+    played_seconds: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pack: Option<PackOrigin>
 }
 
 #[derive(Clone, Deserialize)]
@@ -34,10 +46,17 @@ pub struct NewInstance {
     loader_version: Option<String>
 }
 
+pub fn is_name(name: &str) -> bool {
+    (1..=LONGEST_NAME).contains(&name.trim().chars().count())
+}
+
 impl NewInstance {
+    pub fn of_pack(name: &str, loader: Loader, minecraft_version: String, loader_version: Option<String>) -> Self {
+        Self { name: name.into(), icon: PACK_ICON.into(), loader, minecraft_version, loader_version }
+    }
+
     fn is_valid(&self) -> bool {
-        let name_length = self.name.trim().chars().count();
-        (1..=LONGEST_NAME).contains(&name_length)
+        is_name(&self.name)
             && is_item(&self.icon)
             && is_version(&self.minecraft_version)
             && self.loader_version.as_deref().is_none_or(is_version)
@@ -55,7 +74,8 @@ impl NewInstance {
             has_cover,
             created_at,
             last_played_at: None,
-            played_seconds: 0
+            played_seconds: 0,
+            pack: None
         })
     }
 }
@@ -78,7 +98,8 @@ pub fn newest_first(mut instances: Vec<Instance>) -> Vec<Instance> {
 pub fn replace(instances: &mut [Instance], next: Instance) -> Option<Instance> {
     let known = instances.iter_mut().find(|instance| instance.id == next.id)?;
     let Instance { created_at, last_played_at, played_seconds, .. } = *known;
-    *known = Instance { created_at, last_played_at, played_seconds, ..next };
+    let pack = known.pack.take();
+    *known = Instance { created_at, last_played_at, played_seconds, pack, ..next };
     Some(known.clone())
 }
 
@@ -126,9 +147,12 @@ mod tests {
         let mut instances = vec![made(1, "One", 1), made(2, "Two", 2)];
         instances[1].open(7);
         instances[1].add_played(60);
+        let pack = PackOrigin { project_id: "a".into(), slug: "aged".into(), version_id: "b".into(), version: "1.0".into() };
+        instances[1].pack = Some(pack.clone());
         let changed = replace(&mut instances, made(2, "New", 9)).unwrap();
         assert_eq!((changed.name.as_str(), changed.created_at), ("New", 2));
         assert_eq!((changed.last_played_at, changed.played_seconds), (Some(7), 60));
+        assert_eq!(changed.pack, Some(pack));
         assert_eq!(instances, [made(1, "One", 1), changed]);
         assert!(replace(&mut instances, made(3, "Three", 9)).is_none());
     }

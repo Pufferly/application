@@ -26,7 +26,7 @@ export const InstancesProvider = ({ children }: PropsWithChildren) => {
 		}
 	}, []);
 
-	const add = useCallback((instance: Instance) => setInstances(known => [instance, ...known ?? []]), []);
+	const add = useCallback((instance: Instance) => setInstances(known => [instance, ...known?.filter(({ id }) => id !== instance.id) ?? []]), []);
 	const update = useCallback((instance: Instance) => setInstances(known => known?.map(item => item.id === instance.id ? instance : item) ?? null), []);
 	const remove = useCallback((id: string) => setInstances(known => known?.filter(item => item.id !== id) ?? null), []);
 
@@ -34,6 +34,11 @@ export const InstancesProvider = ({ children }: PropsWithChildren) => {
 		const listening = instancesApi.onChanged(update);
 		return () => void listening.then(stop => stop());
 	}, [update]);
+
+	useEffect(() => {
+		const listening = instancesApi.onAdded(add);
+		return () => void listening.then(stop => stop());
+	}, [add]);
 
 	const value = useMemo(() => ({ instances, add, update, remove }), [instances, add, update, remove]);
 

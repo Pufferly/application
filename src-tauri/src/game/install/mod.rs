@@ -1,4 +1,4 @@
-mod download;
+pub mod download;
 mod java;
 mod loaders;
 pub mod rules;

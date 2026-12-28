@@ -5,7 +5,7 @@ use futures_util::{StreamExt, TryStreamExt, stream};
 use reqwest::Url;
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
-use sha2::{Digest, Sha256};
+use sha2::{Digest, Sha256, Sha512};
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
@@ -15,12 +15,14 @@ use tauri::async_runtime::spawn_blocking;
 use tokio::time::{interval, sleep, timeout};
 
 const LOADER_HOSTS: [&str; 4] = ["maven.fabricmc.net", "maven.minecraftforge.net", "maven.neoforged.net", "maven.quiltmc.org"];
+const PACK_HOSTS: [&str; 4] = ["cdn.modrinth.com", "github.com", "raw.githubusercontent.com", "gitlab.com"];
 const ATTEMPTS: u32 = 3;
 const TOGETHER: usize = 16;
 const LONGEST_SILENCE: Duration = Duration::from_secs(20);
 const LONGEST_DOWNLOAD: Duration = Duration::from_secs(3600);
 const JAVA_URL: &str = "https://github.com/adoptium/";
 const SHA1_LENGTH: usize = 40;
+const SHA512_LENGTH: usize = 128;
 const LARGEST_DETAILS: u64 = 32 * 1024 * 1024;
 const PAUSE: Duration = Duration::from_millis(600);
 const PROGRESS_STEP: Duration = Duration::from_millis(100);
@@ -80,17 +82,32 @@ pub fn write(path: &Path, content: &[u8], is_executable: bool) -> io::Result<()>
     })
 }
 
+fn is_from(url: &str, hosts: &[&str]) -> bool {
+    Url::parse(url).is_ok_and(|url| url.scheme() == "https" && url.host_str().is_some_and(|host| hosts.contains(&host)))
+}
+
 fn is_trusted(url: &str) -> bool {
-    let is_loader = |url: Url| url.scheme() == "https" && url.host_str().is_some_and(|host| LOADER_HOSTS.contains(&host));
-    is_mojang(url) || url.starts_with(JAVA_URL) || Url::parse(url).is_ok_and(is_loader)
+    is_mojang(url) || url.starts_with(JAVA_URL) || is_from(url, &LOADER_HOSTS)
+}
+
+pub fn is_pack_source(url: &str) -> bool {
+    is_from(url, &PACK_HOSTS)
+}
+
+fn is_allowed(source: &Download) -> bool {
+    is_trusted(&source.url) || (source.checksum.len() == SHA512_LENGTH && is_pack_source(&source.url))
+}
+
+fn hex(bytes: &[u8]) -> String {
+    bytes.iter().map(|byte| format!("{byte:02x}")).collect()
 }
 
 fn is_whole(content: &[u8], checksum: &str) -> bool {
-    if checksum.len() == SHA1_LENGTH {
-        return hash_of(content) == checksum;
+    match checksum.len() {
+        SHA1_LENGTH => hash_of(content) == checksum,
+        SHA512_LENGTH => hex(&Sha512::digest(content)) == checksum,
+        _ => hex(&Sha256::digest(content)) == checksum
     }
-    let sha256: String = Sha256::digest(content).iter().map(|byte| format!("{byte:02x}")).collect();
-    sha256 == checksum
 }
 
 async fn in_time<T>(request: impl Future<Output = reqwest::Result<T>>) -> Result<T, Failure> {
@@ -98,7 +115,7 @@ async fn in_time<T>(request: impl Future<Output = reqwest::Result<T>>) -> Result
 }
 
 async fn receive(source: &Download, count: impl Fn(u64)) -> Result<Vec<u8>, Failure> {
-    if !is_trusted(&source.url) {
+    if !is_allowed(source) {
         return Err(Failure::DownloadFailed);
     }
     let answer = in_time(CLIENT.get(&source.url).timeout(LONGEST_DOWNLOAD).send()).await?;
@@ -241,7 +258,15 @@ mod tests {
     }
 
     #[test]
-    fn checks_both_kinds_of_checksums() {
+    fn a_pack_file_needs_a_strong_checksum() {
+        let source = |checksum: &str| Download { url: "https://cdn.modrinth.com/a.jar".into(), checksum: checksum.into(), size: 1 };
+        assert!(is_allowed(&source(&"a".repeat(SHA512_LENGTH))) && !is_allowed(&source(&"a".repeat(SHA1_LENGTH))));
+    }
+
+    #[test]
+    fn checks_every_kind_of_checksum() {
+        let sha512 = "ddaf35a193617abacc417349ae20413112e6fa4e89a97ea20a9eeee64b55d39a2192992a274fc1a836ba3c23a3feebbd454d4423643ce80e2a9ac94fa54ca49f";
+        assert!(is_whole(b"abc", sha512) && !is_whole(b"abd", sha512));
         assert!(is_whole(b"abc", "a9993e364706816aba3e25717850c26c9cd0d89d"));
         assert!(is_whole(b"abc", "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"));
         assert!(!is_whole(b"abd", "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad") && !is_whole(b"", ""));

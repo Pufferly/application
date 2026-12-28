@@ -1,4 +1,5 @@
 import clsx from "clsx";
+import { ReactNode } from "react";
 import { Link } from "react-router";
 import { LOADER_NAMES } from "@/renderer/main_window/constants/loader.constant";
 import { Loader } from "@/renderer/main_window/interfaces/instance.interface";
@@ -13,9 +14,10 @@ interface InstanceCardWidgetProps {
 	cover: string | null;
 	isReady?: boolean;
 	route?: string;
+	status?: ReactNode;
 }
 
-export const InstanceCardWidget = ({ name, icon, loader, minecraftVersion, cover, isReady = true, route }: InstanceCardWidgetProps) => (
+export const InstanceCardWidget = ({ name, icon, loader, minecraftVersion, cover, isReady = true, route, status }: InstanceCardWidgetProps) => (
 	<div
 		className={clsx(
 			styles["instance-card"],
@@ -53,10 +55,12 @@ export const InstanceCardWidget = ({ name, icon, loader, minecraftVersion, cover
 					) : name}
 				</h2>
 			</div>
-			<p className={styles["instance-card__details"]}>
-				<span className={styles["instance-card__loader"]}>{LOADER_NAMES[loader]}</span>
-				{minecraftVersion}
-			</p>
+			{status ?? (
+				<p className={styles["instance-card__details"]}>
+					<span className={styles["instance-card__loader"]}>{LOADER_NAMES[loader]}</span>
+					{minecraftVersion}
+				</p>
+			)}
 		</div>
 	</div>
 );

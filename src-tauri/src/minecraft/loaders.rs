@@ -193,6 +193,20 @@ async fn from_neoforge(minecraft: &str) -> reqwest::Result<LoaderVersions> {
     with_nearest(LoaderVersions { versions, recommended, nearest: None }, minecraft, &supported).await
 }
 
+fn full_name(versions: &[String], version: &str) -> Option<String> {
+    let is_same = |known: &&String| known.as_str() == version || known.split("-").next() == Some(version);
+    versions.iter().find(is_same).cloned()
+}
+
+pub async fn exact_version(loader: Loader, minecraft: &str, version: Option<String>) -> Option<String> {
+    let version = version?;
+    if loader != Loader::Forge {
+        return Some(version);
+    }
+    let known = from_forge(minecraft).await.ok().and_then(|list| full_name(&list.versions, &version));
+    Some(known.unwrap_or(version))
+}
+
 #[tauri::command]
 pub async fn get_loader_versions(loader: Loader, minecraft_version: String) -> Result<LoaderVersions, ApiError> {
     if !is_version(&minecraft_version) {
@@ -234,6 +248,13 @@ mod tests {
         let promos = HashMap::from([("1.20.1-latest", "47.4.28"), ("1.20.1-recommended", "47.4.10"), ("1.7.10-latest", "10.13.4.1614")].map(|(key, value)| (key.to_string(), value.to_string())));
         assert_eq!(forge_recommended(&versions, &promos, "1.20.1").as_deref(), Some("47.4.10"));
         assert_eq!(forge_recommended(&versions_for(&builds, "1.7.10"), &promos, "1.7.10").as_deref(), Some("10.13.4.1614-1.7.10"));
+    }
+
+    #[test]
+    fn finds_an_old_forge_build_by_its_short_name() {
+        let versions = strings(&["47.4.28", "10.13.4.1614-1.7.10"]);
+        assert_eq!(full_name(&versions, "10.13.4.1614").as_deref(), Some("10.13.4.1614-1.7.10"));
+        assert_eq!((full_name(&versions, "47.4.28").as_deref(), full_name(&versions, "47.4")), (Some("47.4.28"), None));
     }
 
     #[test]

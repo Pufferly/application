@@ -57,6 +57,24 @@
 		animation: instances-appear 0.25s cubic-bezier(0.23, 1, 0.32, 1) both;
 	}
 
+	&__status {
+		display: flex;
+		flex-direction: column;
+		gap: var(--spacing-small);
+		min-height: 24px;
+		font-size: 14px;
+		line-height: 20px;
+	}
+
+	&__status-text {
+		color: var(--base-color-text-secondary);
+		font-variant-numeric: tabular-nums;
+
+		&--failed {
+			color: var(--base-color-danger);
+		}
+	}
+
 	&__actions {
 		display: flex;
 		gap: var(--spacing-medium);

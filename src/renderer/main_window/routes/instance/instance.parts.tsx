@@ -11,13 +11,13 @@ import { GameActivity } from "@/renderer/main_window/interfaces/game.interface";
 import { Instance as SavedInstance } from "@/renderer/main_window/interfaces/instance.interface";
 import styles from "@/renderer/main_window/routes/instance/instance.module.scss";
 import { dayOf, timeOf } from "@/renderer/main_window/utils/calendar.util";
+import { megabytesOf } from "@/renderer/main_window/utils/number.util";
 import { playTimeOf } from "@/renderer/main_window/utils/play-time.util";
 import { InstanceIconWidget } from "@/renderer/main_window/widget/instance-icon/instance-icon.widget";
 import { Locale } from "@/shared/interfaces/localization.interface";
 import { ButtonWidget, LinearProgressWidget } from "@/shared/widget";
 
 const TITLE_ICON_SIZE = 56;
-const BYTES_PER_MB = 1024 * 1024;
 
 const isGameOpen = (activity: GameActivity | null): boolean => activity?.kind === "running" || activity?.kind === "stopping";
 
@@ -101,7 +101,7 @@ interface StatusProps {
 
 const Status = ({ activity, loader, onOpenLogs }: StatusProps) => {
 	const { t, i18n } = useTranslation();
-	const megabytes = (bytes: number) => new Intl.NumberFormat(i18n.language).format(Math.round(bytes / BYTES_PER_MB));
+	const megabytes = (bytes: number) => megabytesOf(bytes, i18n.language);
 	const isFailed = activity.kind === "failed";
 	const label = isFailed ? t(`instance.failed.${activity.code}`, { loader }) : t(`instance.${activity.kind}`, { loader });
 	const size = activity.kind === "downloading" && t("instance.downloaded", { done: megabytes(activity.done), total: megabytes(activity.total) });

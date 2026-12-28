@@ -468,6 +468,61 @@
 			"reset": "Reset filters"
 		}
 	},
+	"pack": {
+		"install": "Install",
+		"open": "Open instance",
+		"cancel": "Cancel",
+		"dismiss": "Dismiss",
+		"no-versions": "This modpack has no versions that can be installed",
+		"versions-failed": "Couldn't load the modpack versions",
+		"busy": "The modpack is already being installed",
+		"preparing": "Preparing the installation",
+		"downloading": "Downloading the modpack",
+		"installing": "Putting the files in place",
+		"failed": {
+			"no-connection": "Couldn't download the modpack: no connection. Check your internet and install it again.",
+			"download-failed": "One of the modpack files didn't download. Try again or choose another version.",
+			"pack-broken": "This version can't be installed: its file is damaged or not supported. Choose another version.",
+			"not-saved": "Couldn't save the modpack files. Check that there is free disk space."
+		},
+		"tabs": {
+			"label": "Modpack sections",
+			"description": "Description",
+			"versions": "Versions",
+			"gallery": "Gallery"
+		},
+		"no-description": "The author hasn't added a description.",
+		"latest": "Latest",
+		"beta": "Beta",
+		"alpha": "Alpha",
+		"facts": {
+			"title": "In short",
+			"loader": "Loader",
+			"updated": "Updated",
+			"license": "License",
+			"source": "Source"
+		},
+		"window": {
+			"title": "Install the modpack",
+			"text": "It will appear in My instances. The game and the loader download on the first launch.",
+			"name": "Name",
+			"no-name": "Enter a name",
+			"version": "Modpack version",
+			"cancel": "Cancel",
+			"failed": "Couldn't start the installation. Check your internet and try again."
+		},
+		"unavailable": {
+			"title": "The modpack didn't load",
+			"text": "Check your internet or go back to the catalog.",
+			"retry": "Try again",
+			"catalog": "To the catalog"
+		},
+		"card": {
+			"progress": "Installing, {{percent}}%",
+			"waiting": "Installing",
+			"failed": "Not installed"
+		}
+	},
 	"instances": {
 		"title": "My instances",
 		"search": "Search instances",

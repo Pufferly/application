@@ -31,6 +31,13 @@ pub fn change(app: &AppHandle, player: &str, id: Uuid, change: impl FnOnce(&mut 
     changed.ok().flatten()
 }
 
+pub fn add(app: &AppHandle, player: &str, instance: &Instance, cover: Option<&str>) -> Result<(), ApiError> {
+    let covers = covers_of(app, cover)?;
+    put_cover(&covers, instance.id, cover).map_err(|_| ApiError::local("not-saved"))?;
+    let saved = INSTANCES.change(app, |players| players.entry(player.into()).or_default().push(instance.clone()));
+    saved.inspect_err(|_| covers.remove(instance.id)).map_err(|_| ApiError::local("not-saved"))
+}
+
 #[tauri::command(async)]
 pub fn get_instances(app: AppHandle, account: State<'_, Account>) -> Vec<Instance> {
     let own = account.profile_id().and_then(|player| INSTANCES.read(&app)?.remove(&player));
@@ -46,10 +53,7 @@ pub fn get_instance_cover(app: AppHandle, id: Uuid) -> Option<String> {
 pub fn create_instance(app: AppHandle, account: State<'_, Account>, instance: NewInstance, cover: Option<String>) -> Result<Instance, ApiError> {
     let player = account.profile_id().ok_or_else(|| ApiError::local("unauthorized"))?;
     let instance = instance.create(Uuid::new_v4(), cover.is_some(), now()).ok_or_else(|| ApiError::local("invalid-input"))?;
-    let covers = covers_of(&app, cover.as_deref())?;
-    put_cover(&covers, instance.id, cover.as_deref()).map_err(|_| ApiError::local("not-saved"))?;
-    let saved = INSTANCES.change(&app, |players| players.entry(player).or_default().push(instance.clone()));
-    saved.inspect_err(|_| covers.remove(instance.id)).map_err(|_| ApiError::local("not-saved"))?;
+    add(&app, &player, &instance, cover.as_deref())?;
     Ok(instance)
 }
 

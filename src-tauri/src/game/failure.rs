@@ -8,6 +8,7 @@ pub enum Failure {
     VersionUnavailable,
     JavaUnavailable,
     LoaderFailed,
+    PackBroken,
     MicrosoftSignIn,
     MinecraftNotOwned,
     NotSaved,

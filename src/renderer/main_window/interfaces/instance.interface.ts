@@ -11,12 +11,20 @@ export interface NewInstance {
 	loaderVersion: string | null;
 }
 
+export interface PackOrigin {
+	projectId: string;
+	slug: string;
+	versionId: string;
+	version: string;
+}
+
 export interface Instance extends NewInstance {
 	id: string;
 	hasCover: boolean;
 	createdAt: number;
 	lastPlayedAt: number | null;
 	playedSeconds: number;
+	pack?: PackOrigin;
 }
 
 export interface LoaderVersions {

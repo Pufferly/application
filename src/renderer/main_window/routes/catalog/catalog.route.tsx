@@ -1,19 +1,24 @@
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ALL_PACKS } from "@/renderer/main_window/constants/catalog.constant";
+import { useCatalogFilters } from "@/renderer/main_window/hooks/catalog-filters.use";
 import { useCatalog } from "@/renderer/main_window/hooks/catalog.use";
+import { useScrollPlace } from "@/renderer/main_window/hooks/scroll-place.use";
 import styles from "@/renderer/main_window/routes/catalog/catalog.module.scss";
 import { Catalog } from "@/renderer/main_window/routes/catalog/catalog.parts";
 import { InputSearchWidget, WholePixelText } from "@/shared/widget";
 
 export const CatalogRoute = () => {
 	const { t } = useTranslation();
-	const [filters, setFilters] = useState(ALL_PACKS);
+	const { filters, choose } = useCatalogFilters();
+	const ref = useScrollPlace("catalog");
 	const { packs, hasMore, status, load } = useCatalog(filters);
 	const isEmpty = packs.length === 0;
 
 	return (
-		<section className={styles["catalog"]}>
+		<section
+			ref={ref}
+			className={styles["catalog"]}
+		>
 			<header className={styles["catalog__header"]}>
 				<h1 className={styles["catalog__title"]}>
 					<WholePixelText>{t("catalog.title")}</WholePixelText>
@@ -23,17 +28,17 @@ export const CatalogRoute = () => {
 						value={filters.text}
 						label={t("catalog.search")}
 						clearLabel={t("catalog.clear")}
-						onChange={text => setFilters({ ...filters, text })}
+						onChange={text => choose({ ...filters, text })}
 					/>
 				</div>
 			</header>
 			<Catalog.Filters
 				filters={filters}
-				onChange={setFilters}
+				onChange={choose}
 			/>
 			{isEmpty && status === "loading" && <Catalog.Skeletons />}
 			{isEmpty && status === "failed" && <Catalog.Failed onRetry={load} />}
-			{isEmpty && status === "ready" && <Catalog.NothingFound onReset={() => setFilters(ALL_PACKS)} />}
+			{isEmpty && status === "ready" && <Catalog.NothingFound onReset={() => choose(ALL_PACKS)} />}
 			{!isEmpty && (
 				<Catalog.Packs
 					packs={packs}

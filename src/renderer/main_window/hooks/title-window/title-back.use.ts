@@ -6,6 +6,7 @@ import { useEscape } from "@/shared/hooks/escape.use";
 const previousOf = (pathname: string): string | null => {
 	const id = matchPath(ROUTES.instanceConfigure, pathname)?.params.id;
 	if (id) return generatePath(ROUTES.instance, { id });
+	if (matchPath(ROUTES.catalogPack, pathname)) return ROUTES.catalog;
 	return matchPath(ROUTES.instance, pathname) ? ROUTES.instances : null;
 }
 

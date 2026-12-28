@@ -15,6 +15,7 @@ use application::ui::{bootstrap_window, holiday_icon, platform, tray, windows};
 use backend::account::Account;
 use backend::content::news_reads::NewsReads;
 use backend::live::Live;
+use catalog::install::{self, PackInstalls};
 use game::activities::Activities;
 use microsoft::session::Sessions;
 use microsoft::sign_in::Microsoft;
@@ -37,6 +38,7 @@ pub fn run() {
         .manage(Sessions::default())
         .manage(NewsReads::default())
         .manage(Activities::default())
+        .manage(PackInstalls::default())
         .invoke_handler(commands::handler::handler!())
         .setup(|app| {
             platform::text_rendering::use_grayscale_antialiasing();
@@ -44,6 +46,7 @@ pub fn run() {
             tray::create(app.handle())?;
             windows::prepare(app.handle());
             discord::start(app.handle());
+            install::clean(app.handle());
             bootstrap_window::start(app.handle());
             Ok(())
         })
