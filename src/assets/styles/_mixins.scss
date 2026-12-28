@@ -28,3 +28,9 @@
 		background-color: rgba(var(--base-color-text-primary-rgb), 0.3);
 	}
 }
+
+@mixin lifted {
+	@media (prefers-reduced-motion: no-preference) {
+		transform: translateY(-4px);
+	}
+}

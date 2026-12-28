@@ -1,3 +1,5 @@
+@use "@/assets/styles/mixins" as *;
+
 $loaders: vanilla, fabric, forge, neoforge, quilt;
 $cover-mask: linear-gradient(to top, rgba(0, 0, 0, 0.03) 0%, rgba(0, 0, 0, 0.22) 32%, rgba(0, 0, 0, 0.78) 58%, #000 78%);
 
@@ -12,10 +14,15 @@ $cover-mask: linear-gradient(to top, rgba(0, 0, 0, 0.03) 0%, rgba(0, 0, 0, 0.22)
 	border: 1px solid var(--base-color-border-faint);
 	border-radius: var(--border-radius-12px);
 	overflow: hidden;
-	transition: border-color var(--ease-out-02s), box-shadow var(--ease-out-02s);
+	transition: border-color var(--ease-out-02s), box-shadow var(--ease-out-02s), transform var(--ease-out-strong-02s);
+	will-change: transform;
 
 	&:hover {
 		border-color: var(--base-color-border-light);
+	}
+
+	li:hover > &:has(a) {
+		@include lifted;
 	}
 
 	&:has(:focus-visible) {

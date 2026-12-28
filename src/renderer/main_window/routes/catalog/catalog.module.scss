@@ -1,3 +1,5 @@
+@use "@/assets/styles/mixins" as *;
+
 .catalog {
 	display: flex;
 	flex-direction: column;
@@ -53,6 +55,10 @@
 
 	&__item {
 		min-width: 0;
+
+		&:hover > * {
+			@include lifted;
+		}
 	}
 
 	&__card {
@@ -65,7 +71,8 @@
 		color: var(--base-color-text-primary);
 		text-decoration: none;
 		background-color: var(--base-color-bg-secondary);
-		transition: border-color var(--ease-out-02s);
+		transition: border-color var(--ease-out-02s), transform var(--ease-out-strong-02s);
+		will-change: transform;
 
 		&:is(a):hover {
 			border-color: var(--base-color-border-light);

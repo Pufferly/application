@@ -1,3 +1,5 @@
+@use "@/assets/styles/mixins" as *;
+
 .popular-packs {
 	display: flex;
 	flex-direction: column;
@@ -63,10 +65,21 @@
 		color: var(--base-color-text-primary);
 		text-decoration: none;
 		background-color: var(--base-color-bg-secondary);
-		transition: border-color var(--ease-out-02s);
+		transition: border-color var(--ease-out-02s), transform var(--ease-out-strong-02s);
+		will-change: transform;
 
 		&:is(a):hover {
+			@include lifted;
 			border-color: var(--base-color-border-light);
+
+			&::after {
+				position: absolute;
+				top: 100%;
+				right: 0;
+				left: 0;
+				height: var(--spacing-extra-small);
+				content: "";
+			}
 		}
 
 		&:focus-visible {
