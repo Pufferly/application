@@ -2,6 +2,7 @@ import clsx from "clsx";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { accountApi } from "@/api/account.api";
+import { panelApi } from "@/api/panel.api";
 import { ArrowDown2Icon } from "@/assets/icons/iconly/bold";
 import { useAccountMenu } from "@/renderer/main_window/hooks/account-menu.use";
 import { PlayerProps } from "@/renderer/main_window/interfaces/account.interface";
@@ -19,7 +20,7 @@ export const AccountMenuWidget = ({ profile, skin }: PlayerProps) => {
 
 	const openPanel = () => {
 		toggle();
-		void accountApi.openPanel();
+		void panelApi.open();
 	}
 
 	return (

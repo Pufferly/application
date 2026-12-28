@@ -4,6 +4,7 @@ use crate::backend::account::{self, Account};
 use crate::backend::api::ApiError;
 use crate::backend::community::friends::{self, Presence};
 use crate::backend::content::links;
+use crate::backend::panel::{self, Question};
 use crate::game::sessions;
 use futures_util::{SinkExt, StreamExt};
 use serde::Deserialize;
@@ -44,6 +45,7 @@ enum ServerMessage {
     },
     Friends,
     Presence(Presence),
+    PanelSignIn(Question),
     #[serde(other)]
     Other
 }
@@ -111,6 +113,10 @@ fn receive(app: &AppHandle, text: &str, token: Option<&str>, delayed: &mut Delay
         }
         Ok(ServerMessage::Presence(presence)) => {
             friends::announce_presence(app, presence);
+            return false;
+        }
+        Ok(ServerMessage::PanelSignIn(question)) => {
+            panel::ask(app, question);
             return false;
         }
         Ok(ServerMessage::Other) | Err(_) => return false
@@ -214,6 +220,10 @@ mod tests {
         assert!(matches!(blocked, Ok(ServerMessage::Account { error: Some(error), .. }) if error.details["reason"] == "x"));
         assert!(matches!(read(r#"{"type":"friends"}"#), Ok(ServerMessage::Friends)));
         assert!(matches!(read(r#"{"type":"presence","id":"a1","isOnline":true}"#), Ok(ServerMessage::Presence(_))));
+        assert!(matches!(
+            read(r#"{"type":"panel-sign-in","id":"a1","code":"3K7QAB","browser":"Edge, Windows"}"#),
+            Ok(ServerMessage::PanelSignIn(_))
+        ));
         assert!(matches!(read(r#"{"type":"something-new"}"#), Ok(ServerMessage::Other)));
     }
 

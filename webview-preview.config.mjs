@@ -77,6 +77,7 @@ export default {
 			sign_in: null,
 			sign_out: null,
 			open_panel: null,
+			answer_panel: null,
 			start_password_reset: { resetToken: "preview" },
 			resend_password_reset: null,
 			verify_password_reset: null,

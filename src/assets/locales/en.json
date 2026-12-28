@@ -306,6 +306,19 @@
 		"panel": "Team panel",
 		"sign-out": "Sign out"
 	},
+	"panel-question": {
+		"title": "Sign in to the panel?",
+		"text": "Allow only if your browser shows the same code.",
+		"account": "Account",
+		"browser": "Browser",
+		"deny": "Not me",
+		"allow": "Allow",
+		"expired": {
+			"title": "The code has expired",
+			"text": "Press “Team panel” in the account menu again.",
+			"close": "Close"
+		}
+	},
 	"news": {
 		"title": "News",
 		"filter": "Kind of news",

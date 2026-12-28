@@ -5,6 +5,8 @@ import { UnreadNewsProvider } from "@/renderer/main_window/context/unread-news.c
 import { PlayerProps } from "@/renderer/main_window/interfaces/account.interface";
 import styles from "@/renderer/main_window/layout/route/home-route/home-route.module.scss";
 import { HomeSidebarLayout } from "@/renderer/main_window/layout/route/home-route/home-sidebar.layout";
+import { mainNameOf } from "@/renderer/main_window/utils/profile.util";
+import { PanelQuestionWidget } from "@/renderer/main_window/widget/panel-question/panel-question.widget";
 
 export const HomeRouteLayout = ({ profile, skin }: PlayerProps) => (
 	<UnreadNewsProvider key={profile.id}>
@@ -19,6 +21,7 @@ export const HomeRouteLayout = ({ profile, skin }: PlayerProps) => (
 						<Outlet />
 					</div>
 				</div>
+				<PanelQuestionWidget name={mainNameOf(profile)} />
 			</GameProvider>
 		</InstancesProvider>
 	</UnreadNewsProvider>
