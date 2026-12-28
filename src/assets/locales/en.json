@@ -297,8 +297,7 @@
 		"player": "Player",
 		"instances": "My instances",
 		"catalog": "Catalog",
-		"skins": "Skins",
-		"chats": "Chats"
+		"skins": "Skins"
 	},
 	"account-menu": {
 		"label": "Account menu",
@@ -411,7 +410,6 @@
 			"cancel": "Cancel request"
 		},
 		"menu": {
-			"message": "Send a message",
 			"copy": "Copy nickname",
 			"copied": "Nickname copied.",
 			"remove": "Remove friend",

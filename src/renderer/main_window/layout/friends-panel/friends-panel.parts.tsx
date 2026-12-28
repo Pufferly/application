@@ -3,7 +3,7 @@ import { AnimatePresence } from "framer-motion";
 import { KeyboardEvent, PropsWithChildren, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { CheckIcon, CloseIcon } from "@/assets/icons/custom";
-import { AddUserIcon, ChatIcon, UnlockIcon, UsersIcon } from "@/assets/icons/iconly/bold";
+import { AddUserIcon, UnlockIcon, UsersIcon } from "@/assets/icons/iconly/bold";
 import { LockIcon } from "@/assets/icons/iconly/bulk";
 import { NICKNAME_LENGTH } from "@/renderer/main_window/constants/friends.constant";
 import { useFriendsPanel } from "@/renderer/main_window/hooks/friends-panel.use";
@@ -188,13 +188,6 @@ const FriendList = ({ panel, lists }: { panel: PanelState; lists: FriendLists })
 					player={player}
 					text={t(`friends.${key}`)}
 					isOnline={player.isOnline}
-					actions={(
-						<IconButtonWidget
-							icon={ChatIcon}
-							label={t("friends.menu.message")}
-							disabledReason={t("auth.soon")}
-						/>
-					)}
 					onMenu={(left, top) => panel.setMenu({ player, left, top })}
 				/>
 			))}
@@ -331,7 +324,6 @@ const Overlays = ({ panel: { menu, confirm, closeMenu, closeConfirm, setConfirm,
 						left={menu.left}
 						top={menu.top}
 						entries={[
-							{ text: t("friends.menu.message"), disabledReason: t("auth.soon") },
 							{ text: t("friends.menu.copy"), onPress: () => void copyName(menu.player) },
 							"divider",
 							{ text: t("friends.menu.remove"), isDanger: true, onPress: () => setConfirm({ player: menu.player, change: "remove" }) },
