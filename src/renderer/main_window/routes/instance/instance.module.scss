@@ -1,4 +1,6 @@
 $backdrop-mask: linear-gradient(to top, transparent 0%, rgba(0, 0, 0, 0.22) 50%, rgba(0, 0, 0, 0.7) 100%);
+$on-picture: rgba(var(--base-color-bg-primary-rgb), 0.6);
+$tag-light: rgba(var(--base-color-text-primary-rgb), 0.1);
 
 .instance {
 	position: relative;
@@ -56,8 +58,8 @@ $backdrop-mask: linear-gradient(to top, transparent 0%, rgba(0, 0, 0, 0.22) 50%,
 		font-size: 14px;
 		font-weight: 500;
 		line-height: 20px;
-		color: var(--base-color-text-secondary);
-		background-color: rgba(var(--base-color-text-primary-rgb), 0.1);
+		color: rgba(var(--base-color-text-primary-rgb), 0.8);
+		background: linear-gradient($tag-light, $tag-light), $on-picture;
 	}
 
 	&__title-row {
@@ -96,6 +98,11 @@ $backdrop-mask: linear-gradient(to top, transparent 0%, rgba(0, 0, 0, 0.22) 50%,
 		}
 	}
 
+	&__side-action {
+		border-radius: var(--border-radius-12px);
+		background-color: $on-picture;
+	}
+
 	&__status {
 		position: absolute;
 		top: calc(100% + var(--spacing-large));
@@ -127,7 +134,7 @@ $backdrop-mask: linear-gradient(to top, transparent 0%, rgba(0, 0, 0, 0.22) 50%,
 	}
 
 	&__size {
-		color: var(--base-color-text-secondary);
+		color: rgba(var(--base-color-text-primary-rgb), 0.8);
 		font-variant-numeric: tabular-nums;
 	}
 

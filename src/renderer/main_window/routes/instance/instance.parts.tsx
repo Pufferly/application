@@ -146,13 +146,15 @@ const Actions = ({ instance: { id, loader } }: InstanceProps) => {
 						/>
 					)}
 				</div>
-				<ButtonWidget
-					text={t("instance.configure")}
-					variant="secondary"
-					size="medium"
-					icon={SettingIcon}
-					onPress={() => void navigate(generatePath(ROUTES.instanceConfigure, { id }))}
-				/>
+				<div className={styles["instance__side-action"]}>
+					<ButtonWidget
+						text={t("instance.configure")}
+						variant="secondary"
+						size="medium"
+						icon={SettingIcon}
+						onPress={() => void navigate(generatePath(ROUTES.instanceConfigure, { id }))}
+					/>
+				</div>
 			</div>
 			{activity && !isOpen && (
 				<Status
