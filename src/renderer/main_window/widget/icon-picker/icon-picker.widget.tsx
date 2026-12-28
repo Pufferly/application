@@ -16,7 +16,7 @@ interface IconPickerWidgetProps {
 export const IconPickerWidget = ({ icon, onSelect }: IconPickerWidgetProps) => {
 	const { t } = useTranslation();
 	const picker = useIconPicker(onSelect);
-	const { ref, triggerRef, isOpen, isUp, query, items, found, close, toggle, search } = picker;
+	const { ref, triggerRef, isOpen, isUp, place, query, items, found, close, toggle, search } = picker;
 
 	return (
 		<div
@@ -63,6 +63,7 @@ export const IconPickerWidget = ({ icon, onSelect }: IconPickerWidgetProps) => {
 								[styles["icon-picker__menu--up"]]: isUp
 							}
 						)}
+						style={place}
 					>
 						<InputSearchWidget
 							value={query}

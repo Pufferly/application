@@ -7,6 +7,7 @@ import { prepareItemIcons } from "@/renderer/main_window/utils/item-icon/item-ic
 import { useCloseOutside } from "@/shared/hooks/close-outside.use";
 import { useEscape } from "@/shared/hooks/escape.use";
 import { opensUp } from "@/shared/utils/menu-side.util";
+import { toWholePixel } from "@/shared/utils/whole-pixel.util";
 
 export const useIconPicker = (onSelect: (icon: string) => void) => {
 	const { i18n } = useTranslation();
@@ -16,6 +17,7 @@ export const useIconPicker = (onSelect: (icon: string) => void) => {
 	const isMovingRef = useRef(false);
 	const [isOpen, setIsOpen] = useState(false);
 	const [isUp, setIsUp] = useState(false);
+	const [place, setPlace] = useState({});
 	const [query, setQuery] = useState("");
 	const [scrollTop, setScrollTop] = useState(0);
 	const [activeIndex, setActiveIndex] = useState(0);
@@ -60,7 +62,13 @@ export const useIconPicker = (onSelect: (icon: string) => void) => {
 			close();
 			return;
 		}
-		setIsUp(opensUp(ref.current, TALLEST_PICKER));
+		const rect = ref.current?.getBoundingClientRect();
+		const isNextUp = opensUp(ref.current, TALLEST_PICKER);
+		setIsUp(isNextUp);
+		setPlace(rect ? {
+			marginLeft: toWholePixel(rect.left),
+			[isNextUp ? "marginBottom" : "marginTop"]: isNextUp ? -toWholePixel(rect.top) : toWholePixel(rect.bottom)
+		} : {});
 		setQuery("");
 		resetGrid();
 		setIsOpen(true);
@@ -90,7 +98,7 @@ export const useIconPicker = (onSelect: (icon: string) => void) => {
 	}
 
 	return {
-		ref, gridRef, triggerRef, isOpen, isUp, query, items, found, shown, activeIndex, height: Math.ceil(found.length / COLUMNS) * STEP,
+		ref, gridRef, triggerRef, isOpen, isUp, place, query, items, found, shown, activeIndex, height: Math.ceil(found.length / COLUMNS) * STEP,
 		close, toggle, search, select, setActiveIndex, setScrollTop, onKeyDown
 	}
 }
