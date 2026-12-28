@@ -1,3 +1,4 @@
+mod default_skin;
 mod device;
 mod minecraft;
 pub mod session;

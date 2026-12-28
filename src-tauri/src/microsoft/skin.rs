@@ -1,10 +1,11 @@
-use super::{address, read, rejected, send};
+use super::{address, default_skin, read, rejected, send};
 use crate::backend::CLIENT;
 use crate::backend::api::ApiError;
 use base64::Engine;
 use base64::prelude::BASE64_STANDARD;
 use reqwest::StatusCode;
 use serde::Deserialize;
+use uuid::Uuid;
 
 const PLAYER_URL: &str = "https://sessionserver.mojang.com/session/minecraft/profile";
 const TEXTURES: &str = "textures.minecraft.net/texture/";
@@ -57,18 +58,30 @@ pub fn to_page(image: &[u8]) -> Option<String> {
     is_png(image).then(|| format!("data:image/png;base64,{}", BASE64_STANDARD.encode(image)))
 }
 
-pub async fn load(uuid: &str) -> Result<Option<Vec<u8>>, ApiError> {
+async fn find(uuid: &str) -> Result<Option<String>, ApiError> {
     let response = send(CLIENT.get(address(&format!("{PLAYER_URL}/{uuid}")))).await?;
     if response.status() == StatusCode::NO_CONTENT {
         return Ok(None);
     }
-    let Some(url) = url_of(&read(response).await?) else { return Ok(None) };
-    let response = send(CLIENT.get(address(&url))).await?;
+    Ok(url_of(&read(response).await?))
+}
+
+async fn download(url: &str) -> Result<Vec<u8>, ApiError> {
+    let response = send(CLIENT.get(address(url))).await?;
     if !response.status().is_success() {
         return Err(rejected());
     }
     let image = response.bytes().await.map_err(|_| rejected())?.to_vec();
-    if is_png(&image) { Ok(Some(image)) } else { Err(rejected()) }
+    if is_png(&image) { Ok(image) } else { Err(rejected()) }
+}
+
+pub async fn load(minecraft_uuid: Option<&str>, player: Uuid) -> Result<Vec<u8>, ApiError> {
+    let worn = match minecraft_uuid {
+        Some(uuid) => find(uuid).await?,
+        None => None
+    };
+    let url = worn.unwrap_or_else(|| format!("https://{TEXTURES}{}", default_skin::texture_of(player)));
+    download(&url).await
 }
 
 #[cfg(test)]

@@ -1,0 +1,72 @@
+.player-character {
+	position: relative;
+	height: 100%;
+
+	&__scene {
+		position: relative;
+		height: 100%;
+		opacity: 0;
+		cursor: grab;
+		pointer-events: none;
+		transition: opacity ease-out 0.3s;
+
+		&--shown {
+			opacity: 1;
+			pointer-events: auto;
+		}
+
+		&:active {
+			cursor: grabbing;
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			transition: none;
+		}
+	}
+
+	&__canvas {
+		position: absolute;
+		inset: 0;
+		display: block;
+	}
+
+	&__hint,
+	&__name {
+		position: absolute;
+		top: 0;
+		left: 0;
+		visibility: hidden;
+		white-space: nowrap;
+		pointer-events: none;
+		user-select: none;
+		will-change: transform;
+	}
+
+	&__hint {
+		font-size: 14px;
+		line-height: 20px;
+		color: var(--base-color-text-secondary);
+	}
+
+	&__name {
+		display: flex;
+		gap: var(--spacing-small);
+		align-items: center;
+		padding: 0.1em 0.4em;
+		border-radius: var(--border-radius-4px);
+		font-weight: 600;
+		line-height: 1.3;
+		background-color: var(--base-color-overlay);
+	}
+
+	&__problem {
+		position: absolute;
+		inset: 0;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		margin: 0;
+		color: var(--base-color-text-secondary);
+		text-align: center;
+	}
+}

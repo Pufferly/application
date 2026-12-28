@@ -20,6 +20,7 @@ import { InstanceRoute } from "@/renderer/main_window/routes/instance/instance.r
 import { InstancesRoute } from "@/renderer/main_window/routes/instances/instances.route";
 import { NewsRoute } from "@/renderer/main_window/routes/news/news.route";
 import { PackRoute } from "@/renderer/main_window/routes/pack/pack.route";
+import { SkinsRoute } from "@/renderer/main_window/routes/skins/skins.route";
 import { ScaleRouteWidget } from "@/renderer/main_window/widget/scale-route/scale-route.widget";
 
 const redirectTo = (route: string) => (
@@ -79,6 +80,10 @@ export const AppRoutes = () => {
 							<Route
 								path={ROUTES.catalogPack}
 								element={<PackRoute />}
+							/>
+							<Route
+								path={ROUTES.skins}
+								element={<SkinsRoute />}
 							/>
 						</Route>
 						{redirectTo(ROUTES.home)}

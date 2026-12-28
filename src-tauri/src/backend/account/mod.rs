@@ -35,7 +35,7 @@ pub struct AccountState {
 impl AccountState {
     fn wears(&self, profile: &Profile) -> bool {
         self.profile.as_ref().is_some_and(|current| {
-            current.id == profile.id && current.minecraft_uuid == profile.minecraft_uuid
+            current.id == profile.id && current.game_id() == profile.game_id()
         })
     }
 }
@@ -98,20 +98,14 @@ fn show_signed_in(app: &AppHandle, profile: Profile, is_fresh: bool) {
 }
 
 async fn refresh_skin(app: AppHandle, profile: Profile) {
-    let image = match &profile.minecraft_uuid {
-        Some(uuid) => match skin::load(uuid).await {
-            Ok(image) => image,
-            Err(_) => return
-        },
-        None => None
-    };
+    let Ok(image) = skin::load(profile.minecraft_uuid.as_deref(), profile.game_id()).await else { return };
     let account = app.state::<Account>();
     let mut state = account.state();
     if !state.wears(&profile) {
         return;
     }
-    saved_skin::save(&app, image.as_deref());
-    state.skin = image.as_deref().and_then(skin::to_page);
+    saved_skin::save(&app, Some(&image));
+    state.skin = skin::to_page(&image);
     let _ = app.emit_to(windows::MAIN, STATE_EVENT, state.clone());
 }
 

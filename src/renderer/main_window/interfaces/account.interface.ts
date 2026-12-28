@@ -1,6 +1,7 @@
 import { ApiError } from "@/renderer/main_window/interfaces/api-error.interface";
 
 export type Role = "user" | "moderator" | "administrator" | "owner";
+export type Provider = "microsoft" | "pufferly";
 export type RoleIcons = Partial<Record<Role, string>>;
 
 export interface Profile {

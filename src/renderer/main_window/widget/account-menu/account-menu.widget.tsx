@@ -6,7 +6,7 @@ import { panelApi } from "@/api/panel.api";
 import { ArrowDown2Icon } from "@/assets/icons/iconly/bold";
 import { useAccountMenu } from "@/renderer/main_window/hooks/account-menu.use";
 import { PlayerProps } from "@/renderer/main_window/interfaces/account.interface";
-import { isInTeam, mainNameOf } from "@/renderer/main_window/utils/profile.util";
+import { isInTeam, mainNameOf, providerOf } from "@/renderer/main_window/utils/profile.util";
 import styles from "@/renderer/main_window/widget/account-menu/account-menu.module.scss";
 import { AccountMenu } from "@/renderer/main_window/widget/account-menu/account-menu.parts";
 import { HolidayCapWidget } from "@/renderer/main_window/widget/holiday-cap/holiday-cap.widget";
@@ -16,7 +16,7 @@ export const AccountMenuWidget = ({ profile, skin }: PlayerProps) => {
 	const { ref, controlRef, isOpen, toggle, onKeyDown } = useAccountMenu();
 	const menuId = useId();
 	const name = mainNameOf(profile);
-	const provider = profile.minecraftName ? "microsoft" : "pufferly";
+	const provider = providerOf(profile);
 
 	const openPanel = () => {
 		toggle();

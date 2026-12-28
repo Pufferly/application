@@ -523,6 +523,11 @@
 			"failed": "Not installed"
 		}
 	},
+	"skins": {
+		"title": "Skins",
+		"turn-hint": "Drag to rotate",
+		"failed": "The skin did not load"
+	},
 	"instances": {
 		"title": "My instances",
 		"search": "Search instances",

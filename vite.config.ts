@@ -11,7 +11,12 @@ export default defineConfig({
 	resolve: {
 		alias: {
 			"@": path.resolve(import.meta.dirname, "src")
-		}
+		},
+		dedupe: ["react", "react-dom", "three", "skinview3d"]
+	},
+	optimizeDeps: {
+		include: ["skinview3d"],
+		exclude: ["@pufferly/skin-viewer"]
 	},
 	build: {
 		outDir: path.resolve(import.meta.dirname, "dist"),

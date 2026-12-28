@@ -6,6 +6,7 @@ export const ROUTES = {
 	instanceConfigure: "/instances/:id/configure",
 	catalog: "/catalog",
 	catalogPack: "/catalog/:slug",
+	skins: "/skins",
 	auth: "/auth",
 	signIn: "/auth/sign-in",
 	forgotPassword: "/auth/forgot-password",
