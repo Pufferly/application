@@ -1,6 +1,6 @@
 use crate::application::storage::launcher::language::Language;
 use crate::application::storage::saved::Saved;
-use crate::backend::api::{self, ApiError};
+use crate::backend::api::{ApiError, GUEST};
 use crate::backend::images::ServerImages;
 use crate::backend::live::Live;
 use serde::{Deserialize, Serialize};
@@ -85,7 +85,7 @@ async fn load(app: &AppHandle, locale: Language, kind: Option<NewsKind>, number:
         return Ok(page);
     }
     let filter = kind.map(|kind| format!("&kind={}", kind.name())).unwrap_or_default();
-    match api::get(&format!("news?locale={}&page={number}&texts=1{filter}", locale.code()), None).await {
+    match GUEST.get(&format!("news?locale={}&page={number}&texts=1{filter}", locale.code())).await {
         Ok(page) => {
             if number == 1 && kind.is_none() {
                 keep(app, locale, &page);
@@ -115,7 +115,7 @@ pub async fn get_news_article(app: AppHandle, slug: String, locale: Language) ->
     if app.state::<Live>().state().status.is_offline() && let Some(card) = saved() {
         return Ok(card);
     }
-    match api::get(&format!("news/{slug}?locale={}", locale.code()), None).await {
+    match GUEST.get(&format!("news/{slug}?locale={}", locale.code())).await {
         Err(error) if error.code != "not-found" => saved().ok_or(error),
         answer => answer
     }

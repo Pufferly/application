@@ -2,7 +2,8 @@ use super::device::{self, DeviceCode, Tokens};
 use super::minecraft;
 use crate::application::storage::player::token::{self, Secret};
 use crate::backend::account::{self, SignedIn};
-use crate::backend::api::{self, ApiError};
+use crate::backend::api::{Api, ApiError, GUEST};
+use reqwest::Method;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 use std::sync::{Mutex, MutexGuard, PoisonError};
@@ -112,7 +113,7 @@ async fn prove(tokens: &Tokens) -> Result<(minecraft::Player, Check), ApiError> 
         error.details.extend(tokens.email().map(|email| ("email".into(), email.into())));
         error
     })?;
-    let check: Check = api::post("auth/microsoft/start", json!({})).await?;
+    let check: Check = GUEST.post("auth/microsoft/start", json!({})).await?;
     minecraft::join(&token, &player, &check.server_id).await?;
     Ok((player, check))
 }
@@ -148,14 +149,14 @@ pub async fn finish_microsoft_sign_in(
     let tokens = microsoft.progress().tokens.clone().ok_or_else(cancelled)?;
     let (player, check) = microsoft.unless_cancelled(attempt, prove(&tokens)).await?;
     let body = json!({ "serverId": check.server_id, "name": player.name, "device": account::device() });
-    match api::post("auth/microsoft", body).await? {
+    match GUEST.post("auth/microsoft", body).await? {
         Answer::SignUp { pending_token } => {
             microsoft.keep(attempt, |progress| progress.pending_token = Some(pending_token))?;
             Ok(Some(NewPlayer { email: tokens.email(), skin_url: player.skin_url(), name: player.name }))
         }
         Answer::SignedIn(SignedIn { token }) => {
             if microsoft.attempt() != attempt {
-                let _ = api::notify("auth/sign-out", &token).await;
+                let _ = Api::signed(token).change(Method::POST, "auth/sign-out").await;
                 return Err(cancelled());
             }
             enter(&app, token, tokens).await?;
@@ -184,7 +185,7 @@ pub async fn sign_up_with_microsoft(
         "termsVersion": terms_version,
         "device": account::device()
     });
-    let SignedIn { token } = api::post("auth/microsoft/sign-up", body).await?;
+    let SignedIn { token } = GUEST.post("auth/microsoft/sign-up", body).await?;
     enter(&app, token, tokens).await.map_err(|_| ApiError::local("account-created"))?;
     microsoft.restart();
     Ok(())

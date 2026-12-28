@@ -1,5 +1,5 @@
 use crate::backend::account::{self, SignedIn};
-use crate::backend::api::{self, ApiError};
+use crate::backend::api::{ApiError, GUEST};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 use tauri::AppHandle;
@@ -36,30 +36,30 @@ pub async fn is_nickname_taken(nickname: String) -> Result<bool, ApiError> {
     if !is_nickname(&nickname) {
         return Ok(false);
     }
-    let answer = api::get::<NicknameAnswer>(&format!("auth/sign-up/nickname/{nickname}"), None).await?;
+    let answer = GUEST.get::<NicknameAnswer>(&format!("auth/sign-up/nickname/{nickname}")).await?;
     Ok(!answer.is_available)
 }
 
 #[tauri::command]
 pub async fn start_sign_up(account: NewAccount) -> Result<StartedSignUp, ApiError> {
-    api::post("auth/sign-up", json!(account)).await
+    GUEST.post("auth/sign-up", json!(account)).await
 }
 
 #[tauri::command]
 pub async fn resend_sign_up(pending_token: String) -> Result<(), ApiError> {
-    api::tell("auth/sign-up/resend", json!({ "pendingToken": pending_token })).await
+    GUEST.tell("auth/sign-up/resend", json!({ "pendingToken": pending_token })).await
 }
 
 #[tauri::command]
 pub async fn verify_sign_up(app: AppHandle, pending_token: String, code: String) -> Result<(), ApiError> {
     let body = json!({ "pendingToken": pending_token, "code": code, "device": account::device() });
-    let SignedIn { token } = api::post("auth/sign-up/verify", body).await?;
+    let SignedIn { token } = GUEST.post("auth/sign-up/verify", body).await?;
     account::open(&app, token).await.map_err(|_| ApiError::local("account-created"))
 }
 
 #[tauri::command]
 pub async fn cancel_sign_up(pending_token: String) -> Result<(), ApiError> {
-    api::tell("auth/sign-up/cancel", json!({ "pendingToken": pending_token })).await
+    GUEST.tell("auth/sign-up/cancel", json!({ "pendingToken": pending_token })).await
 }
 
 #[cfg(test)]

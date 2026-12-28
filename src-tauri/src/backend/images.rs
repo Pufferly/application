@@ -1,4 +1,4 @@
-use super::api::{self, ApiError};
+use super::api::{ApiError, GUEST};
 use crate::application::storage::images::SavedImages;
 use tauri::{AppHandle, async_runtime};
 use tokio::sync::Mutex;
@@ -27,7 +27,7 @@ impl ServerImages {
         if let Some(image) = saved.as_ref().and_then(|saved| saved.read(id)) {
             return Ok(image);
         }
-        let image = api::image(&format!("{}/{id}", self.name)).await?;
+        let image = GUEST.image(&format!("{}/{id}", self.name)).await?;
         if let Some(saved) = saved {
             let _ = saved.save(id, &image);
         }

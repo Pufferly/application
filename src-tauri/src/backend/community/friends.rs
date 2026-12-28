@@ -1,9 +1,8 @@
 use crate::application::ui::windows;
-use crate::backend::account::Account;
 use crate::backend::api::{self, ApiError};
 use reqwest::Method;
 use serde::{Deserialize, Serialize};
-use tauri::{AppHandle, Emitter, Manager};
+use tauri::{AppHandle, Emitter};
 
 const CHANGED_EVENT: &str = "friends:changed";
 const PRESENCE_EVENT: &str = "friends:presence";
@@ -93,8 +92,7 @@ pub fn announce_presence(app: &AppHandle, presence: Presence) {
 
 #[tauri::command]
 pub async fn get_friends(app: AppHandle) -> Result<FriendLists, ApiError> {
-    let token = app.state::<Account>().token().await?;
-    api::get("friends", Some(&token)).await
+    api::player(&app).await?.get("friends").await
 }
 
 #[tauri::command]
@@ -102,8 +100,7 @@ pub async fn find_players(app: AppHandle, name: String) -> Result<Vec<FoundPlaye
     if !is_name(&name) {
         return Ok(Vec::new());
     }
-    let token = app.state::<Account>().token().await?;
-    api::get(&format!("friends/search?name={name}"), Some(&token)).await
+    api::player(&app).await?.get(&format!("friends/search?name={name}")).await
 }
 
 #[tauri::command]
@@ -111,16 +108,14 @@ pub async fn change_friends(app: AppHandle, id: String, change: FriendChange) ->
     if !is_id(&id) {
         return Err(ApiError::local("not-found"));
     }
-    let token = app.state::<Account>().token().await?;
     let (method, path) = change.request(&id);
-    api::change(method, &path, &token).await
+    api::player(&app).await?.change(method, &path).await
 }
 
 #[tauri::command]
 pub async fn hide_presence(app: AppHandle, is_hidden: bool) -> Result<(), ApiError> {
-    let token = app.state::<Account>().token().await?;
     let method = if is_hidden { Method::PUT } else { Method::DELETE };
-    api::change(method, "friends/hidden", &token).await
+    api::player(&app).await?.change(method, "friends/hidden").await
 }
 
 #[cfg(test)]

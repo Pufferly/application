@@ -1,3 +1,4 @@
+use super::account::Account;
 use super::{CLIENT, ConnectionError};
 use base64::Engine;
 use base64::prelude::BASE64_STANDARD;
@@ -7,6 +8,7 @@ use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use std::time::Duration;
+use tauri::{AppHandle, Manager};
 
 const ANSWER_LIMIT: Duration = Duration::from_secs(15);
 const IMAGE_TYPES: [&str; 4] = ["image/png", "image/jpeg", "image/webp", "image/x-icon"];
@@ -24,7 +26,7 @@ impl ApiError {
     }
 
     fn server_unavailable() -> Self {
-        Self { code: "server-unavailable".into(), details: Map::new() }
+        Self::local("server-unavailable")
     }
 
     pub fn ends_session(&self) -> bool {
@@ -35,7 +37,7 @@ impl ApiError {
 impl From<ConnectionError> for ApiError {
     fn from(error: ConnectionError) -> Self {
         match error {
-            ConnectionError::NoConnection => Self { code: "no-connection".into(), details: Map::new() },
+            ConnectionError::NoConnection => Self::local("no-connection"),
             ConnectionError::ServerUnavailable => Self::server_unavailable()
         }
     }
@@ -48,62 +50,68 @@ fn problem(status: StatusCode, text: &[u8]) -> ApiError {
     serde_json::from_slice(text).unwrap_or_else(|_| ApiError::server_unavailable())
 }
 
-async fn send(method: Method, path: &str, token: Option<&str>, body: Option<Value>) -> Result<Response, ApiError> {
-    let mut request = CLIENT.request(method, format!("{}/api/v1/{path}", super::url())).timeout(ANSWER_LIMIT);
-    if let Some(token) = token {
-        request = request.bearer_auth(token);
-    }
-    if let Some(body) = body {
-        request = request.json(&body);
-    }
-    let Ok(response) = request.send().await else {
-        return Err(super::check().await.map_or_else(ApiError::from, |()| ApiError::server_unavailable()));
-    };
-    let status = response.status();
-    if status.is_success() {
-        return Ok(response);
-    }
-    Err(problem(status, &response.bytes().await.unwrap_or_default()))
-}
-
-pub async fn get<T: DeserializeOwned>(path: &str, token: Option<&str>) -> Result<T, ApiError> {
-    let response = send(Method::GET, path, token, None).await?;
+async fn read<T: DeserializeOwned>(response: Response) -> Result<T, ApiError> {
     response.json().await.map_err(|_| ApiError::server_unavailable())
 }
 
-pub async fn image(path: &str) -> Result<String, ApiError> {
-    let response = send(Method::GET, path, None, None).await?;
-    let kind = response.headers().get(CONTENT_TYPE).and_then(|kind| kind.to_str().ok()).unwrap_or_default().to_owned();
-    let content = response.bytes().await.map_err(|_| ApiError::server_unavailable())?;
-    if !IMAGE_TYPES.contains(&kind.as_str()) {
-        return Err(ApiError::server_unavailable());
+pub struct Api {
+    token: Option<String>
+}
+
+pub const GUEST: Api = Api { token: None };
+
+pub async fn player(app: &AppHandle) -> Result<Api, ApiError> {
+    app.state::<Account>().token().await.map(Api::signed)
+}
+
+impl Api {
+    pub fn signed(token: String) -> Self {
+        Self { token: Some(token) }
     }
-    Ok(format!("data:{kind};base64,{}", BASE64_STANDARD.encode(content)))
-}
 
-async fn answer<T: DeserializeOwned>(path: &str, token: Option<&str>, body: Value) -> Result<T, ApiError> {
-    let response = send(Method::POST, path, token, Some(body)).await?;
-    response.json().await.map_err(|_| ApiError::server_unavailable())
-}
+    async fn send(&self, method: Method, path: &str, body: Option<Value>) -> Result<Response, ApiError> {
+        let mut request = CLIENT.request(method, format!("{}/api/v1/{path}", super::url())).timeout(ANSWER_LIMIT);
+        if let Some(token) = &self.token {
+            request = request.bearer_auth(token);
+        }
+        if let Some(body) = body {
+            request = request.json(&body);
+        }
+        let Ok(response) = request.send().await else {
+            return Err(super::check().await.map_or_else(ApiError::from, |()| ApiError::server_unavailable()));
+        };
+        let status = response.status();
+        if status.is_success() {
+            return Ok(response);
+        }
+        Err(problem(status, &response.bytes().await.unwrap_or_default()))
+    }
 
-pub async fn post<T: DeserializeOwned>(path: &str, body: Value) -> Result<T, ApiError> {
-    answer(path, None, body).await
-}
+    pub async fn get<T: DeserializeOwned>(&self, path: &str) -> Result<T, ApiError> {
+        read(self.send(Method::GET, path, None).await?).await
+    }
 
-pub async fn post_signed<T: DeserializeOwned>(path: &str, token: &str, body: Value) -> Result<T, ApiError> {
-    answer(path, Some(token), body).await
-}
+    pub async fn image(&self, path: &str) -> Result<String, ApiError> {
+        let response = self.send(Method::GET, path, None).await?;
+        let kind = response.headers().get(CONTENT_TYPE).and_then(|kind| kind.to_str().ok()).unwrap_or_default().to_owned();
+        let content = response.bytes().await.map_err(|_| ApiError::server_unavailable())?;
+        if !IMAGE_TYPES.contains(&kind.as_str()) {
+            return Err(ApiError::server_unavailable());
+        }
+        Ok(format!("data:{kind};base64,{}", BASE64_STANDARD.encode(content)))
+    }
 
-pub async fn tell(path: &str, body: Value) -> Result<(), ApiError> {
-    send(Method::POST, path, None, Some(body)).await.map(|_| ())
-}
+    pub async fn post<T: DeserializeOwned>(&self, path: &str, body: Value) -> Result<T, ApiError> {
+        read(self.send(Method::POST, path, Some(body)).await?).await
+    }
 
-pub async fn notify(path: &str, token: &str) -> Result<(), ApiError> {
-    send(Method::POST, path, Some(token), None).await.map(|_| ())
-}
+    pub async fn tell(&self, path: &str, body: Value) -> Result<(), ApiError> {
+        self.send(Method::POST, path, Some(body)).await.map(|_| ())
+    }
 
-pub async fn change(method: Method, path: &str, token: &str) -> Result<(), ApiError> {
-    send(method, path, Some(token), None).await.map(|_| ())
+    pub async fn change(&self, method: Method, path: &str) -> Result<(), ApiError> {
+        self.send(method, path, None).await.map(|_| ())
+    }
 }
 
 #[cfg(test)]

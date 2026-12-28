@@ -1,5 +1,5 @@
 use crate::application::storage::saved::Saved;
-use crate::backend::api::{self, ApiError};
+use crate::backend::api::{ApiError, GUEST};
 use crate::backend::images::ServerImages;
 use crate::backend::live::Live;
 use std::collections::HashMap;
@@ -15,7 +15,7 @@ async fn paths(app: &AppHandle) -> Result<RoleIcons, ApiError> {
     if app.state::<Live>().state().topics.is_empty() {
         return Ok(known.unwrap_or_default());
     }
-    match api::get::<RoleIcons>("role-icons", None).await {
+    match GUEST.get::<RoleIcons>("role-icons").await {
         Ok(icons) => {
             if known.as_ref() != Some(&icons) {
                 KNOWN_ICONS.save(app, &icons);

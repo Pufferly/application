@@ -1,13 +1,14 @@
 pub mod password_reset;
 pub mod sign_up;
 
-use super::api::{self, ApiError};
+use super::api::{Api, ApiError, GUEST};
 use crate::application::discord;
 use crate::application::storage::player::profile::{PROFILE, Profile};
 use crate::application::storage::player::skin as saved_skin;
 use crate::application::storage::player::token::{self, Secret};
 use crate::application::ui::windows;
 use crate::microsoft::skin;
+use reqwest::Method;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::sync::{Mutex, MutexGuard, PoisonError};
@@ -140,7 +141,7 @@ pub async fn confirm(app: AppHandle, token: String) {
     if std::mem::take(&mut app.state::<Account>().state().is_fresh) {
         return;
     }
-    let answer = api::get::<Profile>("me", Some(&token)).await;
+    let answer = Api::signed(token.clone()).get::<Profile>("me").await;
     if !app.state::<Account>().has(&token) {
         return;
     }
@@ -170,10 +171,11 @@ pub fn get_account_state(account: State<Account>) -> AccountState {
 }
 
 pub async fn open(app: &AppHandle, token: String) -> Result<(), ApiError> {
-    let profile = match api::get::<Profile>("me", Some(&token)).await {
+    let api = Api::signed(token.clone());
+    let profile = match api.get::<Profile>("me").await {
         Ok(profile) => profile,
         Err(error) => {
-            let _ = api::notify("auth/sign-out", &token).await;
+            let _ = api.change(Method::POST, "auth/sign-out").await;
             return Err(error);
         }
     };
@@ -186,7 +188,7 @@ pub async fn open(app: &AppHandle, token: String) -> Result<(), ApiError> {
 #[tauri::command]
 pub async fn sign_in(app: AppHandle, login: String, password: String) -> Result<(), ApiError> {
     let body = json!({ "login": login, "password": password, "device": device() });
-    let SignedIn { token } = api::post("auth/sign-in", body).await?;
+    let SignedIn { token } = GUEST.post("auth/sign-in", body).await?;
     open(&app, token).await
 }
 
@@ -195,7 +197,7 @@ pub async fn sign_out(app: AppHandle) {
     let token = app.state::<Account>().token.send_replace(None);
     forget(&app, None).await;
     if let Some(token) = token {
-        let _ = api::notify("auth/sign-out", &token).await;
+        let _ = Api::signed(token).change(Method::POST, "auth/sign-out").await;
     }
 }
 

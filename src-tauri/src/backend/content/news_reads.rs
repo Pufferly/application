@@ -47,11 +47,11 @@ impl Reads {
 }
 
 async fn ask(app: &AppHandle, sent: &[String]) -> Result<Vec<String>, ApiError> {
-    let token = app.state::<Account>().token().await?;
+    let api = api::player(app).await?;
     let answer: UnreadNews = if sent.is_empty() {
-        api::get("me/news/unread", Some(&token)).await?
+        api.get("me/news/unread").await?
     } else {
-        api::post_signed("me/news/read", &token, json!({ "slugs": sent })).await?
+        api.post("me/news/read", json!({ "slugs": sent })).await?
     };
     Ok(answer.slugs)
 }

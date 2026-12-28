@@ -1,7 +1,7 @@
 use crate::application::storage::launcher::holidays::SavedIcon;
 use crate::application::storage::saved::Saved;
 use crate::application::ui::holiday_icon;
-use crate::backend::api::{self, ApiError};
+use crate::backend::api::{ApiError, GUEST};
 use crate::backend::images::ServerImages;
 use crate::backend::live::Live;
 use base64::Engine;
@@ -58,7 +58,7 @@ pub async fn get_holidays(app: AppHandle) -> Result<Vec<Holiday>, ApiError> {
         IMAGES.prepare(&app, images_of(&known.holidays));
         return Ok(known.holidays.clone());
     }
-    match api::get::<HolidayList>(&format!("holidays?mark={mark}"), None).await {
+    match GUEST.get::<HolidayList>(&format!("holidays?mark={mark}")).await {
         Ok(HolidayList { holidays }) => {
             KNOWN_HOLIDAYS.save(&app, &KnownHolidays { mark, holidays: holidays.clone() });
             IMAGES.keep_only(&app, images_of(&holidays));
