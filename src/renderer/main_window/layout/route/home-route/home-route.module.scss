@@ -10,5 +10,10 @@
 		min-width: 0;
 		padding: var(--spacing-extra-large) calc(var(--spacing-page) - 10px) var(--spacing-extra-large) var(--spacing-page);
 		overflow: hidden scroll;
+
+		&:has([data-full-width]) {
+			padding-right: var(--spacing-page);
+			overflow-y: auto;
+		}
 	}
 }

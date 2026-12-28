@@ -17,14 +17,14 @@ export const App = () => {
 
 	return (
 		<ComposeProvidersWidget providers={PROVIDERS}>
-			<div className={styles["app"]}>
-				<TitleWindowLayout />
-				<main className={styles["app__content"]}>
-					<HashRouter>
+			<HashRouter>
+				<div className={styles["app"]}>
+					<TitleWindowLayout />
+					<main className={styles["app__content"]}>
 						<AppRoutes />
-					</HashRouter>
-				</main>
-			</div>
+					</main>
+				</div>
+			</HashRouter>
 		</ComposeProvidersWidget>
 	);
 }

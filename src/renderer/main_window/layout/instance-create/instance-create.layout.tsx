@@ -1,15 +1,11 @@
 import { FormEvent, useId, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { PlusIcon } from "@/assets/icons/iconly/bold";
-import { LONGEST_INSTANCE_NAME } from "@/renderer/main_window/constants/instance.constant";
-import { useInstanceCreate } from "@/renderer/main_window/hooks/instance-create.use";
+import { useInstanceForm } from "@/renderer/main_window/hooks/instance-form.use";
 import { Instance } from "@/renderer/main_window/interfaces/instance.interface";
-import styles from "@/renderer/main_window/layout/instance-create/instance-create.module.scss";
-import { InstanceCreate } from "@/renderer/main_window/layout/instance-create/instance-create.parts";
-import { IconPickerWidget } from "@/renderer/main_window/widget/icon-picker/icon-picker.widget";
-import { NoticeWidget } from "@/renderer/main_window/widget/notice/notice.widget";
+import { InstanceForm } from "@/renderer/main_window/widget/instance-form/instance-form.parts";
 import { PopupWidget } from "@/renderer/main_window/widget/popup/popup.widget";
-import { ButtonWidget, InputFloatingWidget } from "@/shared/widget";
+import { ButtonWidget } from "@/shared/widget";
 
 interface InstanceCreateLayoutProps {
 	onCreated: (instance: Instance) => void;
@@ -18,73 +14,58 @@ interface InstanceCreateLayoutProps {
 
 export const InstanceCreateLayout = ({ onCreated, onClose }: InstanceCreateLayoutProps) => {
 	const { t } = useTranslation();
-	const form = useInstanceCreate(onCreated);
+	const form = useInstanceForm(undefined, onCreated);
 	const nameRef = useRef<HTMLInputElement>(null);
 	const formId = useId();
 
 	const close = () => {
-		if (!form.isCreating) onClose();
+		if (!form.isSaving) onClose();
 	}
 
 	const submit = (event: FormEvent) => {
 		event.preventDefault();
-		void form.create();
+		void form.save();
 	}
 
 	return (
 		<PopupWidget
-			title={t("instance-create.title")}
-			text={t("instance-create.text")}
+			title={t("instance-form.title")}
+			text={t("instance-form.text")}
 			focusRef={nameRef}
 			actions={
 				<>
 					<ButtonWidget
-						text={t("instance-create.cancel")}
+						text={t("instance-form.cancel")}
 						variant="secondary"
 						onPress={close}
 					/>
 					<ButtonWidget
-						text={t("instance-create.create")}
+						text={t("instance-form.create")}
 						variant="primary"
 						type="submit"
 						form={formId}
 						icon={PlusIcon}
 						disabledReason={form.disabledReason}
-						isLoading={form.isCreating}
+						isLoading={form.isSaving}
 					/>
 				</>
 			}
 			onClose={close}
 		>
-			<form
+			<InstanceForm.Body
 				id={formId}
-				inert={form.isCreating}
-				className={styles["instance-create"]}
+				form={form}
 				onSubmit={submit}
 			>
-				<div className={styles["instance-create__identity"]}>
-					<IconPickerWidget
-						icon={form.icon}
-						onSelect={form.setIcon}
-					/>
-					<div className={styles["instance-create__name"]}>
-						<InputFloatingWidget
-							ref={nameRef}
-							label={t("instance-create.name")}
-							name="name"
-							value={form.name}
-							maxLength={LONGEST_INSTANCE_NAME}
-							onChange={form.setName}
-						/>
-					</div>
-				</div>
-				<InstanceCreate.Cover form={form} />
-				<InstanceCreate.Loader form={form} />
-				<InstanceCreate.Versions form={form} />
-				<div className={styles["instance-create__notice"]}>
-					<NoticeWidget {...form.notice} />
-				</div>
-			</form>
+				<InstanceForm.Identity
+					form={form}
+					nameRef={nameRef}
+				/>
+				<InstanceForm.Cover form={form} />
+				<InstanceForm.Loader form={form} />
+				<InstanceForm.Versions form={form} />
+				<InstanceForm.Message form={form} />
+			</InstanceForm.Body>
 		</PopupWidget>
 	);
 }

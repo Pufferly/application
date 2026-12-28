@@ -2,22 +2,22 @@ import { useEffect, useState } from "react";
 import { instancesApi } from "@/api/instances.api";
 import { Instance } from "@/renderer/main_window/interfaces/instance.interface";
 
-export const useInstanceCover = ({ id, hasCover }: Instance) => {
+export const useInstanceCover = (instance: Instance) => {
 	const [cover, setCover] = useState<string | null>(null);
-	const [isLoading, setIsLoading] = useState(hasCover);
+	const [isReady, setIsReady] = useState(!instance.hasCover);
 
 	useEffect(() => {
-		if (!hasCover) return;
+		if (!instance.hasCover) return;
 		let isActive = true;
-		void instancesApi.getCover(id).catch(() => null).then(answer => {
+		void instancesApi.getCover(instance.id).catch(() => null).then(answer => {
 			if (!isActive) return;
 			setCover(answer);
-			setIsLoading(false);
+			setIsReady(true);
 		});
 		return () => {
 			isActive = false;
 		}
-	}, [id, hasCover]);
+	}, [instance]);
 
-	return { cover, isLoading }
+	return { cover: instance.hasCover ? cover : null, isReady }
 }

@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { coverOf } from "@/renderer/main_window/utils/cover.util";
 
-export const useCoverChoice = () => {
-	const [image, setImage] = useState<string | null>(null);
+export const useCoverChoice = (saved: string | null) => {
+	const [image, setImage] = useState(saved);
 	const [isPreparing, setIsPreparing] = useState(false);
 	const [isBroken, setIsBroken] = useState(false);
 	const lastChoiceRef = useRef(0);

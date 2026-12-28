@@ -4,14 +4,16 @@ import { ComponentType } from "react";
 import { useTranslation } from "react-i18next";
 import { windowApi } from "@/api/window.api";
 import { CloseIcon, MaximizeIcon, MinimizeIcon, RestoreIcon } from "@/assets/icons/custom";
-import { SettingIcon, UsersIcon } from "@/assets/icons/iconly/bold";
+import { ArrowLeft2Icon, SettingIcon, UsersIcon } from "@/assets/icons/iconly/bold";
 import { fadeRiseAnimated } from "@/renderer/main_window/animated/fade-rise.animated";
+import { titleBackAnimated } from "@/renderer/main_window/animated/title-back.animated";
 import { SETTINGS_SHORTCUT } from "@/renderer/main_window/constants/shortcut.constant";
 import { useAccount } from "@/renderer/main_window/context/account.context";
 import { useFriends } from "@/renderer/main_window/hooks/friends.use";
 import { useOfflineReason } from "@/renderer/main_window/hooks/offline-reason.use";
 import { useServiceStatus } from "@/renderer/main_window/hooks/service-status.use";
 import { useMaximized } from "@/renderer/main_window/hooks/title-window/maximized.use";
+import { useTitleBack } from "@/renderer/main_window/hooks/title-window/title-back.use";
 import { useTitlePanels } from "@/renderer/main_window/hooks/title-window/title-panels.use";
 import { ServiceStatus } from "@/renderer/main_window/interfaces/live.interface";
 import { FriendsPanelLayout } from "@/renderer/main_window/layout/friends-panel/friends-panel.layout";
@@ -52,7 +54,7 @@ interface ActionProps {
 	icon: ComponentType<{ size?: number }>;
 	label: string;
 	shortcut?: string;
-	isOpen: boolean;
+	isOpen?: boolean;
 	isMarked?: boolean;
 	disabledReason?: string;
 	onPress: () => void;
@@ -66,7 +68,7 @@ const Action = ({ icon: Icon, label, shortcut, isOpen, isMarked = false, disable
 		<button
 			type="button"
 			aria-label={label}
-			aria-haspopup="dialog"
+			aria-haspopup={isOpen === undefined ? undefined : "dialog"}
 			aria-expanded={isOpen}
 			aria-disabled={disabledReason !== undefined}
 			className={clsx(
@@ -114,6 +116,7 @@ export const TitleWindowLayout = () => {
 	const status = useServiceStatus();
 	const isSignedIn = useAccount().profile !== null;
 	const { opened, toggle, close } = useTitlePanels(isSignedIn);
+	const goBack = useTitleBack(isSignedIn, opened !== null);
 	const offlineReason = useOfflineReason();
 	const friends = useFriends();
 	const requests = friends.lists?.incoming.length ?? 0;
@@ -127,6 +130,24 @@ export const TitleWindowLayout = () => {
 				data-tauri-drag-region="deep"
 				onContextMenu={() => void windowApi.showMenu()}
 			>
+				<AnimatePresence initial={false}>
+					{goBack && (
+						<motion.div
+							variants={titleBackAnimated}
+							initial="initial"
+							animate="animate"
+							exit="exit"
+							className={styles["title-window__back"]}
+						>
+							<Action
+								icon={ArrowLeft2Icon}
+								label={t("title-window.back")}
+								shortcut="Esc"
+								onPress={goBack}
+							/>
+						</motion.div>
+					)}
+				</AnimatePresence>
 				<div className={styles["title-window__brand"]}>
 					<HolidayMarkWidget size={20} />
 					<span className={styles["title-window__name"]}>

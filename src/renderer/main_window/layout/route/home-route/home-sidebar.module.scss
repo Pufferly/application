@@ -22,6 +22,57 @@
 		mask: linear-gradient(black 30%, transparent);
 	}
 
+	&__mode {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: var(--spacing-extra-large);
+		min-height: 0;
+	}
+
+	&__instance {
+		position: relative;
+		display: flex;
+		gap: var(--spacing-medium);
+		align-items: flex-end;
+		min-height: 140px;
+		margin: calc(-1 * var(--spacing-large)) calc(-1 * var(--spacing-large)) calc(-1 * var(--spacing-large));
+		padding: var(--spacing-large) var(--spacing-extra-large);
+	}
+
+	&__cover {
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		mask-image: linear-gradient(to bottom, #000 20%, transparent 100%);
+	}
+
+	&__instance-texts {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+	}
+
+	&__instance-name,
+	&__instance-version {
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		overflow: hidden;
+	}
+
+	&__instance-name {
+		font-size: 16px;
+		font-weight: 600;
+		line-height: 24px;
+	}
+
+	&__instance-version {
+		font-size: 12px;
+		font-weight: 500;
+		line-height: 16px;
+		color: var(--base-color-text-secondary);
+	}
+
 	&__title {
 		display: flex;
 		justify-content: center;

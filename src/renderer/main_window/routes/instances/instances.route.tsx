@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router";
 import { LOADER_NAMES } from "@/renderer/main_window/constants/loader.constant";
-import { useInstances } from "@/renderer/main_window/hooks/instances.use";
+import { useInstances } from "@/renderer/main_window/context/instances.context";
 import { Instance, InstancesRouteState, LoaderFilter } from "@/renderer/main_window/interfaces/instance.interface";
 import { InstanceCreateLayout } from "@/renderer/main_window/layout/instance-create/instance-create.layout";
 import styles from "@/renderer/main_window/routes/instances/instances.module.scss";

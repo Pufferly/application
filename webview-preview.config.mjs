@@ -101,6 +101,15 @@ export default {
 				window.__previewCover = cover;
 				return { ...instance, id: "new", hasCover: cover !== null, createdAt: 100 }
 			},
+			update_instance: ({ id, instance, cover }) => {
+				window.__previewCover = cover;
+				window.__previewInstances = (window.__previewInstances ?? INSTANCES).map(known => known.id === id ? { ...known, ...instance, hasCover: cover !== null } : known);
+				return window.__previewInstances.find(known => known.id === id);
+			},
+			delete_instance: ({ id }) => {
+				window.__previewInstances = (window.__previewInstances ?? INSTANCES).filter(known => known.id !== id);
+				return null;
+			},
 			get_instance_cover: () => window.__previewCover ?? null,
 			get_minecraft_versions: ["26.4.1", "26.4", "26.3.1", "26.3", "26.2", "26.1.2", "1.21.11", "1.21.4", "1.21.1", "1.20.1", "1.16.5", "1.12.2", "1.8.9"],
 			get_loader_versions: ({ loader, minecraftVersion }) => loader === "forge" && minecraftVersion === "26.4.1"

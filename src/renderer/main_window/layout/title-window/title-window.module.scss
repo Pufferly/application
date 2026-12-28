@@ -10,6 +10,15 @@
 	-webkit-app-region: drag;
 	cursor: default;
 
+	&__back {
+		flex-shrink: 0;
+		-webkit-app-region: no-drag;
+
+		> * {
+			margin-right: var(--spacing-small);
+		}
+	}
+
 	&__brand {
 		display: flex;
 		align-items: center;

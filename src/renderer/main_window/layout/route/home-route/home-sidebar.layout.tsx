@@ -1,5 +1,10 @@
+import { AnimatePresence, motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
+import { useMatch } from "react-router";
+import { fadeSlideYAnimated } from "@/renderer/main_window/animated/fade-slide-y.animated";
 import { MAIN_ITEMS, PLAYER_ITEMS } from "@/renderer/main_window/constants/home-sidebar.constant";
+import { ROUTES } from "@/renderer/main_window/constants/routes.constant";
+import { useInstances } from "@/renderer/main_window/context/instances.context";
 import { useUnreadNews } from "@/renderer/main_window/context/unread-news.context";
 import { PlayerProps } from "@/renderer/main_window/interfaces/account.interface";
 import styles from "@/renderer/main_window/layout/route/home-route/home-sidebar.module.scss";
@@ -8,13 +13,12 @@ import { AccountMenuWidget } from "@/renderer/main_window/widget/account-menu/ac
 import { HolidayTitleWidget } from "@/renderer/main_window/widget/holiday-logo/holiday-logo.widget";
 import { NewsCardWidget } from "@/renderer/main_window/widget/news-card/news-card.widget";
 
-export const HomeSidebarLayout = ({ profile, skin }: PlayerProps) => {
+const HomeMenu = () => {
 	const { t } = useTranslation();
 	const { slugs } = useUnreadNews();
 
 	return (
-		<aside className={styles["home-sidebar"]}>
-			<HomeSidebar.Snow />
+		<>
 			<div className={styles["home-sidebar__title"]}>
 				<HolidayTitleWidget height={36} />
 			</div>
@@ -38,8 +42,37 @@ export const HomeSidebarLayout = ({ profile, skin }: PlayerProps) => {
 					))}
 				</HomeSidebar.Group>
 			</nav>
+		</>
+	);
+}
+
+HomeMenu.displayName = "HomeSidebarLayout.HomeMenu";
+
+export const HomeSidebarLayout = ({ profile, skin }: PlayerProps) => {
+	const id = useMatch(ROUTES.instanceConfigure)?.params.id;
+	const { instances } = useInstances();
+	const instance = instances?.find(item => item.id === id);
+
+	return (
+		<aside className={styles["home-sidebar"]}>
+			<HomeSidebar.Snow />
+			<AnimatePresence
+				mode="wait"
+				initial={false}
+			>
+				<motion.div
+					key={instance ? "configure" : "home"}
+					variants={fadeSlideYAnimated}
+					initial="initial"
+					animate="animate"
+					exit="exit"
+					className={styles["home-sidebar__mode"]}
+				>
+					{instance ? <HomeSidebar.Configure instance={instance} /> : <HomeMenu />}
+				</motion.div>
+			</AnimatePresence>
 			<div className={styles["home-sidebar__bottom"]}>
-				<NewsCardWidget />
+				{!instance && <NewsCardWidget />}
 				<AccountMenuWidget
 					profile={profile}
 					skin={skin}

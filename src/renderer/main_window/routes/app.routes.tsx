@@ -14,6 +14,8 @@ import { SignInRoute } from "@/renderer/main_window/routes/auth/sign-in/sign-in.
 import { SignUpRoute } from "@/renderer/main_window/routes/auth/sign-up/sign-up.route";
 import { SignUpCodeRoute } from "@/renderer/main_window/routes/auth/sign-up-code/sign-up-code.route";
 import { HomeRoute } from "@/renderer/main_window/routes/home/home.route";
+import { InstanceConfigureRoute } from "@/renderer/main_window/routes/instance-configure/instance-configure.route";
+import { InstanceRoute } from "@/renderer/main_window/routes/instance/instance.route";
 import { InstancesRoute } from "@/renderer/main_window/routes/instances/instances.route";
 import { NewsRoute } from "@/renderer/main_window/routes/news/news.route";
 import { ScaleRouteWidget } from "@/renderer/main_window/widget/scale-route/scale-route.widget";
@@ -59,6 +61,14 @@ export const AppRoutes = () => {
 							<Route
 								path={ROUTES.instances}
 								element={<InstancesRoute />}
+							/>
+							<Route
+								path={ROUTES.instance}
+								element={<InstanceRoute />}
+							/>
+							<Route
+								path={ROUTES.instanceConfigure}
+								element={<InstanceConfigureRoute />}
 							/>
 						</Route>
 						{redirectTo(ROUTES.home)}

@@ -83,7 +83,7 @@ const Message = ({ items: { isLoading, isFailed, retry } }: { items: Picker["ite
 					className={styles["icon-picker__retry"]}
 					onClick={retry}
 				>
-					{t("instance-create.retry")}
+					{t("instance-form.retry")}
 				</button>
 			)}
 		</div>

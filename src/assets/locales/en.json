@@ -1,6 +1,7 @@
 {
 	"title-window": {
 		"label": "Window",
+		"back": "Back",
 		"minimize": "Minimize",
 		"maximize": "Maximize",
 		"restore": "Restore size",
@@ -436,7 +437,42 @@
 			"show-all": "Show all"
 		}
 	},
-	"instance-create": {
+	"instance": {
+		"play": "Play",
+		"play-soon": "Launching the game is coming soon",
+		"configure": "Configure"
+	},
+	"instance-configure": {
+		"title": "Instance settings",
+		"sections": {
+			"java": "Java",
+			"mods": "Mods",
+			"resource-packs": "Resource packs",
+			"shaders": "Shaders",
+			"schematics": "Schematics",
+			"advanced": "Advanced"
+		},
+		"look": {
+			"title": "Appearance",
+			"text": "Name, icon and cover: how the instance looks in “My instances”."
+		},
+		"game": {
+			"title": "Game version",
+			"text": "The mod loader and the versions the game will start with."
+		},
+		"reset": "Reset",
+		"saved": "Saved",
+		"delete": {
+			"heading": "Delete instance",
+			"text": "The instance will disappear from the launcher for good.",
+			"title": "Delete “{{name}}”?",
+			"warning": "The instance will disappear from the launcher. You can't get it back.",
+			"failed": "Couldn't delete the instance. Try again.",
+			"cancel": "Cancel",
+			"agree": "Delete"
+		}
+	},
+	"instance-form": {
 		"title": "New instance",
 		"text": "You can change everything later.",
 		"name": "Name",
@@ -454,6 +490,7 @@
 		"vanilla": "Vanilla runs without a loader",
 		"loading": "Loading the list of versions",
 		"no-name": "Enter a name",
+		"same": "You haven't changed anything",
 		"no-versions": "No list of versions",
 		"no-loader": "There is no {{loader}} for Minecraft {{version}}.",
 		"take": "Use {{version}}",
@@ -462,7 +499,8 @@
 		"retry": "Try again",
 		"not-saved": "Could not save the instance. Check that the disk has free space.",
 		"cancel": "Cancel",
-		"create": "Create"
+		"create": "Create",
+		"save": "Save"
 	},
 	"icon-picker": {
 		"label": "Instance icon",

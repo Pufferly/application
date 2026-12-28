@@ -9,6 +9,7 @@ use base64::Engine;
 use base64::prelude::BASE64_STANDARD;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
+use std::io;
 use std::time::{SystemTime, UNIX_EPOCH};
 use tauri::{AppHandle, State};
 use uuid::Uuid;
@@ -54,15 +55,15 @@ impl NewInstance {
             && self.loader_version.is_none() == (self.loader == Loader::Vanilla)
     }
 
-    fn create(self, created_at: u64) -> Option<Instance> {
+    fn create(self, id: Uuid, has_cover: bool, created_at: u64) -> Option<Instance> {
         self.is_valid().then(|| Instance {
-            id: Uuid::new_v4(),
+            id,
             name: self.name.trim().into(),
             icon: self.icon,
             loader: self.loader,
             minecraft_version: self.minecraft_version,
             loader_version: self.loader_version,
-            has_cover: false,
+            has_cover,
             created_at
         })
     }
@@ -93,21 +94,72 @@ pub fn get_instance_cover(app: AppHandle, id: Uuid) -> Option<String> {
     SavedImages::of(&app, COVERS_DIR)?.read(id)
 }
 
+fn covers_of(app: &AppHandle, new_cover: Option<&str>) -> Result<SavedImages, ApiError> {
+    if new_cover.is_some_and(|cover| !is_cover(cover)) {
+        return Err(ApiError::local("invalid-input"));
+    }
+    SavedImages::of(app, COVERS_DIR).ok_or_else(|| ApiError::local("not-saved"))
+}
+
+fn put_cover(covers: &SavedImages, id: Uuid, cover: Option<&str>) -> io::Result<()> {
+    match cover {
+        Some(cover) => covers.save(id, cover),
+        None => {
+            covers.remove(id);
+            Ok(())
+        }
+    }
+}
+
+fn replace(instances: &mut [Instance], next: Instance) -> Option<Instance> {
+    let known = instances.iter_mut().find(|instance| instance.id == next.id)?;
+    *known = Instance { created_at: known.created_at, ..next };
+    Some(known.clone())
+}
+
 #[tauri::command(async)]
 pub fn create_instance(app: AppHandle, account: State<'_, Account>, instance: NewInstance, cover: Option<String>) -> Result<Instance, ApiError> {
     let player = account.profile_id().ok_or_else(|| ApiError::local("unauthorized"))?;
-    let mut instance = instance.create(now()).ok_or_else(|| ApiError::local("invalid-input"))?;
-    let covers = SavedImages::of(&app, COVERS_DIR).ok_or_else(|| ApiError::local("not-saved"))?;
-    if let Some(cover) = cover {
-        if !is_cover(&cover) {
-            return Err(ApiError::local("invalid-input"));
-        }
-        covers.save(instance.id, &cover).map_err(|_| ApiError::local("not-saved"))?;
-        instance.has_cover = true;
-    }
+    let instance = instance.create(Uuid::new_v4(), cover.is_some(), now()).ok_or_else(|| ApiError::local("invalid-input"))?;
+    let covers = covers_of(&app, cover.as_deref())?;
+    put_cover(&covers, instance.id, cover.as_deref()).map_err(|_| ApiError::local("not-saved"))?;
     let saved = INSTANCES.change(&app, |players| players.entry(player).or_default().push(instance.clone()));
     saved.inspect_err(|_| covers.remove(instance.id)).map_err(|_| ApiError::local("not-saved"))?;
     Ok(instance)
+}
+
+#[tauri::command(async)]
+pub fn update_instance(app: AppHandle, account: State<'_, Account>, id: Uuid, instance: NewInstance, cover: Option<String>) -> Result<Instance, ApiError> {
+    let player = account.profile_id().ok_or_else(|| ApiError::local("unauthorized"))?;
+    let next = instance.create(id, cover.is_some(), now()).ok_or_else(|| ApiError::local("invalid-input"))?;
+    let is_own = INSTANCES.read(&app).and_then(|mut players| players.remove(&player)).is_some_and(|own| own.iter().any(|instance| instance.id == id));
+    if !is_own {
+        return Err(ApiError::local("not-found"));
+    }
+    let covers = covers_of(&app, cover.as_deref())?;
+    let previous = covers.read(id);
+    put_cover(&covers, id, cover.as_deref()).map_err(|_| ApiError::local("not-saved"))?;
+    let saved = INSTANCES.change(&app, |players| replace(players.get_mut(&player)?, next));
+    saved.ok().flatten().ok_or_else(|| {
+        let _ = put_cover(&covers, id, previous.as_deref());
+        ApiError::local("not-saved")
+    })
+}
+
+#[tauri::command(async)]
+pub fn delete_instance(app: AppHandle, account: State<'_, Account>, id: Uuid) -> Result<(), ApiError> {
+    let player = account.profile_id().ok_or_else(|| ApiError::local("unauthorized"))?;
+    let deleted = INSTANCES.change(&app, |players| {
+        let own = players.entry(player).or_default();
+        let count = own.len();
+        own.retain(|instance| instance.id != id);
+        own.len() < count
+    });
+    let is_deleted = deleted.map_err(|_| ApiError::local("not-saved"))?;
+    if let Some(covers) = SavedImages::of(&app, COVERS_DIR).filter(|_| is_deleted) {
+        covers.remove(id);
+    }
+    Ok(())
 }
 
 #[cfg(test)]
@@ -135,14 +187,38 @@ mod tests {
             minecraft_version: "1.21.1".into(),
             loader_version: Some("0.16.14".into())
         };
-        let created = draft.clone().create(5).unwrap();
+        let created = draft.clone().create(Uuid::nil(), false, 5).unwrap();
         assert_eq!((created.name.as_str(), created.created_at), ("Мой мир", 5));
-        let is_refused = |draft: NewInstance| draft.create(5).is_none();
+        let is_refused = |draft: NewInstance| draft.create(Uuid::nil(), false, 5).is_none();
         assert!(is_refused(NewInstance { name: "   ".into(), ..draft.clone() }));
         assert!(is_refused(NewInstance { name: "я".repeat(LONGEST_NAME + 1), ..draft.clone() }));
         assert!(is_refused(NewInstance { loader_version: None, ..draft.clone() }));
         assert!(is_refused(NewInstance { loader: Loader::Vanilla, ..draft.clone() }));
         assert!(is_refused(NewInstance { minecraft_version: "../x".into(), ..draft }));
+    }
+
+    #[test]
+    fn changes_only_the_chosen_instance() {
+        let made = |id: u128, name: &str, created_at: u64| {
+            let draft = NewInstance { name: name.into(), icon: "tnt".into(), loader: Loader::Vanilla, minecraft_version: "1.21.1".into(), loader_version: None };
+            draft.create(Uuid::from_u128(id), false, created_at).unwrap()
+        };
+        let mut instances = vec![made(1, "One", 1), made(2, "Two", 2)];
+        let changed = replace(&mut instances, made(2, "New", 9)).unwrap();
+        assert_eq!((changed.name.as_str(), changed.created_at), ("New", 2));
+        assert_eq!(instances, [made(1, "One", 1), changed]);
+        assert!(replace(&mut instances, made(3, "Three", 9)).is_none());
+    }
+
+    #[test]
+    fn puts_and_removes_a_cover() {
+        let dir = std::env::temp_dir().join(format!("pufferly-{}", Uuid::new_v4()));
+        let covers = SavedImages::in_dir(dir.clone());
+        put_cover(&covers, Uuid::nil(), Some("data:image/jpeg;base64,AA==")).unwrap();
+        assert!(covers.read(Uuid::nil()).is_some());
+        put_cover(&covers, Uuid::nil(), None).unwrap();
+        assert!(covers.read(Uuid::nil()).is_none());
+        std::fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]

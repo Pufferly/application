@@ -1,14 +1,15 @@
-import clsx from "clsx";
 import { useTranslation } from "react-i18next";
+import { generatePath } from "react-router";
 import { SearchIcon } from "@/assets/icons/custom";
 import { BoxIcon, CategoryIcon, PlusIcon } from "@/assets/icons/iconly/bold";
-import { LOADER_CHIPS, LOADER_NAMES } from "@/renderer/main_window/constants/loader.constant";
+import { LOADER_CHIPS } from "@/renderer/main_window/constants/loader.constant";
+import { ROUTES } from "@/renderer/main_window/constants/routes.constant";
 import { useInstanceCover } from "@/renderer/main_window/hooks/instance-cover.use";
 import { Instance, LoaderFilter } from "@/renderer/main_window/interfaces/instance.interface";
 import styles from "@/renderer/main_window/routes/instances/instances.module.scss";
 import { EmptyStateWidget } from "@/renderer/main_window/widget/empty-state/empty-state.widget";
 import { FilterChipsWidget } from "@/renderer/main_window/widget/filter-chips/filter-chips.widget";
-import { InstanceIconWidget } from "@/renderer/main_window/widget/instance-icon/instance-icon.widget";
+import { InstanceCardWidget } from "@/renderer/main_window/widget/instance-card/instance-card.widget";
 import { ButtonWidget, InputSearchWidget } from "@/shared/widget";
 
 const CARD_DELAY = 0.03;
@@ -61,43 +62,23 @@ const Filters = ({ loader, onSelect }: { loader: LoaderFilter; onSelect: (loader
 Filters.displayName = "Instances.Filters";
 
 const Card = ({ instance, index }: { instance: Instance; index: number }) => {
-	const { name, icon, loader, minecraftVersion } = instance;
-	const { cover, isLoading } = useInstanceCover(instance);
+	const { id, name, icon, loader, minecraftVersion } = instance;
+	const { cover, isReady } = useInstanceCover(instance);
 
 	return (
 		<li
-			className={clsx(
-				styles["instances__card"],
-				styles[`instances__card--${loader}`]
-			)}
+			className={styles["instances__item"]}
 			style={{ animationDelay: `${Math.min(index, LAST_DELAYED_CARD) * CARD_DELAY}s` }}
 		>
-			<span
-				aria-hidden
-				className={styles["instances__cover"]}
-			>
-				{cover ? (
-					<img
-						src={cover}
-						alt=""
-						draggable={false}
-						className={styles["instances__picture"]}
-					/>
-				) : !isLoading && [...name][0]?.toUpperCase()}
-			</span>
-			<div className={styles["instances__content"]}>
-				<div className={styles["instances__name-row"]}>
-					<InstanceIconWidget
-						item={icon}
-						size={32}
-					/>
-					<h2 className={styles["instances__name"]}>{name}</h2>
-				</div>
-				<p className={styles["instances__details"]}>
-					<span className={styles["instances__loader"]}>{LOADER_NAMES[loader]}</span>
-					{minecraftVersion}
-				</p>
-			</div>
+			<InstanceCardWidget
+				name={name}
+				icon={icon}
+				loader={loader}
+				minecraftVersion={minecraftVersion}
+				cover={cover}
+				isReady={isReady}
+				route={generatePath(ROUTES.instance, { id })}
+			/>
 		</li>
 	);
 }

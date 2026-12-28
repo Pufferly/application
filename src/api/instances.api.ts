@@ -5,6 +5,8 @@ export const instancesApi = {
 	getInstances: () => invoke<Instance[]>("get_instances"),
 	getCover: (id: string) => invoke<string | null>("get_instance_cover", { id }),
 	createInstance: (instance: NewInstance, cover: string | null) => invoke<Instance>("create_instance", { instance, cover }),
+	updateInstance: (id: string, instance: NewInstance, cover: string | null) => invoke<Instance>("update_instance", { id, instance, cover }),
+	deleteInstance: (id: string) => invoke<void>("delete_instance", { id }),
 	getMinecraftVersions: () => invoke<string[]>("get_minecraft_versions"),
 	getLoaderVersions: (loader: Loader, minecraftVersion: string) => invoke<LoaderVersions>("get_loader_versions", { loader, minecraftVersion })
 }
