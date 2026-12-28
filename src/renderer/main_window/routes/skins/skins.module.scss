@@ -109,6 +109,22 @@
 			background-color: rgba(var(--base-color-accent-rgb), 0.18);
 		}
 
+		&--add {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			justify-content: center;
+			gap: var(--spacing-small);
+			font-size: 14px;
+			font-weight: 500;
+			line-height: 20px;
+			color: var(--base-color-text-secondary);
+
+			&:hover {
+				color: var(--base-color-text-primary);
+			}
+		}
+
 		&[aria-disabled="true"] {
 			opacity: 0.5;
 			cursor: not-allowed;
@@ -147,12 +163,22 @@
 	}
 
 	&__name,
-	&__arms {
+	&__arms,
+	&__delete {
 		position: absolute;
-		left: 6px;
 		max-width: calc(100% - 12px);
 		opacity: 0;
 		transition: opacity var(--ease-out-02s);
+	}
+
+	&__name,
+	&__arms {
+		left: 6px;
+	}
+
+	&__delete {
+		top: 6px;
+		right: 6px;
 	}
 
 	&__name,
@@ -178,7 +204,15 @@
 		bottom: 6px;
 	}
 
-	&__arms-button {
+	&__delete-button {
+		display: flex;
+		padding: 5px;
+		border-radius: var(--border-radius-8px);
+		background-color: var(--base-color-overlay);
+	}
+
+	&__arms-button,
+	&__delete-button {
 		border: 0;
 		color: var(--base-color-text-primary);
 		cursor: pointer;
@@ -200,9 +234,63 @@
 
 	&__item:hover &__name,
 	&__item:hover &__arms,
+	&__item:hover &__delete,
 	&__item:has(:focus-visible) &__name,
-	&__item:has(:focus-visible) &__arms {
+	&__item:has(:focus-visible) &__arms,
+	&__item:has(:focus-visible) &__delete {
 		opacity: 1;
+	}
+
+	&__choices {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: var(--spacing-large);
+		margin-top: var(--spacing-extra-large);
+	}
+
+	&__choice-card {
+		width: 100%;
+		padding: 0 0 var(--spacing-medium);
+		border: 1px solid var(--base-color-border-faint);
+		border-radius: var(--border-radius-12px);
+		font-size: 14px;
+		font-weight: 600;
+		line-height: 20px;
+		color: var(--base-color-text-primary);
+		background-color: var(--base-color-bg-tertiary);
+		cursor: pointer;
+		transition: background-color var(--ease-out-02s), border-color var(--ease-out-02s);
+
+		&:hover {
+			border-color: var(--base-color-border-light);
+		}
+
+		&:focus-visible {
+			border-radius: var(--border-radius-12px);
+		}
+
+		&--selected,
+		&--selected:hover {
+			border-color: var(--base-color-accent);
+			background-color: rgba(var(--base-color-accent-rgb), 0.18);
+		}
+
+		&[aria-disabled="true"] {
+			opacity: 0.5;
+			cursor: not-allowed;
+		}
+	}
+
+	&__choice-picture {
+		position: relative;
+		display: block;
+		margin-bottom: var(--spacing-medium);
+		aspect-ratio: 1.3;
+		overflow: hidden;
+	}
+
+	&__choice-picture &__side {
+		object-fit: contain;
 	}
 
 	@media (prefers-reduced-motion: no-preference) {

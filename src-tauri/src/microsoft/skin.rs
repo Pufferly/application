@@ -1,15 +1,15 @@
-use super::{address, default_skin, minecraft, read, rejected, send, session};
+use super::{address, default_skin, read, rejected, send};
 use crate::backend::CLIENT;
 use crate::backend::api::ApiError;
 use base64::Engine;
 use base64::prelude::BASE64_STANDARD;
 use reqwest::StatusCode;
 use serde::{Deserialize, Serialize};
-use tauri::AppHandle;
 use uuid::Uuid;
 
 const PLAYER_URL: &str = "https://sessionserver.mojang.com/session/minecraft/profile";
 const TEXTURES: &str = "textures.minecraft.net/texture/";
+const PAGE_START: &str = "data:image/png;base64,";
 const PNG_START: &[u8] = b"\x89PNG\r\n\x1a\n";
 
 #[derive(Deserialize)]
@@ -71,7 +71,7 @@ fn is_texture(id: &str) -> bool {
     !id.is_empty() && id.bytes().all(|char| char.is_ascii_hexdigit())
 }
 
-fn id_of(url: &str) -> Option<&str> {
+pub fn id_of(url: &str) -> Option<&str> {
     url.split_once(TEXTURES).map(|(_, id)| id).filter(|id| is_texture(id))
 }
 
@@ -92,7 +92,11 @@ fn is_png(image: &[u8]) -> bool {
 }
 
 pub fn to_page(image: &[u8]) -> Option<String> {
-    is_png(image).then(|| format!("data:image/png;base64,{}", BASE64_STANDARD.encode(image)))
+    is_png(image).then(|| format!("{PAGE_START}{}", BASE64_STANDARD.encode(image)))
+}
+
+pub fn from_page(image: &str) -> Option<Vec<u8>> {
+    BASE64_STANDARD.decode(image.strip_prefix(PAGE_START)?).ok().filter(|image| is_png(image))
 }
 
 async fn find(uuid: &str) -> Result<Option<Skin>, ApiError> {
@@ -121,13 +125,6 @@ pub async fn worn(minecraft_uuid: Option<&str>, chosen: Option<&str>, player: Uu
         None => chosen.map(|id| Skin { id: id.into(), model: None })
     };
     Ok(worn.unwrap_or_else(|| Skin { id: default_skin::texture_of(player).into(), model: None }))
-}
-
-pub async fn wear(app: &AppHandle, uuid: &str, image: Vec<u8>, model: Model) -> Result<(), ApiError> {
-    let Some(session) = session::open(app, uuid).await? else {
-        return Err(ApiError::local("microsoft-signed-out"));
-    };
-    minecraft::wear_skin(&session.token, image, model).await
 }
 
 #[cfg(test)]
@@ -162,5 +159,7 @@ mod tests {
     fn shows_the_page_only_pictures() {
         assert!(to_page(PNG_START).unwrap().starts_with("data:image/png;base64,iVBOR"));
         assert_eq!(to_page(b"<html>"), None);
+        assert_eq!(from_page(&to_page(PNG_START).unwrap()).as_deref(), Some(PNG_START));
+        assert_eq!(from_page(&format!("{PAGE_START}{}", BASE64_STANDARD.encode("<html>"))), None);
     }
 }

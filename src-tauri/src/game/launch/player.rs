@@ -37,7 +37,7 @@ mod tests {
 
     fn profile(nickname: Option<&str>, minecraft: Option<(&str, &str)>) -> Profile {
         let (minecraft_name, minecraft_uuid) = minecraft.map(|(name, id)| (name.into(), id.into())).unzip();
-        Profile { id: "1".into(), nickname: nickname.map(Into::into), minecraft_name, minecraft_uuid, default_skin: None, role: None }
+        Profile { id: "1".into(), nickname: nickname.map(Into::into), minecraft_name, minecraft_uuid, default_skin: None, skin_hash: None, skin_model: None, role: None }
     }
 
     #[test]

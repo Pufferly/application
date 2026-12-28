@@ -30,7 +30,9 @@ struct Worn {
     skin_id: Option<String>,
     skin_model: Option<Model>,
     #[serde(skip)]
-    changed_at: Option<Instant>
+    changed_at: Option<Instant>,
+    #[serde(skip)]
+    is_kept: bool
 }
 
 #[derive(Clone, Default, Serialize)]
@@ -51,6 +53,8 @@ impl AccountState {
             current.id == profile.id
                 && current.game_id() == profile.game_id()
                 && current.default_skin == profile.default_skin
+                && current.skin_hash == profile.skin_hash
+                && current.skin_model == profile.skin_model
         })
     }
 }
@@ -121,16 +125,16 @@ fn show_signed_in(app: &AppHandle, profile: Profile, is_fresh: bool) {
 
 async fn refresh_skin(app: AppHandle, profile: Profile) {
     let started_at = Instant::now();
-    let chosen = profile.default_skin.as_deref();
-    let Ok(skin) = skin::worn(profile.minecraft_uuid.as_deref(), chosen, profile.game_id()).await else { return };
-    let Ok(image) = skin::download(&skin.id).await else { return };
+    let Ok((skin, image)) = wardrobe::worn_by(&profile).await else { return };
     let account = app.state::<Account>();
     let mut state = account.state();
     if !state.wears(&profile) || state.worn.changed_at.is_some_and(|changed_at| changed_at > started_at) {
         return;
     }
     saved_skin::save(&app, Some(&image));
-    state.worn = Worn { skin: skin::to_page(&image), skin_id: Some(skin.id), skin_model: skin.model, changed_at: None };
+    let is_kept = state.worn.is_kept && state.worn.skin_id.as_ref() == Some(&skin.id);
+    let page = skin::to_page(&image);
+    state.worn = Worn { skin: page, skin_id: Some(skin.id), skin_model: skin.model, changed_at: None, is_kept };
     let _ = app.emit_to(windows::MAIN, STATE_EVENT, state.clone());
     discord::refresh(&app);
 }
@@ -181,8 +185,9 @@ pub async fn end(app: AppHandle, token: String, error: ApiError) {
 pub async fn restore(app: &AppHandle) {
     let (token, profile) = token::read(app, Secret::Account).await.zip(PROFILE.read(app)).unzip();
     let skin = profile.as_ref().and_then(|_| saved_skin::read(app)).and_then(|image| skin::to_page(&image));
-    let skin_id = profile.as_ref().and_then(|profile| profile.default_skin.clone());
-    show(app, AccountState { profile, worn: Worn { skin, skin_id, ..Default::default() }, ..Default::default() });
+    let skin_id = profile.as_ref().and_then(|profile| profile.skin_hash.clone().or_else(|| profile.default_skin.clone()));
+    let skin_model = profile.as_ref().and_then(|profile| profile.skin_model);
+    show(app, AccountState { profile, worn: Worn { skin, skin_id, skin_model, ..Default::default() }, ..Default::default() });
     app.state::<Account>().token.send_replace(token);
 }
 

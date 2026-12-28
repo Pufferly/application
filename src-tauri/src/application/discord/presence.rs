@@ -24,6 +24,7 @@ impl Head {
     pub fn of(profile: &Profile, skin_id: Option<&str>) -> Option<Self> {
         let nickname = profile.minecraft_name.as_ref().or(profile.nickname.as_ref())?;
         let source = match skin_id {
+            Some(_) if profile.is_in_own_skin() => return None,
             Some(id) => id.into(),
             None => Uuid::parse_str(profile.minecraft_uuid.as_deref()?).ok()?.simple().to_string()
         };
@@ -118,6 +119,8 @@ mod tests {
             minecraft_name: uuid.map(|_| "Notch".into()),
             minecraft_uuid: uuid.map(Into::into),
             default_skin: None,
+            skin_hash: None,
+            skin_model: None,
             role: None
         };
         let notch = profile(Some("069a79f4-44e9-4726-a5be-fca90e38aaf5"));
@@ -125,6 +128,7 @@ mod tests {
         assert_eq!(Head::of(&notch, None), head("https://mc-heads.net/avatar/069a79f444e94726a5befca90e38aaf5/128", "Notch"));
         assert_eq!(Head::of(&notch, Some("ab12")), head("https://mc-heads.net/avatar/ab12/128", "Notch"));
         assert_eq!(Head::of(&profile(None), Some("c3")), head("https://mc-heads.net/avatar/c3/128", "Builder"));
+        assert_eq!(Head::of(&Profile { skin_hash: Some("c3".into()), ..profile(None) }, Some("c3")), None);
         assert_eq!(Head::of(&profile(None), None), None);
         assert_eq!(Head::of(&profile(Some("../broken")), None), None);
     }

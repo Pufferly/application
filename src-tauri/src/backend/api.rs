@@ -54,6 +54,11 @@ async fn read<T: DeserializeOwned>(response: Response) -> Result<T, ApiError> {
     response.json().await.map_err(|_| ApiError::server_unavailable())
 }
 
+enum Content {
+    Json(Value),
+    Png(Vec<u8>)
+}
+
 pub struct Api {
     token: Option<String>
 }
@@ -69,14 +74,16 @@ impl Api {
         Self { token: Some(token) }
     }
 
-    async fn send(&self, method: Method, path: &str, body: Option<Value>) -> Result<Response, ApiError> {
+    async fn send(&self, method: Method, path: &str, content: Option<Content>) -> Result<Response, ApiError> {
         let mut request = CLIENT.request(method, format!("{}/api/v1/{path}", super::url())).timeout(ANSWER_LIMIT);
         if let Some(token) = &self.token {
             request = request.bearer_auth(token);
         }
-        if let Some(body) = body {
-            request = request.json(&body);
-        }
+        request = match content {
+            Some(Content::Json(body)) => request.json(&body),
+            Some(Content::Png(image)) => request.header(CONTENT_TYPE, "image/png").body(image),
+            None => request
+        };
         let Ok(response) = request.send().await else {
             return Err(super::check().await.map_or_else(ApiError::from, |()| ApiError::server_unavailable()));
         };
@@ -91,6 +98,11 @@ impl Api {
         read(self.send(Method::GET, path, None).await?).await
     }
 
+    pub async fn bytes(&self, path: &str) -> Result<Vec<u8>, ApiError> {
+        let response = self.send(Method::GET, path, None).await?;
+        response.bytes().await.map(|content| content.to_vec()).map_err(|_| ApiError::server_unavailable())
+    }
+
     pub async fn image(&self, path: &str) -> Result<String, ApiError> {
         let response = self.send(Method::GET, path, None).await?;
         let kind = response.headers().get(CONTENT_TYPE).and_then(|kind| kind.to_str().ok()).unwrap_or_default().to_owned();
@@ -102,15 +114,23 @@ impl Api {
     }
 
     pub async fn post<T: DeserializeOwned>(&self, path: &str, body: Value) -> Result<T, ApiError> {
-        read(self.send(Method::POST, path, Some(body)).await?).await
+        read(self.send(Method::POST, path, Some(Content::Json(body))).await?).await
     }
 
     pub async fn tell(&self, path: &str, body: Value) -> Result<(), ApiError> {
-        self.send(Method::POST, path, Some(body)).await.map(|_| ())
+        self.send(Method::POST, path, Some(Content::Json(body))).await.map(|_| ())
     }
 
     pub async fn put(&self, path: &str, body: Value) -> Result<(), ApiError> {
-        self.send(Method::PUT, path, Some(body)).await.map(|_| ())
+        self.send(Method::PUT, path, Some(Content::Json(body))).await.map(|_| ())
+    }
+
+    pub async fn patch(&self, path: &str, body: Value) -> Result<(), ApiError> {
+        self.send(Method::PATCH, path, Some(Content::Json(body))).await.map(|_| ())
+    }
+
+    pub async fn upload<T: DeserializeOwned>(&self, path: &str, png: Vec<u8>) -> Result<T, ApiError> {
+        read(self.send(Method::POST, path, Some(Content::Png(png))).await?).await
     }
 
     pub async fn change(&self, method: Method, path: &str) -> Result<(), ApiError> {

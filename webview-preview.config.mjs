@@ -155,7 +155,29 @@ export default {
 				window.__webviewPreview.emit("packs:installs", []);
 				return null;
 			},
-			get_game_skins: () => window.__previewSkins ?? SKINS,
+			get_game_skins: SKINS,
+			get_own_skins: () => ({ limit: window.__previewSkinLimit ?? 20, skins: window.__previewOwnSkins ?? [] }),
+			wear_own_skin: ({ id }) => new Promise((resolve, reject) => setTimeout(() => {
+				if (window.__previewSkinError) return reject({ code: window.__previewSkinError });
+				const { hash, model, image } = window.__previewOwnSkins.find(skin => skin.id === id);
+				window.__previewWorn?.(hash, model, image);
+				resolve(null);
+			}, 1000)),
+			add_skin: ({ image, model }) => {
+				const id = `own-${Date.now()}`;
+				const skin = { id, hash: id, textureId: null, model, image };
+				window.__previewOwnSkins = [skin, ...window.__previewOwnSkins ?? []];
+				return skin;
+			},
+			change_skin_arms: ({ id, model }) => {
+				if (window.__previewSkinError) throw { code: window.__previewSkinError };
+				window.__previewOwnSkins = window.__previewOwnSkins.map(skin => skin.id === id ? { ...skin, model } : skin);
+				return null;
+			},
+			delete_skin: ({ id }) => {
+				window.__previewOwnSkins = window.__previewOwnSkins.filter(skin => skin.id !== id);
+				return null;
+			},
 			wear_skin: ({ id, model }) => new Promise((resolve, reject) => setTimeout(() => {
 				if (window.__previewSkinError) return reject({ code: window.__previewSkinError });
 				window.__previewWorn?.(id, model);

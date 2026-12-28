@@ -1,4 +1,4 @@
-use super::skin::{self, Model};
+use super::skin::{self, Model, Skin};
 use super::{address, read, rejected, send};
 use crate::backend::CLIENT;
 use crate::backend::api::ApiError;
@@ -44,9 +44,11 @@ pub struct MinecraftToken {
 }
 
 #[derive(Deserialize)]
-struct Skin {
+struct PlayerSkin {
     state: String,
-    url: String
+    url: String,
+    #[serde(default)]
+    variant: String
 }
 
 #[derive(Deserialize)]
@@ -54,13 +56,22 @@ pub struct Player {
     pub id: String,
     pub name: String,
     #[serde(default)]
-    skins: Vec<Skin>
+    skins: Vec<PlayerSkin>
 }
 
 impl Player {
     pub fn skin_url(&self) -> Option<String> {
-        let skin = self.skins.iter().find(|skin| skin.state == "ACTIVE")?;
-        skin::safe_url(&skin.url)
+        skin::safe_url(&self.active_skin()?.url)
+    }
+
+    pub fn worn(&self) -> Option<Skin> {
+        let PlayerSkin { url, variant, .. } = self.active_skin()?;
+        let model = if variant.eq_ignore_ascii_case(Model::Slim.name()) { Model::Slim } else { Model::Classic };
+        Some(Skin { id: skin::id_of(url)?.into(), model: Some(model) })
+    }
+
+    fn active_skin(&self) -> Option<&PlayerSkin> {
+        self.skins.iter().find(|skin| skin.state == "ACTIVE")
     }
 }
 
@@ -120,11 +131,14 @@ pub async fn join(token: &str, player: &Player, server_id: &str) -> Result<(), A
     if response.status().is_success() { Ok(()) } else { Err(ApiError::local("minecraft-refused")) }
 }
 
-pub async fn wear_skin(token: &str, image: Vec<u8>, model: Model) -> Result<(), ApiError> {
+pub async fn wear_skin(token: &str, image: Vec<u8>, model: Model) -> Result<Option<Skin>, ApiError> {
     let picture = Part::bytes(image).file_name("skin.png").mime_str("image/png").map_err(|_| rejected())?;
     let form = Form::new().text("variant", model.name()).part("file", picture);
     let response = send(CLIENT.post(address(SKINS_URL)).bearer_auth(token).multipart(form)).await?;
-    if response.status().is_success() { Ok(()) } else { Err(ApiError::local("skin-refused")) }
+    if !response.status().is_success() {
+        return Err(ApiError::local("skin-refused"));
+    }
+    Ok(response.json::<Player>().await.ok().and_then(|player| player.worn()))
 }
 
 #[cfg(test)]
@@ -134,9 +148,10 @@ mod tests {
     #[test]
     fn shows_the_skin_a_player_wears() {
         let url = "https://textures.minecraft.net/texture/ab12";
-        let skins = json!([{ "state": "INACTIVE", "url": "x" }, { "state": "ACTIVE", "url": url }]);
+        let skins = json!([{ "state": "INACTIVE", "url": "x" }, { "state": "ACTIVE", "url": url, "variant": "SLIM" }]);
         let player: Player = serde_json::from_value(json!({ "id": "1", "name": "Notch", "skins": skins })).unwrap();
         assert_eq!(player.skin_url().as_deref(), Some(url));
+        assert_eq!(player.worn(), Some(Skin { id: "ab12".into(), model: Some(Model::Slim) }));
     }
 
     #[test]
