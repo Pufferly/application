@@ -14,7 +14,7 @@ pub struct Instance {
     icon: String,
     pub loader: Loader,
     pub minecraft_version: String,
-    loader_version: Option<String>,
+    pub loader_version: Option<String>,
     #[serde(default)]
     pub has_cover: bool,
     created_at: u64

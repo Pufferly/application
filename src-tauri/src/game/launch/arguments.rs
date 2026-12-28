@@ -4,7 +4,8 @@ use crate::game::install::version::{Argument, Values, VersionDetails};
 use std::collections::HashMap;
 use std::path::Path;
 
-const SEPARATOR: &str = if cfg!(windows) { ";" } else { ":" };
+pub const SEPARATOR: &str = if cfg!(windows) { ";" } else { ":" };
+const PLACEHOLDER: &str = "${";
 const CUSTOM_SIZE: &str = "has_custom_resolution";
 const OLD_LAUNCH: &str = "net.minecraft.launchwrapper.Launch";
 const SMOOTH_MEMORY: [&str; 7] = [
@@ -38,10 +39,10 @@ fn text(path: &Path) -> String {
     path.to_string_lossy().into_owned()
 }
 
-fn fill(argument: &str, values: &HashMap<&str, String>) -> String {
+pub fn fill(argument: &str, start: &str, values: &HashMap<&str, String>) -> String {
     let mut filled = String::with_capacity(argument.len());
     let mut rest = argument;
-    while let Some((before, name, after)) = rest.split_once("${").and_then(|(before, tail)| tail.split_once("}").map(|(name, after)| (before, name, after))) {
+    while let Some((before, name, after)) = rest.split_once(start).and_then(|(before, tail)| tail.split_once("}").map(|(name, after)| (before, name, after))) {
         filled.push_str(before);
         filled.push_str(values.get(name).map_or("", String::as_str));
         rest = after;
@@ -125,9 +126,9 @@ impl Launch<'_> {
         let mut arguments = vec![format!("-Xmx{}m", self.ram_mb), format!("-Xms{}m", self.ram_mb.min(FIRST_RAM_MB))];
         arguments.extend(SMOOTH_MEMORY.map(Into::into));
         arguments.push(format!("-Dminecraft.client.jar={}", text(self.client)));
-        arguments.extend(log_argument.iter().chain(&self.java(features)).map(|argument| fill(argument, &values)));
+        arguments.extend(log_argument.iter().chain(&self.java(features)).map(|argument| fill(argument, PLACEHOLDER, &values)));
         arguments.push(self.details.main_class.clone());
-        arguments.extend(self.game(features).iter().map(|argument| fill(argument, &values)));
+        arguments.extend(self.game(features).iter().map(|argument| fill(argument, PLACEHOLDER, &values)));
         arguments
     }
 }
@@ -189,6 +190,6 @@ mod tests {
 
     #[test]
     fn leaves_an_unfinished_placeholder_alone() {
-        assert_eq!(fill("a ${b", &HashMap::new()), "a ${b");
+        assert_eq!(fill("a ${b", PLACEHOLDER, &HashMap::new()), "a ${b");
     }
 }

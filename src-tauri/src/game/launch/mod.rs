@@ -4,7 +4,10 @@ mod memory;
 pub mod player;
 pub mod process;
 
-use super::folders::Folders;
+pub use arguments::{SEPARATOR, fill};
+pub use process::{FOREIGN_SETTINGS, hide_console};
+
+use super::folders::{Folders, inside};
 use super::install::Installed;
 use crate::application::storage::launcher::settings::{Settings, most_ram_mb};
 use crate::instances::Instance;
@@ -15,7 +18,7 @@ pub fn arguments_of(folders: &Folders, instance: &Instance, installed: &Installe
     let version = instance.minecraft_version.as_str();
     let (client, natives, libraries, assets) = (folders.client(version), folders.natives(version), folders.libraries(), folders.assets());
     let details = &installed.details;
-    let jars = details.used_libraries().filter_map(|library| library.jar(&libraries)).map(|file| file.path);
+    let jars = details.used_libraries().filter_map(|library| inside(&libraries, library.path()?));
     let log_settings = details.log_file(&assets).map(|file| file.path);
     let launch = Launch {
         details,
@@ -29,7 +32,7 @@ pub fn arguments_of(folders: &Folders, instance: &Instance, installed: &Installe
         game_assets: &installed.game_assets,
         instance: &folders.instance(instance.id),
         log_settings: log_settings.as_deref(),
-        ram_mb: if settings.is_ram_auto { memory::enough_mb(version, most_ram_mb()) } else { settings.ram_mb },
+        ram_mb: if settings.is_ram_auto { memory::enough_mb(version, instance.loader_version.is_some(), most_ram_mb()) } else { settings.ram_mb },
         size: (!settings.is_fullscreen).then_some((settings.window_width, settings.window_height))
     };
     launch.arguments()

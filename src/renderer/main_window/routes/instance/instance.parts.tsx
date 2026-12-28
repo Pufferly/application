@@ -70,14 +70,15 @@ Title.displayName = "Instance.Title";
 
 interface StatusProps {
 	activity: GameActivity;
+	loader: string;
 	onOpenLogs: () => void;
 }
 
-const Status = ({ activity, onOpenLogs }: StatusProps) => {
+const Status = ({ activity, loader, onOpenLogs }: StatusProps) => {
 	const { t, i18n } = useTranslation();
 	const megabytes = (bytes: number) => new Intl.NumberFormat(i18n.language).format(Math.round(bytes / BYTES_PER_MB));
 	const isFailed = activity.kind === "failed";
-	const label = isFailed ? t(`instance.failed.${activity.code}`) : t(`instance.${activity.kind}`);
+	const label = isFailed ? t(`instance.failed.${activity.code}`, { loader }) : t(`instance.${activity.kind}`, { loader });
 	const size = activity.kind === "downloading" && t("instance.downloaded", { done: megabytes(activity.done), total: megabytes(activity.total) });
 
 	return (
@@ -131,7 +132,6 @@ const Actions = ({ instance: { id, loader } }: InstanceProps) => {
 							size="medium"
 							icon={ArrowRightCircleIcon}
 							isWide
-							disabledReason={loader === "vanilla" ? undefined : t("instance.loader-soon", { loader: LOADER_NAMES[loader] })}
 							onPress={play}
 						/>
 					) : (
@@ -159,6 +159,7 @@ const Actions = ({ instance: { id, loader } }: InstanceProps) => {
 			{activity && !isOpen && (
 				<Status
 					activity={activity}
+					loader={LOADER_NAMES[loader]}
 					onOpenLogs={openLogs}
 				/>
 			)}

@@ -11,7 +11,6 @@ use crate::backend::account::Account;
 use crate::backend::api::ApiError;
 use crate::instances::{self, Instance};
 use crate::microsoft::session;
-use crate::minecraft::loaders::Loader;
 use activities::{Activities, Activity};
 use failure::Failure;
 use folders::Folders;
@@ -51,8 +50,7 @@ async fn play(app: &AppHandle, folders: &Folders, instance: &Instance, profile: 
     let installing = async {
         let activities = app.state::<Activities>();
         let _turn = activities.installing.lock().await;
-        let show = |done, total| activities::change(app, id, Activity::Downloading { done, total });
-        install(folders, &instance.minecraft_version, game_dir.clone(), show).await
+        install(folders, instance, |activity| activities::change(app, id, activity)).await
     };
     let preparing = async { tokio::try_join!(installing, player_of(app, profile)) };
     let (installed, player) = tokio::select! {
@@ -73,7 +71,7 @@ async fn play(app: &AppHandle, folders: &Folders, instance: &Instance, profile: 
 #[tauri::command(async)]
 pub fn play_game(app: AppHandle, account: State<'_, Account>, activities: State<'_, Activities>, id: Uuid) -> Result<(), ApiError> {
     let profile = account.profile().ok_or_else(|| ApiError::local("unauthorized"))?;
-    let instance = instances::find(&app, &profile.id, id).filter(|instance| instance.loader == Loader::Vanilla);
+    let instance = instances::find(&app, &profile.id, id);
     let instance = instance.ok_or_else(|| ApiError::local("not-found"))?;
     let folders = Folders::of(&app).ok_or_else(|| ApiError::local("not-saved"))?;
     let Some(stop) = activities.begin(id) else { return Ok(()) };

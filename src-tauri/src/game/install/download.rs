@@ -2,6 +2,7 @@ use crate::backend::CLIENT;
 use crate::game::failure::Failure;
 use crate::minecraft::client::{hash_of, is_mojang};
 use futures_util::{StreamExt, TryStreamExt, stream};
+use reqwest::Url;
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
 use std::fs;
@@ -12,10 +13,12 @@ use std::time::Duration;
 use tauri::async_runtime::spawn_blocking;
 use tokio::time::{interval, sleep, timeout};
 
+const LOADER_HOSTS: [&str; 4] = ["maven.fabricmc.net", "maven.minecraftforge.net", "maven.neoforged.net", "maven.quiltmc.org"];
 const ATTEMPTS: u32 = 3;
 const TOGETHER: usize = 16;
 const LONGEST_SILENCE: Duration = Duration::from_secs(20);
 const LONGEST_DOWNLOAD: Duration = Duration::from_secs(3600);
+const SHA1_LENGTH: usize = 40;
 const LARGEST_DETAILS: u64 = 32 * 1024 * 1024;
 const PAUSE: Duration = Duration::from_millis(600);
 const PROGRESS_STEP: Duration = Duration::from_millis(100);
@@ -74,12 +77,17 @@ pub fn write(path: &Path, content: &[u8], is_executable: bool) -> io::Result<()>
     })
 }
 
+fn is_trusted(url: &str) -> bool {
+    let is_loader = |url: Url| url.scheme() == "https" && url.host_str().is_some_and(|host| LOADER_HOSTS.contains(&host));
+    is_mojang(url) || Url::parse(url).is_ok_and(is_loader)
+}
+
 async fn in_time<T>(request: impl Future<Output = reqwest::Result<T>>) -> Result<T, Failure> {
     Ok(timeout(LONGEST_SILENCE, request).await.map_err(|_| Failure::NoConnection)??)
 }
 
 async fn receive(source: &Download, count: impl Fn(u64)) -> Result<Vec<u8>, Failure> {
-    if !is_mojang(&source.url) {
+    if !is_trusted(&source.url) {
         return Err(Failure::DownloadFailed);
     }
     let answer = in_time(CLIENT.get(&source.url).timeout(LONGEST_DOWNLOAD).send()).await?;
@@ -137,6 +145,27 @@ fn saved(path: &Path, sha1: &str) -> Option<Vec<u8>> {
     fs::read(path).ok().filter(|content| hash_of(content) == sha1)
 }
 
+async fn published_sha1(url: &str) -> Result<String, Failure> {
+    if !is_trusted(url) {
+        return Err(Failure::DownloadFailed);
+    }
+    let answer = in_time(CLIENT.get(format!("{url}.sha1")).timeout(LONGEST_SILENCE).send()).await?;
+    let text = answer.error_for_status()?.text().await?;
+    let sha1 = text.trim().get(..SHA1_LENGTH).filter(|sha1| sha1.bytes().all(|byte| byte.is_ascii_hexdigit()));
+    sha1.map(str::to_lowercase).ok_or(Failure::DownloadFailed)
+}
+
+pub async fn sha1_of(url: &str) -> Result<String, Failure> {
+    let mut tries = 1;
+    loop {
+        match published_sha1(url).await {
+            Err(_) if tries < ATTEMPTS => sleep(PAUSE * tries).await,
+            result => return result
+        }
+        tries += 1;
+    }
+}
+
 pub async fn read<T: DeserializeOwned>(file: &GameFile) -> Result<T, Failure> {
     let content = small(&file.source.url, &file.source.sha1, &file.path).await?;
     serde_json::from_slice(&content).map_err(|_| Failure::DownloadFailed)
@@ -148,6 +177,12 @@ pub async fn small(url: &str, sha1: &str, path: &Path) -> Result<Vec<u8>, Failur
     }
     let source = Download { url: url.into(), sha1: sha1.into(), size: LARGEST_DETAILS };
     fetch(&GameFile::new(path.into(), source), &AtomicU64::new(0)).await
+}
+
+pub fn without_repeats(mut files: Vec<GameFile>) -> Vec<GameFile> {
+    files.sort_unstable_by(|one, other| one.path.cmp(&other.path));
+    files.dedup_by(|one, other| one.path == other.path);
+    files
 }
 
 pub async fn missing(files: Vec<GameFile>) -> Vec<GameFile> {

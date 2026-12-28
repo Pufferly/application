@@ -1,7 +1,7 @@
-export type GameFailure = "no-connection" | "download-failed" | "version-unavailable" | "java-unavailable" | "microsoft-sign-in" | "minecraft-not-owned" | "not-saved" | "not-started" | "crashed";
+export type GameFailure = "no-connection" | "download-failed" | "version-unavailable" | "java-unavailable" | "loader-failed" | "microsoft-sign-in" | "minecraft-not-owned" | "not-saved" | "not-started" | "crashed";
 
 export type GameActivity =
-	| { kind: "preparing" | "launching" | "running" | "stopping" }
+	| { kind: "preparing" | "installing" | "launching" | "running" | "stopping" }
 	| { kind: "downloading"; done: number; total: number }
 	| { kind: "failed"; code: GameFailure }
 

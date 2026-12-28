@@ -6,8 +6,8 @@ use serde::{Deserialize, Serialize};
 use std::cmp::Reverse;
 use std::collections::HashMap;
 
-const FABRIC_URL: &str = "https://meta.fabricmc.net/v2/versions";
-const QUILT_URL: &str = "https://meta.quiltmc.org/v3/versions";
+pub const FABRIC_URL: &str = "https://meta.fabricmc.net/v2/versions";
+pub const QUILT_URL: &str = "https://meta.quiltmc.org/v3/versions";
 const FORGE_VERSIONS_URL: &str = "https://maven.minecraftforge.net/net/minecraftforge/forge/maven-metadata.xml";
 const FORGE_PROMOTIONS_URL: &str = "https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json";
 const NEOFORGE_URL: &str = "https://maven.neoforged.net/api/maven/versions/releases/net/neoforged/neoforge";
@@ -23,6 +23,18 @@ pub enum Loader {
     Forge,
     NeoForge,
     Quilt
+}
+
+impl Loader {
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Vanilla => "vanilla",
+            Self::Fabric => "fabric",
+            Self::Forge => "forge",
+            Self::NeoForge => "neoforge",
+            Self::Quilt => "quilt"
+        }
+    }
 }
 
 #[derive(Debug, Default, PartialEq, Serialize)]

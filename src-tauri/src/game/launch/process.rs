@@ -22,7 +22,14 @@ const LONGEST_STOP: Duration = Duration::from_secs(30);
 #[cfg(windows)]
 const NO_CONSOLE: u32 = 0x0800_0000;
 const LOOKED_THROUGH: u64 = 1024 * 1024;
-const FOREIGN_SETTINGS: [&str; 4] = ["JAVA_TOOL_OPTIONS", "_JAVA_OPTIONS", "JDK_JAVA_OPTIONS", "CLASSPATH"];
+pub const FOREIGN_SETTINGS: [&str; 4] = ["JAVA_TOOL_OPTIONS", "_JAVA_OPTIONS", "JDK_JAVA_OPTIONS", "CLASSPATH"];
+
+pub fn hide_console(command: &mut Command) {
+    #[cfg(windows)]
+    command.creation_flags(NO_CONSOLE);
+    #[cfg(not(windows))]
+    let _ = command;
+}
 
 pub fn logs_of(instance: &Path) -> PathBuf {
     instance.join("logs")
@@ -62,8 +69,7 @@ pub async fn run(app: &AppHandle, id: Uuid, java: &Path, arguments: &[String], i
     let log = logs.join(LOG_FILE);
     let output = File::create(&log)?;
     let mut command = Command::new(java);
-    #[cfg(windows)]
-    command.creation_flags(NO_CONSOLE);
+    hide_console(&mut command);
     command.args(arguments).current_dir(instance).stdin(Stdio::null()).stderr(output.try_clone()?).stdout(output);
     for name in FOREIGN_SETTINGS {
         command.env_remove(name);

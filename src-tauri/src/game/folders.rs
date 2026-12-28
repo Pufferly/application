@@ -1,3 +1,4 @@
+use crate::minecraft::loaders::Loader;
 use std::path::{Component, Path, PathBuf};
 use tauri::{AppHandle, Manager};
 use uuid::Uuid;
@@ -26,6 +27,14 @@ impl Folders {
 
     pub fn client(&self, version: &str) -> PathBuf {
         self.version(version).join(format!("{version}.jar"))
+    }
+
+    pub fn loader(&self, minecraft: &str, loader: Loader, version: &str) -> PathBuf {
+        self.version(minecraft).join(format!("{}-{version}", loader.name())).with_added_extension("json")
+    }
+
+    pub fn building(&self) -> PathBuf {
+        self.root.join("building")
     }
 
     pub fn libraries(&self) -> PathBuf {

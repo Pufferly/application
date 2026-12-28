@@ -14,6 +14,7 @@ const ACTIVITIES_EVENT: &str = "game:activities";
 pub enum Activity {
     Preparing,
     Downloading { done: u64, total: u64 },
+    Installing,
     Launching,
     Running,
     Stopping,

@@ -30,6 +30,17 @@ pub struct VersionDetails {
 }
 
 #[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LoaderDetails {
+    main_class: String,
+    #[serde(default)]
+    libraries: Vec<Library>,
+    #[serde(default)]
+    arguments: Arguments,
+    minecraft_arguments: Option<String>
+}
+
+#[derive(Debug, Deserialize)]
 pub struct Named {
     pub id: String,
     #[serde(flatten)]
@@ -136,8 +147,20 @@ impl Library {
         rules::allow(&self.rules, os, &[])
     }
 
+    pub fn path(&self) -> Option<&str> {
+        self.downloads.artifact.as_ref().map(|artifact| artifact.path.as_str())
+    }
+
     pub fn jar(&self, libraries: &Path) -> Option<GameFile> {
-        self.downloads.artifact.as_ref()?.file(libraries)
+        self.downloads.artifact.as_ref().filter(|artifact| !artifact.source.url.is_empty())?.file(libraries)
+    }
+
+    fn is_same(&self, other: &Library) -> bool {
+        let kind = |library: &Library| {
+            let mut parts = library.name.split(":").map(String::from);
+            (parts.next(), parts.next(), parts.nth(1))
+        };
+        kind(self) == kind(other)
     }
 
     pub fn natives(&self, os: &str, libraries: &Path) -> Option<GameFile> {
@@ -161,6 +184,16 @@ impl VersionDetails {
         self.libraries.iter().filter(|library| library.is_used(OS))
     }
 
+    pub fn with_loader(mut self, loader: LoaderDetails) -> Self {
+        let LoaderDetails { main_class, libraries, arguments, minecraft_arguments } = loader;
+        self.libraries.retain(|library| !library.natives.is_empty() || !libraries.iter().any(|other| other.is_same(library)));
+        self.libraries.splice(0..0, libraries);
+        self.arguments.game.extend(arguments.game);
+        self.arguments.jvm.extend(arguments.jvm);
+        self.minecraft_arguments = minecraft_arguments.or(self.minecraft_arguments);
+        Self { main_class, ..self }
+    }
+
     pub fn log_file(&self, assets: &Path) -> Option<GameFile> {
         let Named { id, source } = &self.logging.client.as_ref()?.file;
         Some(GameFile::new(inside(&assets.join("log_configs"), id)?, source.clone()))
@@ -178,8 +211,6 @@ impl VersionDetails {
         files.extend(self.log_file(&assets_dir));
         files.extend(self.used_libraries().flat_map(|library| [library.jar(&libraries), library.natives(OS, &libraries)]).flatten());
         files.extend(assets.objects.values().filter_map(|asset| asset.file(&assets_dir)));
-        files.sort_unstable_by(|one, other| one.path.cmp(&other.path));
-        files.dedup_by(|one, other| one.path == other.path);
         files
     }
 }
@@ -227,7 +258,7 @@ mod tests {
         let assets = serde_json::from_value(json!({ "objects": {
             "a.ogg": { "hash": hash, "size": 1 }, "b.ogg": { "hash": hash, "size": 1 }, "c.ogg": { "hash": "../../x", "size": 1 }
         } })).unwrap();
-        let files = details().files(&folders, "1.21.4", &assets);
+        let files = download::without_repeats(details().files(&folders, "1.21.4", &assets));
         let mut expected = [
             folders.client("1.21.4"),
             folders.libraries().join("a").join("a.jar"),
@@ -237,6 +268,23 @@ mod tests {
         ];
         expected.sort_unstable();
         assert_eq!(files.into_iter().map(|file| file.path).collect::<Vec<_>>(), expected);
+    }
+
+    #[test]
+    fn a_loader_puts_its_libraries_first_and_replaces_the_same_ones() {
+        let file = |path: &str, url: &str| json!({ "path": path, "url": url, "sha1": "", "size": 1 });
+        let loader = serde_json::from_value(json!({
+            "mainClass": "Loader", "arguments": { "game": ["--mods"], "jvm": [] },
+            "libraries": [
+                { "name": "a:a:2", "downloads": { "artifact": file("a/a-2.jar", "https://maven.fabricmc.net/a") } },
+                { "name": "made:made:1", "downloads": { "artifact": file("made.jar", "") } }
+            ]
+        })).unwrap();
+        let details = details().with_loader(loader);
+        assert_eq!(details.main_class, "Loader");
+        assert_eq!(details.libraries.iter().map(|library| library.name.as_str()).collect::<Vec<_>>(), ["a:a:2", "made:made:1", "b:b:1", "c:c:1", "d:d:1"]);
+        assert!(details.libraries[1].path().is_some() && details.libraries[1].jar(Path::new("x")).is_none());
+        assert_eq!(details.arguments.game.len(), 1);
     }
 
     #[test]
