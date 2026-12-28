@@ -1,8 +1,11 @@
+mod adoptium;
+
 use super::download::{self, Download, GameFile};
 use super::version::VersionDetails;
 use crate::game::failure::Failure;
 use crate::game::folders::{Folders, inside};
 use crate::minecraft::versions;
+use adoptium::{Archive, Build};
 use serde::Deserialize;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -42,7 +45,8 @@ struct RuntimeDownloads {
 
 pub struct Java {
     pub executable: PathBuf,
-    pub files: Vec<GameFile>
+    pub files: Vec<GameFile>,
+    pub archive: Option<Archive>
 }
 
 fn platform(details: &VersionDetails, os: &str, arch: &str) -> Option<&'static str> {
@@ -58,25 +62,46 @@ fn platform(details: &VersionDetails, os: &str, arch: &str) -> Option<&'static s
     }
 }
 
+fn list_of(dir: &Path) -> PathBuf {
+    dir.with_added_extension("json")
+}
+
 fn java(dir: &Path, runtime: RuntimeFiles) -> Java {
     let files = runtime.files.into_iter().filter_map(|(name, file)| {
         let path = inside(dir, &name)?;
         Some(GameFile { path, source: file.downloads?.raw, is_executable: file.is_executable })
     });
-    Java { executable: dir.join(EXECUTABLE), files: files.collect() }
+    Java { executable: dir.join(EXECUTABLE), files: files.collect(), archive: None }
+}
+
+async fn from_mojang(dir: &Path, component: &str, platform: &str) -> Result<Java, Failure> {
+    let mut runtimes: Runtimes = versions::load(RUNTIMES_URL).await?;
+    let runtime = runtimes.remove(platform).and_then(|mut known| known.remove(component)?.into_iter().next());
+    let list = GameFile::new(list_of(dir), runtime.ok_or(Failure::JavaUnavailable)?.manifest);
+    Ok(java(dir, download::read(&list).await?))
+}
+
+async fn from_adoptium(java: &Path, build: &Build) -> Result<Java, Failure> {
+    let (archive, file) = build.find(java).await?;
+    Ok(Java { executable: archive.executable(), files: vec![file], archive: Some(archive) })
 }
 
 pub async fn load(folders: &Folders, details: &VersionDetails) -> Result<Java, Failure> {
     let platform = platform(details, std::env::consts::OS, std::env::consts::ARCH).ok_or(Failure::JavaUnavailable)?;
     let component = details.java_component();
-    let dir = inside(&folders.java(), &format!("{component}-{platform}")).ok_or(Failure::JavaUnavailable)?;
-    let list = dir.with_added_extension("json");
-    if let Some(saved) = std::fs::read(&list).ok().and_then(|content| serde_json::from_slice(&content).ok()) {
+    let root = folders.java();
+    let dir = inside(&root, &format!("{component}-{platform}")).ok_or(Failure::JavaUnavailable)?;
+    if let Some(saved) = std::fs::read(list_of(&dir)).ok().and_then(|content| serde_json::from_slice(&content).ok()) {
         return Ok(java(&dir, saved));
     }
-    let mut runtimes: Runtimes = versions::load(RUNTIMES_URL).await?;
-    let runtime = runtimes.remove(platform).and_then(|mut known| known.remove(component)?.into_iter().next()).ok_or(Failure::JavaUnavailable)?;
-    Ok(java(&dir, download::read(&GameFile::new(list, runtime.manifest)).await?))
+    let build = Build::of(platform, details.java_major()).ok_or(Failure::JavaUnavailable)?;
+    if let Some(executable) = build.installed(&root) {
+        return Ok(Java { executable, files: Vec::new(), archive: None });
+    }
+    match from_mojang(&dir, component, platform).await {
+        Ok(java) => Ok(java),
+        Err(failure) => from_adoptium(&root, &build).await.map_err(|_| failure)
+    }
 }
 
 #[cfg(test)]

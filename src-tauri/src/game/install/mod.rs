@@ -36,6 +36,9 @@ pub async fn install(folders: &Folders, instance: &Instance, show: impl Fn(Activ
     if !missing.is_empty() {
         download::all(&missing, |done, total| show(Activity::Downloading { done, total })).await?;
     }
+    if let Some(archive) = java.archive {
+        spawn_blocking(move || archive.unpack()).await.map_err(|_| Failure::NotSaved)??;
+    }
     if let Some(forge) = &forge {
         show(Activity::Installing);
         forge.build(&folders.building(), version, &folders.client(version), &java.executable).await?;

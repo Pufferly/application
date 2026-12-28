@@ -10,6 +10,7 @@ use std::path::{Path, PathBuf};
 
 const RESOURCES_URL: &str = "https://resources.download.minecraft.net";
 const OLDEST_JAVA: &str = "jre-legacy";
+const OLDEST_JAVA_MAJOR: u32 = 8;
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -53,8 +54,10 @@ struct Downloads {
 }
 
 #[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
 struct JavaVersion {
-    component: String
+    component: String,
+    major_version: u32
 }
 
 #[derive(Debug, Default, Deserialize)]
@@ -138,7 +141,7 @@ impl Asset {
 
     fn file(&self, assets: &Path) -> Option<GameFile> {
         let url = format!("{RESOURCES_URL}/{}/{}", self.hash.get(..2)?, self.hash);
-        Some(GameFile::new(self.path(assets)?, Download { url, sha1: self.hash.clone(), size: self.size }))
+        Some(GameFile::new(self.path(assets)?, Download { url, checksum: self.hash.clone(), size: self.size }))
     }
 }
 
@@ -178,6 +181,10 @@ impl Artifact {
 impl VersionDetails {
     pub fn java_component(&self) -> &str {
         self.java_version.as_ref().map_or(OLDEST_JAVA, |java| &java.component)
+    }
+
+    pub fn java_major(&self) -> u32 {
+        self.java_version.as_ref().map_or(OLDEST_JAVA_MAJOR, |java| java.major_version)
     }
 
     pub fn used_libraries(&self) -> impl Iterator<Item = &Library> {
@@ -289,6 +296,6 @@ mod tests {
 
     #[test]
     fn an_old_version_gets_the_oldest_java() {
-        assert_eq!(details().java_component(), OLDEST_JAVA);
+        assert_eq!((details().java_component(), details().java_major()), (OLDEST_JAVA, OLDEST_JAVA_MAJOR));
     }
 }

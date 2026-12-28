@@ -5,6 +5,7 @@ use futures_util::{StreamExt, TryStreamExt, stream};
 use reqwest::Url;
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
+use sha2::{Digest, Sha256};
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
@@ -18,6 +19,7 @@ const ATTEMPTS: u32 = 3;
 const TOGETHER: usize = 16;
 const LONGEST_SILENCE: Duration = Duration::from_secs(20);
 const LONGEST_DOWNLOAD: Duration = Duration::from_secs(3600);
+const JAVA_URL: &str = "https://github.com/adoptium/";
 const SHA1_LENGTH: usize = 40;
 const LARGEST_DETAILS: u64 = 32 * 1024 * 1024;
 const PAUSE: Duration = Duration::from_millis(600);
@@ -28,7 +30,8 @@ static DRAFTS: AtomicU64 = AtomicU64::new(0);
 #[derive(Clone, Debug, Deserialize)]
 pub struct Download {
     pub url: String,
-    pub sha1: String,
+    #[serde(rename = "sha1")]
+    pub checksum: String,
     pub size: u64
 }
 
@@ -79,7 +82,15 @@ pub fn write(path: &Path, content: &[u8], is_executable: bool) -> io::Result<()>
 
 fn is_trusted(url: &str) -> bool {
     let is_loader = |url: Url| url.scheme() == "https" && url.host_str().is_some_and(|host| LOADER_HOSTS.contains(&host));
-    is_mojang(url) || Url::parse(url).is_ok_and(is_loader)
+    is_mojang(url) || url.starts_with(JAVA_URL) || Url::parse(url).is_ok_and(is_loader)
+}
+
+fn is_whole(content: &[u8], checksum: &str) -> bool {
+    if checksum.len() == SHA1_LENGTH {
+        return hash_of(content) == checksum;
+    }
+    let sha256: String = Sha256::digest(content).iter().map(|byte| format!("{byte:02x}")).collect();
+    sha256 == checksum
 }
 
 async fn in_time<T>(request: impl Future<Output = reqwest::Result<T>>) -> Result<T, Failure> {
@@ -106,7 +117,7 @@ async fn receive(source: &Download, count: impl Fn(u64)) -> Result<Vec<u8>, Fail
 async fn save(content: Vec<u8>, file: &GameFile) -> Result<Vec<u8>, Failure> {
     let GameFile { path, source, is_executable } = file.clone();
     let saving = spawn_blocking(move || {
-        if hash_of(&content) != source.sha1 {
+        if !is_whole(&content, &source.checksum) {
             return Err(Failure::DownloadFailed);
         }
         write(&path, &content, is_executable)?;
@@ -167,7 +178,7 @@ pub async fn sha1_of(url: &str) -> Result<String, Failure> {
 }
 
 pub async fn read<T: DeserializeOwned>(file: &GameFile) -> Result<T, Failure> {
-    let content = small(&file.source.url, &file.source.sha1, &file.path).await?;
+    let content = small(&file.source.url, &file.source.checksum, &file.path).await?;
     serde_json::from_slice(&content).map_err(|_| Failure::DownloadFailed)
 }
 
@@ -175,7 +186,7 @@ pub async fn small(url: &str, sha1: &str, path: &Path) -> Result<Vec<u8>, Failur
     if let Some(saved) = saved(path, sha1) {
         return Ok(saved);
     }
-    let source = Download { url: url.into(), sha1: sha1.into(), size: LARGEST_DETAILS };
+    let source = Download { url: url.into(), checksum: sha1.into(), size: LARGEST_DETAILS };
     fetch(&GameFile::new(path.into(), source), &AtomicU64::new(0)).await
 }
 
@@ -224,7 +235,15 @@ mod tests {
 
     #[tokio::test]
     async fn refuses_a_file_from_an_unknown_place() {
-        let source = Download { url: "https://example.com/a.jar".into(), sha1: String::new(), size: 1 };
+        let source = Download { url: "https://example.com/a.jar".into(), checksum: String::new(), size: 1 };
         assert_eq!(receive(&source, |_| ()).await, Err(Failure::DownloadFailed));
+        assert!(is_trusted("https://github.com/adoptium/temurin21-binaries/a.zip") && !is_trusted("https://github.com/adoptium-evil/a.zip"));
+    }
+
+    #[test]
+    fn checks_both_kinds_of_checksums() {
+        assert!(is_whole(b"abc", "a9993e364706816aba3e25717850c26c9cd0d89d"));
+        assert!(is_whole(b"abc", "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"));
+        assert!(!is_whole(b"abd", "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad") && !is_whole(b"", ""));
     }
 }
