@@ -1,4 +1,4 @@
-const channelsOf = (color: string): number[] => [1, 3, 5].map(index => parseInt(color.slice(index, index + 2), 16));
+export const channelsOf = (color: string): number[] => [1, 3, 5].map(index => parseInt(color.slice(index, index + 2), 16));
 
 const hexOf = (channels: number[]): string => `#${channels.map(value => Math.round(value).toString(16).padStart(2, "0")).join("")}`;
 

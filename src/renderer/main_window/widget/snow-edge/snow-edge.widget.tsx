@@ -1,9 +1,9 @@
 import clsx from "clsx";
 import { useLayoutEffect, useRef, useState } from "react";
-import { darken } from "@/renderer/main_window/utils/color.util";
 import { shadeOffset, snowPath } from "@/renderer/main_window/utils/snow-cap.util";
 import styles from "@/renderer/main_window/widget/snow-edge/snow-edge.module.scss";
 import { CapShape } from "@/shared/interfaces/holiday.interface";
+import { darken } from "@/shared/utils/color.util";
 
 const SHADE = "#BFE3FB";
 const WHITE = "#FFFFFF";

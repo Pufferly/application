@@ -1,9 +1,10 @@
-import { createContext, PropsWithChildren, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, PropsWithChildren, useContext, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { holidaysApi } from "@/api/holidays.api";
 import { useLive } from "@/renderer/main_window/context/live.context";
 import { Holiday } from "@/shared/interfaces/holiday.interface";
 import { holidayImage, readHolidays } from "@/shared/utils/holiday.util";
 import { activeOf, endOf, untilTomorrow } from "@/shared/utils/holiday-dates.util";
+import { showHolidayTheme } from "@/shared/utils/holiday-theme.util";
 
 const HolidayContext = createContext<Holiday | null>(null);
 
@@ -24,6 +25,10 @@ export const HolidayProvider = ({ children }: PropsWithChildren) => {
 			isActive = false;
 		}
 	}, [topics.holidays]);
+
+	useLayoutEffect(() => {
+		if (holidays) showHolidayTheme(holiday);
+	}, [holidays, holiday]);
 
 	useEffect(() => {
 		if (!holidays) return;

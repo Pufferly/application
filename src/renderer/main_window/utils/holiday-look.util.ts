@@ -1,7 +1,7 @@
 import { CSSProperties } from "react";
-import { darken, lighten, mixColors } from "@/renderer/main_window/utils/color.util";
 import { ownCapImage } from "@/renderer/main_window/utils/code-colors.util";
 import { CapPlace, CapShape, CapShapes, EffectPlace, Holiday, HolidayEffect, HolidayOutfit, OutfitSpot } from "@/shared/interfaces/holiday.interface";
+import { darken, lighten, mixColors } from "@/shared/utils/color.util";
 import { holidayImage } from "@/shared/utils/holiday.util";
 
 interface HolidayCap {

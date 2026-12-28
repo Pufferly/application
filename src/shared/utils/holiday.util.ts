@@ -1,6 +1,7 @@
 import { holidaysApi } from "@/api/holidays.api";
 import { Holiday, HolidayPlace } from "@/shared/interfaces/holiday.interface";
 import { activeOf } from "@/shared/utils/holiday-dates.util";
+import { showHolidayTheme } from "@/shared/utils/holiday-theme.util";
 import { loadedImage, loadImage } from "@/shared/utils/remote-image.util";
 
 const PICTURE_PLACES: HolidayPlace[] = ["logo", "mark", "boat", "effect", "hat", "bow"];
@@ -21,6 +22,7 @@ export const readHolidayPicture = (place: HolidayPlace): string | null => (
 const loadHoliday = async () => {
 	savedHolidays = await holidaysApi.getAll();
 	const holiday = activeOf(savedHolidays, new Date());
+	showHolidayTheme(holiday);
 	const paths = PICTURE_PLACES.flatMap(place => holidayImage(holiday, place) ?? []);
 	await Promise.allSettled(paths.map(path => loadImage(path, holidaysApi.getImage)));
 }
