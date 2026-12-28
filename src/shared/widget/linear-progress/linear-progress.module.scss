@@ -10,6 +10,11 @@
 		background: linear-gradient(90deg, var(--base-color-accent), var(--base-color-accent-light));
 		transition: width var(--ease-in-out-strong-03s);
 
+		&--endless {
+			width: 35%;
+			animation: linear-progress-pass 1.4s ease-in-out infinite;
+		}
+
 		&--slow {
 			transition: width var(--ease-count);
 		}
@@ -17,5 +22,15 @@
 		&--warm {
 			background: linear-gradient(90deg, var(--base-color-accent-warm), var(--base-color-accent-warm-light));
 		}
+	}
+}
+
+@keyframes linear-progress-pass {
+	from {
+		transform: translateX(-100%);
+	}
+
+	to {
+		transform: translateX(286%);
 	}
 }

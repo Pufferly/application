@@ -2,7 +2,7 @@ import clsx from "clsx";
 import styles from "@/shared/widget/linear-progress/linear-progress.module.scss";
 
 interface LinearProgressWidgetProps {
-	value: number;
+	value: number | null;
 	max: number;
 	tone?: "accent" | "warm";
 	isSlow?: boolean;
@@ -12,7 +12,7 @@ interface LinearProgressWidgetProps {
 }
 
 export const LinearProgressWidget = ({ value, max, tone = "accent", isSlow = false, label, valueText, className }: LinearProgressWidgetProps) => {
-	const shown = Math.min(Math.max(value, 0), max);
+	const shown = value === null ? undefined : Math.min(Math.max(value, 0), max);
 
 	return (
 		<div
@@ -31,11 +31,12 @@ export const LinearProgressWidget = ({ value, max, tone = "accent", isSlow = fal
 				className={clsx(
 					styles["linear-progress__indicator"],
 					{
+						[styles["linear-progress__indicator--endless"]]: shown === undefined,
 						[styles["linear-progress__indicator--slow"]]: isSlow,
 						[styles["linear-progress__indicator--warm"]]: tone === "warm"
 					}
 				)}
-				style={{ width: `${shown / max * 100}%` }}
+				style={shown === undefined ? undefined : { width: `${shown / max * 100}%` }}
 			/>
 		</div>
 	);

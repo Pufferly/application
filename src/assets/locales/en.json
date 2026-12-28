@@ -452,8 +452,6 @@
 		"downloading": "Downloading Minecraft",
 		"downloaded": "{{done}} of {{total}} MB",
 		"launching": "Starting the game",
-		"running": "The game is running",
-		"stopping": "Saving the world and closing the game",
 		"open-logs": "Open the game log",
 		"failed": {
 			"no-connection": "Couldn't download the game: no connection. Check your internet and press “Play” again, the download will continue.",

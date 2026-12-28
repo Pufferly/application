@@ -90,10 +90,10 @@ const Status = ({ activity, onOpenLogs }: StatusProps) => {
 				<span className={styles["instance__status-text"]}>{label}</span>
 				{size && <span className={styles["instance__size"]}>{size}</span>}
 			</div>
-			{activity.kind === "downloading" && (
+			{!isFailed && (
 				<LinearProgressWidget
-					value={activity.done}
-					max={activity.total}
+					value={activity.kind === "downloading" ? activity.done : null}
+					max={activity.kind === "downloading" ? activity.total : 1}
 					label={label}
 					valueText={size || undefined}
 				/>
@@ -136,7 +136,7 @@ const Actions = ({ instance: { id, loader } }: InstanceProps) => {
 					) : (
 						<ButtonWidget
 							text={t(isOpen ? "instance.stop" : "instance.cancel")}
-							variant={isOpen ? "danger" : "secondary"}
+							variant="danger"
 							size="medium"
 							isWide
 							isLoading={activity?.kind === "stopping"}
@@ -152,7 +152,7 @@ const Actions = ({ instance: { id, loader } }: InstanceProps) => {
 					onPress={() => void navigate(generatePath(ROUTES.instanceConfigure, { id }))}
 				/>
 			</div>
-			{activity && (
+			{activity && !isOpen && (
 				<Status
 					activity={activity}
 					onOpenLogs={openLogs}
