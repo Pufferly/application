@@ -3,7 +3,7 @@ import { PropsWithChildren, ReactNode, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { generatePath, useNavigate } from "react-router";
 import { BoxIcon, DangerIcon } from "@/assets/icons/iconly/bold";
-import { ArrowRightCircleIcon } from "@/assets/icons/iconly/bulk";
+import { ArrowRightCircleIcon, DownloadIcon } from "@/assets/icons/iconly/bulk";
 import { LOADER_NAMES } from "@/renderer/main_window/constants/loader.constant";
 import { ROUTES } from "@/renderer/main_window/constants/routes.constant";
 import { usePackProgress } from "@/renderer/main_window/hooks/pack-progress.use";
@@ -165,6 +165,7 @@ const Actions = ({ progress: { activity, isInstalling, installed, stop }, versio
 						text={t("pack.install")}
 						variant="primary"
 						size="medium"
+						icon={DownloadIcon}
 						isLoading={versions.isLoading}
 						disabledReason={versions.isLoading || versions.value?.length ? undefined : missing}
 						onPress={onInstall}

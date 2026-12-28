@@ -1,5 +1,6 @@
 import { FormEvent, useId, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { DownloadIcon } from "@/assets/icons/iconly/bulk";
 import { LONGEST_INSTANCE_NAME } from "@/renderer/main_window/constants/instance.constant";
 import { usePackInstallForm } from "@/renderer/main_window/hooks/pack-install-form.use";
 import { PackDetails, PackVersion } from "@/renderer/main_window/interfaces/catalog.interface";
@@ -50,6 +51,7 @@ export const PackInstallLayout = ({ pack, versions, versionId, onClose }: PackIn
 						variant="primary"
 						type="submit"
 						form={formId}
+						icon={DownloadIcon}
 						disabledReason={form.name.trim() ? undefined : t("pack.window.no-name")}
 						isLoading={form.isStarting}
 					/>
