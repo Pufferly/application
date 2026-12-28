@@ -444,8 +444,26 @@
 	},
 	"instance": {
 		"play": "Play",
-		"play-soon": "Launching the game is coming soon",
-		"configure": "Configure"
+		"cancel": "Cancel",
+		"stop": "Stop",
+		"configure": "Configure",
+		"loader-soon": "Launching {{loader}} instances is coming soon. For now you can play Vanilla.",
+		"preparing": "Preparing Minecraft",
+		"downloading": "Downloading Minecraft",
+		"downloaded": "{{done}} of {{total}} MB",
+		"launching": "Starting the game",
+		"running": "The game is running",
+		"stopping": "Saving the world and closing the game",
+		"open-logs": "Open the game log",
+		"failed": {
+			"no-connection": "Couldn't download the game: no connection. Check your internet and press “Play” again, the download will continue.",
+			"download-failed": "A game file didn't download. Press “Play” again, the download will continue.",
+			"version-unavailable": "Mojang doesn't provide this Minecraft version. Try later or choose another one.",
+			"java-unavailable": "There is no Java for this Minecraft version on your system.",
+			"not-saved": "Couldn't save the game files. Check that there is free disk space.",
+			"not-started": "Couldn't start the game. Try again.",
+			"crashed": "The game closed with an error."
+		}
 	},
 	"instance-configure": {
 		"title": "Instance settings",
@@ -469,9 +487,10 @@
 		"saved": "Saved",
 		"delete": {
 			"heading": "Delete instance",
-			"text": "The instance will disappear from the launcher for good.",
+			"text": "The instance will be gone from the launcher forever, along with its worlds and game settings.",
 			"title": "Delete “{{name}}”?",
-			"warning": "The instance will disappear from the launcher. You can't get it back.",
+			"warning": "The instance, its worlds, screenshots and game settings will be deleted from your computer. This can't be undone.",
+			"running": "Close the game or cancel the download first.",
 			"failed": "Couldn't delete the instance. Try again.",
 			"cancel": "Cancel",
 			"agree": "Delete"

@@ -22,12 +22,12 @@ pub enum AfterLaunch {
 #[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct Settings {
-    is_ram_auto: bool,
-    ram_mb: u64,
-    window_width: u64,
-    window_height: u64,
-    is_fullscreen: bool,
-    after_launch: AfterLaunch,
+    pub is_ram_auto: bool,
+    pub ram_mb: u64,
+    pub window_width: u64,
+    pub window_height: u64,
+    pub is_fullscreen: bool,
+    pub after_launch: AfterLaunch,
     is_discord_status_enabled: bool
 }
 

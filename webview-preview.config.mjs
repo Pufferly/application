@@ -14,6 +14,7 @@ const KEEP_NOTES_EDITABLE = `["contextmenu", "keydown", "copy", "cut", "selectst
 
 const showStage = (stage, progress, error = null, download = null) => [`js:__webviewPreview.emit("bootstrap:state", ${JSON.stringify({ stage, progress, download, error })})`];
 
+const showGame = activity => [`js:__webviewPreview.emit("game:activities", { [location.href.split("/").pop()]: ${JSON.stringify(activity)} })`, "wait:400"];
 const showLive = (status, maintenance = { isOn: false }) => [`js:__webviewPreview.emit("live:state", ${JSON.stringify({ status, topics: { maintenance, online: 1248 } })})`, "wait:400"];
 const maintenanceOf = (until, message) => ({ isOn: true, until, messages: { ru: message, en: message, uk: message } });
 const TONIGHT = new Date(new Date().setHours(23, 30, 0, 0)).toISOString();
@@ -110,6 +111,10 @@ export default {
 				window.__previewInstances = (window.__previewInstances ?? INSTANCES).filter(known => known.id !== id);
 				return null;
 			},
+			get_game_activities: {},
+			play_game: null,
+			stop_game: null,
+			open_game_logs: null,
 			get_instance_cover: () => window.__previewCover ?? null,
 			get_minecraft_versions: ["26.4.1", "26.4", "26.3.1", "26.3", "26.2", "26.1.2", "1.21.11", "1.21.4", "1.21.1", "1.20.1", "1.16.5", "1.12.2", "1.8.9"],
 			get_loader_versions: ({ loader, minecraftVersion }) => loader === "forge" && minecraftVersion === "26.4.1"
@@ -166,6 +171,12 @@ export default {
 		serverUnavailable: showStage("server-connecting", 60, "server-unavailable"),
 		signInEnded: [`js:__webviewPreview.emit("account:state", { isKnown: true, profile: null, ended: { code: "unauthorized" } })`, "wait:600"],
 		signedIn: [`js:__webviewPreview.emit("account:state", { isKnown: true, profile: { id: "1", nickname: "Builder42", minecraftName: null }, ended: null })`, "wait:600"],
+		gamePreparing: showGame({ kind: "preparing" }),
+		gameDownloading: showGame({ kind: "downloading", done: 214 * 1024 * 1024, total: 612 * 1024 * 1024 }),
+		gameRunning: showGame({ kind: "running" }),
+		gameStopping: showGame({ kind: "stopping" }),
+		gameNoConnection: showGame({ kind: "failed", code: "no-connection" }),
+		gameCrashed: showGame({ kind: "failed", code: "crashed" }),
 		liveOnline: showLive("online"),
 		winterHoliday: showHoliday("winter", [holidayOf("winter")]),
 		waterHoliday: showHoliday("water", [holidayOf("winter", { surface: "water", water: "#F2A03D", deep: "#A8431A", edge: "#E8C39A", cap: null }, [{ place: "boat", image: "/api/v1/holidays/images/preview" }])]),

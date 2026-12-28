@@ -2,10 +2,13 @@ use super::holiday_icon;
 use super::window::placement::{Area, placed_in};
 use super::window::{fixed_size, menu, restore, visibility};
 use crate::backend::live::Live;
+use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::{AppHandle, LogicalPosition, LogicalSize, Manager, WebviewWindow, WindowEvent};
 
 pub const BOOTSTRAP: &str = "bootstrap";
 pub const MAIN: &str = "main";
+
+static IS_ASIDE: AtomicBool = AtomicBool::new(false);
 
 fn fit(window: &WebviewWindow) {
     let Ok(Some(monitor)) = window.primary_monitor() else { return };
@@ -86,6 +89,23 @@ fn current(app: &AppHandle) -> Option<WebviewWindow> {
 pub fn focus_current(app: &AppHandle) {
     if let Some(window) = current(app) {
         focus(&window);
+    }
+}
+
+pub fn step_aside(app: &AppHandle, is_hidden: bool) {
+    let Some(window) = app.get_webview_window(MAIN) else { return };
+    if is_hidden {
+        hide(&window);
+    } else {
+        let _ = window.minimize();
+        visibility::sync(&window);
+    }
+    IS_ASIDE.store(true, Ordering::Relaxed);
+}
+
+pub fn come_back(app: &AppHandle) {
+    if IS_ASIDE.swap(false, Ordering::Relaxed) {
+        focus_current(app);
     }
 }
 

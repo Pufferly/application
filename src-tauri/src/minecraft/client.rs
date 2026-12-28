@@ -14,6 +14,7 @@ use tokio::sync::Mutex;
 
 const RESOURCES_URL: &str = "https://resources.download.minecraft.net";
 const DOWNLOAD_LIMIT: Duration = Duration::from_secs(300);
+const HOSTS: [&str; 2] = [".mojang.com", ".minecraft.net"];
 const JAR_FILE: &str = "client.jar";
 const HASH_FILE: &str = "client.sha1";
 
@@ -47,13 +48,13 @@ struct Asset {
     hash: String
 }
 
-fn is_mojang(url: &str) -> bool {
+pub fn is_mojang(url: &str) -> bool {
     Url::parse(url).is_ok_and(|url| {
-        url.scheme() == "https" && url.host_str().is_some_and(|host| host == "mojang.com" || host.ends_with(".mojang.com"))
+        url.scheme() == "https" && url.host_str().is_some_and(|host| HOSTS.iter().any(|known| host.ends_with(known)))
     })
 }
 
-fn hash_of(content: &[u8]) -> String {
+pub fn hash_of(content: &[u8]) -> String {
     Sha1::digest(content).iter().map(|byte| format!("{byte:02x}")).collect()
 }
 
@@ -116,7 +117,7 @@ mod tests {
 
     #[test]
     fn trusts_only_mojang() {
-        assert!(is_mojang("https://piston-data.mojang.com/v1/objects/x/client.jar"));
+        assert!(is_mojang("https://piston-data.mojang.com/v1/objects/x/client.jar") && is_mojang("https://libraries.minecraft.net/a.jar"));
         assert!(!is_mojang("http://piston-data.mojang.com/x") && !is_mojang("https://evilmojang.com/x"));
     }
 

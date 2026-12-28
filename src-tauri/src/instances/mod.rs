@@ -2,6 +2,8 @@ use crate::application::storage::images::SavedImages;
 use crate::application::storage::saved::Saved;
 use crate::backend::account::Account;
 use crate::backend::api::ApiError;
+use crate::game::activities::Activities;
+use crate::game::folders::Folders;
 use crate::minecraft::item_icons::is_item;
 use crate::minecraft::loaders::Loader;
 use crate::minecraft::versions::is_version;
@@ -9,6 +11,7 @@ use base64::Engine;
 use base64::prelude::BASE64_STANDARD;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
+use std::fs;
 use std::io;
 use std::time::{SystemTime, UNIX_EPOCH};
 use tauri::{AppHandle, State};
@@ -24,11 +27,11 @@ const JPEG_START: [u8; 3] = [0xFF, 0xD8, 0xFF];
 #[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Instance {
-    id: Uuid,
+    pub id: Uuid,
     name: String,
     icon: String,
-    loader: Loader,
-    minecraft_version: String,
+    pub loader: Loader,
+    pub minecraft_version: String,
     loader_version: Option<String>,
     #[serde(default)]
     has_cover: bool,
@@ -81,6 +84,10 @@ fn now() -> u64 {
 fn newest_first(mut instances: Vec<Instance>) -> Vec<Instance> {
     instances.sort_by_key(|instance| std::cmp::Reverse(instance.created_at));
     instances
+}
+
+pub fn find(app: &AppHandle, player: &str, id: Uuid) -> Option<Instance> {
+    INSTANCES.read(app)?.remove(player)?.into_iter().find(|instance| instance.id == id)
 }
 
 #[tauri::command(async)]
@@ -147,7 +154,10 @@ pub fn update_instance(app: AppHandle, account: State<'_, Account>, id: Uuid, in
 }
 
 #[tauri::command(async)]
-pub fn delete_instance(app: AppHandle, account: State<'_, Account>, id: Uuid) -> Result<(), ApiError> {
+pub fn delete_instance(app: AppHandle, account: State<'_, Account>, activities: State<'_, Activities>, id: Uuid) -> Result<(), ApiError> {
+    if activities.is_busy(id) {
+        return Err(ApiError::local("game-running"));
+    }
     let player = account.profile_id().ok_or_else(|| ApiError::local("unauthorized"))?;
     let deleted = INSTANCES.change(&app, |players| {
         let own = players.entry(player).or_default();
@@ -156,8 +166,14 @@ pub fn delete_instance(app: AppHandle, account: State<'_, Account>, id: Uuid) ->
         own.len() < count
     });
     let is_deleted = deleted.map_err(|_| ApiError::local("not-saved"))?;
-    if let Some(covers) = SavedImages::of(&app, COVERS_DIR).filter(|_| is_deleted) {
+    if !is_deleted {
+        return Ok(());
+    }
+    if let Some(covers) = SavedImages::of(&app, COVERS_DIR) {
         covers.remove(id);
+    }
+    if let Some(folders) = Folders::of(&app) {
+        let _ = fs::remove_dir_all(folders.instance(id));
     }
     Ok(())
 }

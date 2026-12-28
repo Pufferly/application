@@ -2,6 +2,7 @@ mod application;
 mod backend;
 mod catalog;
 mod commands;
+mod game;
 mod instances;
 mod microsoft;
 mod minecraft;
@@ -13,6 +14,7 @@ use application::ui::{bootstrap_window, holiday_icon, platform, tray, windows};
 use backend::account::Account;
 use backend::live::Live;
 use backend::news_reads::NewsReads;
+use game::activities::Activities;
 use microsoft::sign_in::Microsoft;
 use tauri::Manager;
 use tauri::webview::PageLoadEvent;
@@ -31,6 +33,7 @@ pub fn run() {
         .manage(Account::default())
         .manage(Microsoft::default())
         .manage(NewsReads::default())
+        .manage(Activities::default())
         .invoke_handler(commands::handler::handler!())
         .setup(|app| {
             platform::text_rendering::use_grayscale_antialiasing();

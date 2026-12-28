@@ -5,6 +5,7 @@ import { useNavigate } from "react-router";
 import { ArrowRightCircleIcon, DeleteIcon } from "@/assets/icons/iconly/bulk";
 import { ROUTES } from "@/renderer/main_window/constants/routes.constant";
 import { useInstances } from "@/renderer/main_window/context/instances.context";
+import { useGameLaunch } from "@/renderer/main_window/hooks/game-launch.use";
 import { useInstanceDelete } from "@/renderer/main_window/hooks/instance-delete.use";
 import { useInstanceForm } from "@/renderer/main_window/hooks/instance-form.use";
 import { Instance } from "@/renderer/main_window/interfaces/instance.interface";
@@ -146,6 +147,7 @@ const Delete = ({ instance }: InstanceProps) => {
 	const { t } = useTranslation();
 	const navigate = useNavigate();
 	const { remove } = useInstances();
+	const { isIdle } = useGameLaunch(instance.id);
 	const deleting = useInstanceDelete(instance.id, () => {
 		void navigate(ROUTES.instances, { replace: true });
 		remove(instance.id);
@@ -160,6 +162,7 @@ const Delete = ({ instance }: InstanceProps) => {
 			<ButtonWidget
 				text={t("instance-configure.delete.heading")}
 				variant="danger"
+				disabledReason={isIdle ? undefined : t("instance-configure.delete.running")}
 				onPress={deleting.ask}
 			/>
 			<AnimatePresence>

@@ -1,15 +1,19 @@
 import { useTranslation } from "react-i18next";
 import { generatePath, useNavigate } from "react-router";
+import { DangerIcon } from "@/assets/icons/iconly/bold";
 import { ArrowRightCircleIcon, SettingIcon } from "@/assets/icons/iconly/bulk";
 import { LOADER_NAMES } from "@/renderer/main_window/constants/loader.constant";
 import { ROUTES } from "@/renderer/main_window/constants/routes.constant";
+import { useGameLaunch } from "@/renderer/main_window/hooks/game-launch.use";
 import { useInstanceCover } from "@/renderer/main_window/hooks/instance-cover.use";
+import { GameActivity } from "@/renderer/main_window/interfaces/game.interface";
 import { Instance as SavedInstance } from "@/renderer/main_window/interfaces/instance.interface";
 import styles from "@/renderer/main_window/routes/instance/instance.module.scss";
 import { InstanceIconWidget } from "@/renderer/main_window/widget/instance-icon/instance-icon.widget";
-import { ButtonWidget } from "@/shared/widget";
+import { ButtonWidget, LinearProgressWidget } from "@/shared/widget";
 
 const TITLE_ICON_SIZE = 56;
+const BYTES_PER_MB = 1024 * 1024;
 
 interface InstanceProps {
 	instance: SavedInstance;
@@ -64,30 +68,100 @@ const Title = ({ instance: { name, icon } }: InstanceProps) => (
 
 Title.displayName = "Instance.Title";
 
-const Actions = ({ instance: { id } }: InstanceProps) => {
-	const { t } = useTranslation();
-	const navigate = useNavigate();
+interface StatusProps {
+	activity: GameActivity;
+	onOpenLogs: () => void;
+}
+
+const Status = ({ activity, onOpenLogs }: StatusProps) => {
+	const { t, i18n } = useTranslation();
+	const megabytes = (bytes: number) => new Intl.NumberFormat(i18n.language).format(Math.round(bytes / BYTES_PER_MB));
+	const isFailed = activity.kind === "failed";
+	const label = isFailed ? t(`instance.failed.${activity.code}`) : t(`instance.${activity.kind}`);
+	const size = activity.kind === "downloading" && t("instance.downloaded", { done: megabytes(activity.done), total: megabytes(activity.total) });
 
 	return (
-		<div className={styles["instance__actions"]}>
-			<ButtonWidget
-				text={t("instance.play")}
-				variant="primary"
-				size="medium"
-				icon={ArrowRightCircleIcon}
-				disabledReason={t("instance.play-soon")}
-			/>
-			<ButtonWidget
-				text={t("instance.configure")}
-				variant="secondary"
-				size="medium"
-				icon={SettingIcon}
-				onPress={() => void navigate(generatePath(ROUTES.instanceConfigure, { id }))}
-			/>
+		<div
+			role={isFailed ? "alert" : "status"}
+			className={styles["instance__status"]}
+		>
+			<div className={styles["instance__status-row"]}>
+				{isFailed && <DangerIcon size={18} />}
+				<span className={styles["instance__status-text"]}>{label}</span>
+				{size && <span className={styles["instance__size"]}>{size}</span>}
+			</div>
+			{activity.kind === "downloading" && (
+				<LinearProgressWidget
+					value={activity.done}
+					max={activity.total}
+					label={label}
+					valueText={size || undefined}
+				/>
+			)}
+			{isFailed && activity.code === "crashed" && (
+				<button
+					type="button"
+					className={styles["instance__logs"]}
+					onClick={onOpenLogs}
+				>
+					{t("instance.open-logs")}
+				</button>
+			)}
+		</div>
+	);
+}
+
+Status.displayName = "Instance.Status";
+
+const Actions = ({ instance: { id, loader } }: InstanceProps) => {
+	const { t } = useTranslation();
+	const navigate = useNavigate();
+	const { activity, isIdle, play, stop, openLogs } = useGameLaunch(id);
+	const isOpen = activity?.kind === "running" || activity?.kind === "stopping";
+
+	return (
+		<div className={styles["instance__launch"]}>
+			<div className={styles["instance__actions"]}>
+				<div className={styles["instance__main-action"]}>
+					{isIdle ? (
+						<ButtonWidget
+							text={t("instance.play")}
+							variant="primary"
+							size="medium"
+							icon={ArrowRightCircleIcon}
+							isWide
+							disabledReason={loader === "vanilla" ? undefined : t("instance.loader-soon", { loader: LOADER_NAMES[loader] })}
+							onPress={play}
+						/>
+					) : (
+						<ButtonWidget
+							text={t(isOpen ? "instance.stop" : "instance.cancel")}
+							variant={isOpen ? "danger" : "secondary"}
+							size="medium"
+							isWide
+							isLoading={activity?.kind === "stopping"}
+							onPress={stop}
+						/>
+					)}
+				</div>
+				<ButtonWidget
+					text={t("instance.configure")}
+					variant="secondary"
+					size="medium"
+					icon={SettingIcon}
+					onPress={() => void navigate(generatePath(ROUTES.instanceConfigure, { id }))}
+				/>
+			</div>
+			{activity && (
+				<Status
+					activity={activity}
+					onOpenLogs={openLogs}
+				/>
+			)}
 		</div>
 	);
 }
 
 Actions.displayName = "Instance.Actions";
 
-export const Instance = { Backdrop, Tags, Title, Actions }
+export const Instance = { Backdrop, Tags, Title, Status, Actions }

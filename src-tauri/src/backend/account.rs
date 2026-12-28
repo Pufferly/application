@@ -54,6 +54,10 @@ impl Account {
         self.token.subscribe()
     }
 
+    pub fn profile(&self) -> Option<Profile> {
+        self.state().profile.clone()
+    }
+
     pub fn profile_id(&self) -> Option<String> {
         self.state().profile.as_ref().map(|profile| profile.id.clone())
     }

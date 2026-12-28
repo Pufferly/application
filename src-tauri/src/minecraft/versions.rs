@@ -22,6 +22,7 @@ pub struct Latest {
 pub struct Version {
     pub id: String,
     pub url: String,
+    pub sha1: String,
     #[serde(rename = "type")]
     kind: String
 }
@@ -62,7 +63,7 @@ mod tests {
 
     #[test]
     fn offers_only_releases() {
-        let version = |id: &str, kind: &str| json!({ "id": id, "type": kind, "url": "" });
+        let version = |id: &str, kind: &str| json!({ "id": id, "type": kind, "url": "", "sha1": "" });
         let versions = [version("25w14a", "snapshot"), version("1.21.5", "release"), version("b1.7.3", "old_beta"), version("1.21.4", "release")];
         let manifest: Manifest = serde_json::from_value(json!({ "latest": { "release": "1.21.5" }, "versions": versions })).unwrap();
         assert_eq!(manifest.releases(), ["1.21.5", "1.21.4"]);
