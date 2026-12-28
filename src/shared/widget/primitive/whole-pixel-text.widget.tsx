@@ -16,7 +16,7 @@ export const WholePixelText = ({ children }: WholePixelTextProps) => {
 		const measure = () => {
 			if (!isActive) return;
 			element.style.width = "";
-			const naturalWidth = element.getBoundingClientRect().width;
+			const naturalWidth = parseFloat(getComputedStyle(element).width);
 			if (naturalWidth > 0) element.style.width = `${Math.ceil(naturalWidth / 2) * 2}px`;
 		}
 		const observer = new ResizeObserver(() => {

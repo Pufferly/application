@@ -125,6 +125,7 @@ const Actions = ({ instance: { id, loader } }: InstanceProps) => {
 				<div className={styles["instance__main-action"]}>
 					{isIdle ? (
 						<ButtonWidget
+							key="play"
 							text={t("instance.play")}
 							variant="primary"
 							size="medium"
@@ -135,6 +136,7 @@ const Actions = ({ instance: { id, loader } }: InstanceProps) => {
 						/>
 					) : (
 						<ButtonWidget
+							key="stop"
 							text={t(isOpen ? "instance.stop" : "instance.cancel")}
 							variant="danger"
 							size="medium"
