@@ -443,6 +443,15 @@
 		}
 	},
 	"instance": {
+		"never-played": "Ещё не запускали",
+		"last-played": "Последний раз {{day}}, {{time}}",
+		"playing": "Играете сейчас",
+		"played": {
+			"moment": "Меньше минуты в игре",
+			"minutes": "{{minutes}} мин в игре",
+			"hours": "{{hours}} ч в игре",
+			"hours-and-minutes": "{{hours}} ч {{minutes}} мин в игре"
+		},
 		"play": "Играть",
 		"cancel": "Отменить",
 		"stop": "Остановить",

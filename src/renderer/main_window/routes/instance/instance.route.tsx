@@ -24,6 +24,7 @@ export const InstanceRoute = () => {
 				<Instance.Title instance={instance} />
 				<Instance.Actions instance={instance} />
 			</div>
+			<Instance.Stats instance={instance} />
 		</section>
 	) : (
 		<Navigate

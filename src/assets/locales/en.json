@@ -443,6 +443,15 @@
 		}
 	},
 	"instance": {
+		"never-played": "Never played",
+		"last-played": "Last played {{day}}, {{time}}",
+		"playing": "Playing now",
+		"played": {
+			"moment": "Less than a minute played",
+			"minutes": "{{minutes}} min played",
+			"hours": "{{hours}} h played",
+			"hours-and-minutes": "{{hours}} h {{minutes}} min played"
+		},
 		"play": "Play",
 		"cancel": "Cancel",
 		"stop": "Stop",

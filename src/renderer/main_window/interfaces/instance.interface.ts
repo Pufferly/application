@@ -15,6 +15,8 @@ export interface Instance extends NewInstance {
 	id: string;
 	hasCover: boolean;
 	createdAt: number;
+	lastPlayedAt: number | null;
+	playedSeconds: number;
 }
 
 export interface LoaderVersions {

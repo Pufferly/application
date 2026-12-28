@@ -4,16 +4,22 @@ import { DangerIcon } from "@/assets/icons/iconly/bold";
 import { ArrowRightCircleIcon, SettingIcon } from "@/assets/icons/iconly/bulk";
 import { LOADER_NAMES } from "@/renderer/main_window/constants/loader.constant";
 import { ROUTES } from "@/renderer/main_window/constants/routes.constant";
+import { useGameActivity } from "@/renderer/main_window/context/game.context";
 import { useGameLaunch } from "@/renderer/main_window/hooks/game-launch.use";
 import { useInstanceCover } from "@/renderer/main_window/hooks/instance-cover.use";
 import { GameActivity } from "@/renderer/main_window/interfaces/game.interface";
 import { Instance as SavedInstance } from "@/renderer/main_window/interfaces/instance.interface";
 import styles from "@/renderer/main_window/routes/instance/instance.module.scss";
+import { dayOf, timeOf } from "@/renderer/main_window/utils/calendar.util";
+import { playTimeOf } from "@/renderer/main_window/utils/play-time.util";
 import { InstanceIconWidget } from "@/renderer/main_window/widget/instance-icon/instance-icon.widget";
+import { Locale } from "@/shared/interfaces/localization.interface";
 import { ButtonWidget, LinearProgressWidget } from "@/shared/widget";
 
 const TITLE_ICON_SIZE = 56;
 const BYTES_PER_MB = 1024 * 1024;
+
+const isGameOpen = (activity: GameActivity | null): boolean => activity?.kind === "running" || activity?.kind === "stopping";
 
 interface InstanceProps {
 	instance: SavedInstance;
@@ -68,6 +74,25 @@ const Title = ({ instance: { name, icon } }: InstanceProps) => (
 
 Title.displayName = "Instance.Title";
 
+const Stats = ({ instance: { id, lastPlayedAt, playedSeconds } }: InstanceProps) => {
+	const { t, i18n } = useTranslation();
+	const isPlaying = isGameOpen(useGameActivity(id));
+	const locale = i18n.language as Locale;
+	const playedAt = lastPlayedAt ? new Date(lastPlayedAt) : null;
+	const { kind, ...time } = playTimeOf(playedSeconds);
+	const lastPlayed = playedAt && t("instance.last-played", { day: dayOf(playedAt, new Date(), locale), time: timeOf(playedAt, locale) });
+	const latest = isPlaying ? t("instance.playing") : lastPlayed;
+
+	return (
+		<div className={styles["instance__stats"]}>
+			{latest && <span className={styles["instance__played"]}>{t(`instance.played.${kind}`, time)}</span>}
+			<span>{latest ?? t("instance.never-played")}</span>
+		</div>
+	);
+}
+
+Stats.displayName = "Instance.Stats";
+
 interface StatusProps {
 	activity: GameActivity;
 	loader: string;
@@ -118,7 +143,7 @@ const Actions = ({ instance: { id, loader } }: InstanceProps) => {
 	const { t } = useTranslation();
 	const navigate = useNavigate();
 	const { activity, isIdle, play, stop, openLogs } = useGameLaunch(id);
-	const isOpen = activity?.kind === "running" || activity?.kind === "stopping";
+	const isOpen = isGameOpen(activity);
 
 	return (
 		<div className={styles["instance__launch"]}>
@@ -169,4 +194,4 @@ const Actions = ({ instance: { id, loader } }: InstanceProps) => {
 
 Actions.displayName = "Instance.Actions";
 
-export const Instance = { Backdrop, Tags, Title, Status, Actions }
+export const Instance = { Backdrop, Tags, Title, Stats, Status, Actions }

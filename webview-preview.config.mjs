@@ -52,7 +52,7 @@ const INSTANCES = [
 	["Ванилла", "diamond_sword", "vanilla", "26.4.1"],
 	["Тестовый мир для модов и ресурспаков", "tnt", "neoforge", "1.21.1"],
 	["Ферма", "oak_sapling", "quilt", "1.21.1"]
-].map(([name, icon, loader, minecraftVersion], index) => ({ id: String(index), name, icon, loader, minecraftVersion, createdAt: 10 - index }));
+].map(([name, icon, loader, minecraftVersion], index) => ({ id: String(index), name, icon, loader, minecraftVersion, createdAt: 10 - index, lastPlayedAt: index === 2 ? null : Date.now() - index * 30 * 3_600_000 - 600_000, playedSeconds: [45_000, 1500, 0, 20, 7200][index] }));
 
 const holidayOf = (theme, decor = null, elements = []) => ({ from: "01-01", to: "12-31", theme, color: null, decor, effect: null, elements });
 const showHoliday = (mark, holidays) => [
@@ -100,7 +100,7 @@ export default {
 			get_instances: () => window.__previewInstances ?? INSTANCES,
 			create_instance: ({ instance, cover }) => {
 				window.__previewCover = cover;
-				return { ...instance, id: "new", hasCover: cover !== null, createdAt: 100 }
+				return { ...instance, id: "new", hasCover: cover !== null, createdAt: 100, lastPlayedAt: null, playedSeconds: 0 }
 			},
 			update_instance: ({ id, instance, cover }) => {
 				window.__previewCover = cover;

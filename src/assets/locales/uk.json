@@ -443,6 +443,15 @@
 		}
 	},
 	"instance": {
+		"never-played": "Ще не запускали",
+		"last-played": "Останній раз {{day}}, {{time}}",
+		"playing": "Граєте зараз",
+		"played": {
+			"moment": "Менше хвилини у грі",
+			"minutes": "{{minutes}} хв у грі",
+			"hours": "{{hours}} год у грі",
+			"hours-and-minutes": "{{hours}} год {{minutes}} хв у грі"
+		},
 		"play": "Грати",
 		"cancel": "Скасувати",
 		"stop": "Зупинити",

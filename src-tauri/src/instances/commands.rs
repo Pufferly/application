@@ -14,12 +14,21 @@ use uuid::Uuid;
 
 const INSTANCES: Saved<HashMap<String, Vec<Instance>>> = Saved::file("instances.json");
 
-fn now() -> u64 {
+pub fn now() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |time| time.as_millis() as u64)
 }
 
 pub fn find(app: &AppHandle, player: &str, id: Uuid) -> Option<Instance> {
     INSTANCES.read(app)?.remove(player)?.into_iter().find(|instance| instance.id == id)
+}
+
+pub fn change(app: &AppHandle, player: &str, id: Uuid, change: impl FnOnce(&mut Instance)) -> Option<Instance> {
+    let changed = INSTANCES.change(app, |players| {
+        let instance = players.get_mut(player)?.iter_mut().find(|instance| instance.id == id)?;
+        change(instance);
+        Some(instance.clone())
+    });
+    changed.ok().flatten()
 }
 
 #[tauri::command(async)]

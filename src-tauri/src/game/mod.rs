@@ -3,6 +3,7 @@ mod failure;
 pub mod folders;
 mod install;
 mod launch;
+mod playtime;
 
 use crate::application::discord;
 use crate::application::storage::launcher::settings::{AfterLaunch, SETTINGS, most_ram_mb};
@@ -18,6 +19,7 @@ use folders::Folders;
 use install::install;
 use launch::player::Player;
 use launch::{arguments_of, process};
+use playtime::Playtime;
 use std::collections::HashMap;
 use std::fs;
 use tauri::async_runtime;
@@ -61,8 +63,16 @@ async fn play(app: &AppHandle, folders: &Folders, instance: &Instance, profile: 
     activities::change(app, id, Activity::Launching);
     let settings = SETTINGS.read(app).unwrap_or_default().checked(most_ram_mb());
     let arguments = arguments_of(folders, instance, &installed, &player, &settings);
-    let step_aside = || windows::step_aside(app, settings.after_launch == AfterLaunch::Close);
-    let result = process::run(app, id, &installed.java, &arguments, &game_dir, stop, step_aside).await;
+    let playtime = Playtime::of(app, &profile.id, id);
+    let on_open = || {
+        windows::step_aside(app, settings.after_launch == AfterLaunch::Close);
+        playtime.open();
+    };
+    let result = tokio::select! {
+        result = process::run(app, id, &installed.java, &arguments, &game_dir, stop, on_open) => result,
+        never = playtime.count() => match never {}
+    };
+    playtime.finish();
     if let Some(token) = &player.token {
         process::hide_in_logs(&game_dir, token);
     }
