@@ -4,7 +4,7 @@ import santaHat from "@/assets/media/santa-hat.webp";
 import santaSack from "@/assets/media/santa-sack.webp";
 import { useHoliday } from "@/renderer/main_window/context/holiday.context";
 import { useHolidayPicture } from "@/renderer/main_window/hooks/holiday-picture.use";
-import { holidayLook, holidaySnow } from "@/renderer/main_window/utils/holiday-look.util";
+import { holidayLook, holidayEffect } from "@/renderer/main_window/utils/holiday-look.util";
 import { HolidayEffectWidget } from "@/renderer/main_window/widget/holiday-effect/holiday-effect.widget";
 import styles from "@/renderer/main_window/widget/start-card/start-card.module.scss";
 import { HolidayOutfit } from "@/shared/interfaces/holiday.interface";
@@ -69,20 +69,20 @@ const Floes = () => (
 
 Floes.displayName = "StartCard.Floes";
 
-const Snow = () => {
-	const { isPlain, effect } = holidaySnow(useHoliday(), "app-card");
+const Effect = () => {
+	const { isPlain, effect } = holidayEffect(useHoliday(), "app-card");
 
 	return (isPlain || effect) && (
 		<div
-			className={styles["start-card__snow"]}
+			className={styles["start-card__effect"]}
 			aria-hidden
 		>
-			{effect ? <HolidayEffectWidget effect={effect} /> : <div className={styles["start-card__flakes"]} />}
+			{effect ? <HolidayEffectWidget effect={effect} /> : <div className={styles["start-card__particles"]} />}
 		</div>
 	);
 }
 
-Snow.displayName = "StartCard.Snow";
+Effect.displayName = "StartCard.Effect";
 
 const OUTFIT_PICTURES = { hat: santaHat, bow: santaSack }
 const LAYERS: HolidayOutfit[] = ["bow", "hat"];
@@ -176,4 +176,4 @@ const Boat = ({ picture }: { picture: string | null }) => (
 
 Boat.displayName = "StartCard.Boat";
 
-export const StartCard = { Glints, Floes, Snow, Boat }
+export const StartCard = { Glints, Floes, Effect, Boat }

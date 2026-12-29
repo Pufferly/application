@@ -1,7 +1,7 @@
 import clsx from "clsx";
 import { useLayoutEffect, useRef, useState } from "react";
-import { shadeOffset, snowPath } from "@/renderer/main_window/utils/snow-cap.util";
-import styles from "@/renderer/main_window/widget/snow-edge/snow-edge.module.scss";
+import { shadeOffset, capPath } from "@/renderer/main_window/utils/holiday-cap.util";
+import styles from "@/renderer/main_window/widget/holiday-edge/holiday-edge.module.scss";
 import { CapShape } from "@/shared/interfaces/holiday.interface";
 import { darken } from "@/shared/utils/color.util";
 
@@ -9,17 +9,17 @@ const SHADE = "#BFE3FB";
 const WHITE = "#FFFFFF";
 const SHADE_PART = 0.25;
 
-interface SnowEdgeWidgetProps {
+interface HolidayEdgeWidgetProps {
 	color: string;
 	shape?: CapShape;
 	isSmall?: boolean;
 }
 
-export const SnowEdgeWidget = ({ color, shape = "wave", isSmall = false }: SnowEdgeWidgetProps) => {
+export const HolidayEdgeWidget = ({ color, shape = "wave", isSmall = false }: HolidayEdgeWidgetProps) => {
 	const edgeRef = useRef<SVGSVGElement>(null);
 	const [width, setWidth] = useState(0);
 	const size = isSmall ? "small" : "large";
-	const path = width ? snowPath(width, size, shape) : undefined;
+	const path = width ? capPath(width, size, shape) : undefined;
 
 	useLayoutEffect(() => {
 		const edge = edgeRef.current;
@@ -35,9 +35,9 @@ export const SnowEdgeWidget = ({ color, shape = "wave", isSmall = false }: SnowE
 		<svg
 			ref={edgeRef}
 			className={clsx(
-				styles["snow-edge"],
+				styles["holiday-edge"],
 				{
-					[styles["snow-edge--small"]]: isSmall
+					[styles["holiday-edge--small"]]: isSmall
 				}
 			)}
 			aria-hidden
@@ -55,4 +55,4 @@ export const SnowEdgeWidget = ({ color, shape = "wave", isSmall = false }: SnowE
 	);
 }
 
-SnowEdgeWidget.displayName = "SnowEdgeWidget";
+HolidayEdgeWidget.displayName = "HolidayEdgeWidget";

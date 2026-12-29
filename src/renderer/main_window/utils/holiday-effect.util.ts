@@ -1,7 +1,7 @@
 import { HolidayEffect } from "@/shared/interfaces/holiday.interface";
 
-const FLAKE_COLOR = "#FFFFFF";
-const FLAKE_PART = 0.75;
+const PARTICLE_COLOR = "#FFFFFF";
+const PARTICLE_PART = 0.75;
 const LONGEST_FRAME = 0.1;
 const CALM_TIME = 3;
 const ALONG_STEP = 0.7548776662;
@@ -37,8 +37,8 @@ const spriteOf = ({ size }: HolidayEffect, picture: HTMLImageElement | null, rat
 		context.imageSmoothingQuality = "high";
 		context.drawImage(picture, (side - width) / 2, (side - height) / 2, width, height);
 	} else {
-		context.fillStyle = FLAKE_COLOR;
-		context.arc(side / 2, side / 2, side * FLAKE_PART / 2, 0, 2 * Math.PI);
+		context.fillStyle = PARTICLE_COLOR;
+		context.arc(side / 2, side / 2, side * PARTICLE_PART / 2, 0, 2 * Math.PI);
 		context.fill();
 	}
 	return sprite;

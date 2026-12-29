@@ -11,10 +11,10 @@ import { useHoliday } from "@/renderer/main_window/context/holiday.context";
 import { useInstanceCover } from "@/renderer/main_window/hooks/instance-cover.use";
 import { Instance } from "@/renderer/main_window/interfaces/instance.interface";
 import styles from "@/renderer/main_window/layout/route/home-route/home-sidebar.module.scss";
-import { holidaySnow } from "@/renderer/main_window/utils/holiday-look.util";
+import { holidayEffect } from "@/renderer/main_window/utils/holiday-look.util";
 import { HolidayEffectWidget } from "@/renderer/main_window/widget/holiday-effect/holiday-effect.widget";
 import { InstanceIconWidget } from "@/renderer/main_window/widget/instance-icon/instance-icon.widget";
-import { SnowfallWidget } from "@/renderer/main_window/widget/snowfall/snowfall.widget";
+import { HolidayParticlesWidget } from "@/renderer/main_window/widget/holiday-particles/holiday-particles.widget";
 import { TooltipWidget } from "@/shared/widget";
 
 const LARGEST_COUNT = 99;
@@ -114,20 +114,20 @@ const Group = ({ label, children }: GroupProps) => (
 
 Group.displayName = "HomeSidebar.Group";
 
-const Snow = () => {
-	const { isPlain, effect } = holidaySnow(useHoliday(), "app-menu");
+const Effect = () => {
+	const { isPlain, effect } = holidayEffect(useHoliday(), "app-menu");
 
 	return (isPlain || effect) && (
 		<div
-			className={styles["home-sidebar__snow"]}
+			className={styles["home-sidebar__effect"]}
 			aria-hidden
 		>
-			{effect ? <HolidayEffectWidget effect={effect} /> : <SnowfallWidget />}
+			{effect ? <HolidayEffectWidget effect={effect} /> : <HolidayParticlesWidget />}
 		</div>
 	);
 }
 
-Snow.displayName = "HomeSidebar.Snow";
+Effect.displayName = "HomeSidebar.Effect";
 
 const InstanceHeader = ({ instance }: { instance: Instance }) => {
 	const { name, icon, loader, loaderVersion, minecraftVersion } = instance;
@@ -185,4 +185,4 @@ const Configure = ({ instance }: { instance: Instance }) => {
 
 Configure.displayName = "HomeSidebar.Configure";
 
-export const HomeSidebar = { Count, Item, Group, Snow, InstanceHeader, Configure }
+export const HomeSidebar = { Count, Item, Group, Effect, InstanceHeader, Configure }

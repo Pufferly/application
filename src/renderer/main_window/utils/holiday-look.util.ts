@@ -10,12 +10,12 @@ interface HolidayCap {
 	image: string | null;
 }
 
-interface HolidaySnow {
+interface ShownEffect {
 	isPlain: boolean;
 	effect: HolidayEffect | null;
 }
 
-const SNOW_COLOR = "#FFFFFF";
+const WINTER_COLOR = "#FFFFFF";
 const USUAL_CAPS: CapShapes = { window: "fringe", account: "fringe", news: "wave", player: "none", packs: "none", contacts: "none", support: "fringe" }
 const USUAL_SPOTS: Record<HolidayOutfit, OutfitSpot> = {
 	hat: { size: 48, x: 42, y: 21, turn: 0 },
@@ -23,8 +23,8 @@ const USUAL_SPOTS: Record<HolidayOutfit, OutfitSpot> = {
 }
 const OUTFITS: HolidayOutfit[] = ["hat", "bow"];
 const NO_OUTFITS: HolidayOutfit[] = [];
-const USUAL_SNOW: HolidayEffect = { kind: "snow", count: 44, size: 6, speed: 22, sway: 20, spin: 0, way: "down", places: ["app-card", "app-menu"] }
-const NO_SNOW: HolidaySnow = { isPlain: false, effect: null }
+const USUAL_EFFECT: HolidayEffect = { kind: "snow", count: 44, size: 6, speed: 22, sway: 20, spin: 0, way: "down", places: ["app-card", "app-menu"] }
+const NO_EFFECT: ShownEffect = { isPlain: false, effect: null }
 const NO_LOOK = {
 	isWinter: false,
 	hasFloes: false,
@@ -41,19 +41,19 @@ const seaColors = ({ decor }: Holiday): CSSProperties | undefined => decor ? {
 	"--base-color-bubble-shine": lighten(decor.water, 0.7)
 } as CSSProperties : undefined;
 
-export const holidaySnow = (holiday: Holiday | null, place: EffectPlace): HolidaySnow => {
-	if (!holiday) return NO_SNOW;
+export const holidayEffect = (holiday: Holiday | null, place: EffectPlace): ShownEffect => {
+	if (!holiday) return NO_EFFECT;
 	const { theme, effect, elements } = holiday;
 	if (effect) return { isPlain: false, effect: effect.kind === "snow" && effect.places.includes(place) ? effect : null }
-	if (theme !== "winter") return NO_SNOW;
+	if (theme !== "winter") return NO_EFFECT;
 	const hasPicture = elements.some(element => element.place === "effect");
-	return { isPlain: !hasPicture, effect: hasPicture ? USUAL_SNOW : null }
+	return { isPlain: !hasPicture, effect: hasPicture ? USUAL_EFFECT : null }
 }
 
 export const holidayCap = (holiday: Holiday | null, place: CapPlace): HolidayCap | null => {
 	if (!holiday) return null;
 	const { theme, decor } = holiday;
-	const usualColor = theme === "winter" ? SNOW_COLOR : null;
+	const usualColor = theme === "winter" ? WINTER_COLOR : null;
 	const color = decor ? decor.cap : usualColor;
 	const shape = { ...USUAL_CAPS, ...decor?.capShapes }[place];
 	if (!color || shape === "none") return null;
@@ -69,7 +69,7 @@ export const holidayLook = (holiday: Holiday | null) => {
 	return {
 		isWinter,
 		hasFloes: decor ? decor.surface === "ice" : isWinter,
-		edgeColor: decor ? decor.edge ?? null : isWinter ? SNOW_COLOR : null,
+		edgeColor: decor ? decor.edge ?? null : isWinter ? WINTER_COLOR : null,
 		outfits: decor?.outfits ?? OUTFITS.filter(outfit => isWinter || holidayImage(holiday, outfit)),
 		spots: { hat: decor?.hatSpot ?? USUAL_SPOTS.hat, bow: decor?.bowSpot ?? USUAL_SPOTS.bow },
 		colors: seaColors(holiday)

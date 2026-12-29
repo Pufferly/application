@@ -55,7 +55,7 @@ export const HomeSidebarLayout = ({ profile, skin }: PlayerProps) => {
 
 	return (
 		<aside className={styles["home-sidebar"]}>
-			<HomeSidebar.Snow />
+			<HomeSidebar.Effect />
 			<AnimatePresence
 				mode="wait"
 				initial={false}

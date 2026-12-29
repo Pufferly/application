@@ -7,7 +7,7 @@ import { useHoliday } from "@/renderer/main_window/context/holiday.context";
 import { useHolidayPicture } from "@/renderer/main_window/hooks/holiday-picture.use";
 import { InstancesRouteState } from "@/renderer/main_window/interfaces/instance.interface";
 import { holidayLook } from "@/renderer/main_window/utils/holiday-look.util";
-import { SnowEdgeWidget } from "@/renderer/main_window/widget/snow-edge/snow-edge.widget";
+import { HolidayEdgeWidget } from "@/renderer/main_window/widget/holiday-edge/holiday-edge.widget";
 import { StartCard } from "@/renderer/main_window/widget/start-card/start-card.parts";
 import styles from "@/renderer/main_window/widget/start-card/start-card.module.scss";
 import { WholePixelText } from "@/shared/widget";
@@ -38,9 +38,9 @@ export const StartCardWidget = () => {
 			<div className={styles["start-card__surface"]}>
 				{hasFloes ? <StartCard.Floes /> : <StartCard.Glints />}
 				<StartCard.Boat picture={picture} />
-				<StartCard.Snow />
+				<StartCard.Effect />
 			</div>
-			{edgeColor && <SnowEdgeWidget color={edgeColor} />}
+			{edgeColor && <HolidayEdgeWidget color={edgeColor} />}
 			<div className={styles["start-card__content"]}>
 				<p className={styles["start-card__caption"]}>{t("home.start.caption")}</p>
 				<h2 className={styles["start-card__title"]}>{t("home.start.title")}</h2>

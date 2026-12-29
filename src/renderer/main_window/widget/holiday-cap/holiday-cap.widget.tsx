@@ -1,7 +1,7 @@
 import { useHoliday } from "@/renderer/main_window/context/holiday.context";
 import { holidayCap } from "@/renderer/main_window/utils/holiday-look.util";
 import styles from "@/renderer/main_window/widget/holiday-cap/holiday-cap.module.scss";
-import { SnowEdgeWidget } from "@/renderer/main_window/widget/snow-edge/snow-edge.widget";
+import { HolidayEdgeWidget } from "@/renderer/main_window/widget/holiday-edge/holiday-edge.widget";
 import { CapPlace } from "@/shared/interfaces/holiday.interface";
 
 export const HolidayCapWidget = ({ place }: { place: CapPlace }) => {
@@ -17,7 +17,7 @@ export const HolidayCapWidget = ({ place }: { place: CapPlace }) => {
 		);
 	}
 	return cap?.shape && (
-		<SnowEdgeWidget
+		<HolidayEdgeWidget
 			color={cap.color}
 			shape={cap.shape}
 			isSmall

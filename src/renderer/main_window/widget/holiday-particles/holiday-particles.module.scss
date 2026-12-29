@@ -1,18 +1,18 @@
 @use "sass:list";
 @use "sass:math";
 
-$flakes: 14;
+$particles: 14;
 $places: 44;
 $sizes: 4px, 6px, 3px, 4px, 8px, 3px, 5px;
 
-@mixin flakes {
-	@for $number from 1 through $flakes {
+@mixin particles {
+	@for $number from 1 through $particles {
 		$index: $number * 3;
 		$size: list.nth($sizes, $index % list.length($sizes) + 1);
 		$seconds: 7 + $index * 5 % 8;
 
 		&:nth-child(#{$number}) {
-			--snowfall-drift: #{$index * 17 % 51 - 25}px;
+			--holiday-particles-drift: #{$index * 17 % 51 - 25}px;
 
 			left: round(down, #{math.percentage(math.div($index - 1 + math.div($index * 7 % 10, 10), $places))}, 1px);
 			width: $size;
@@ -28,22 +28,22 @@ $sizes: 4px, 6px, 3px, 4px, 8px, 3px, 5px;
 	}
 }
 
-.snowfall {
+.holiday-particles {
 	height: 100%;
 
-	&__flake {
+	&__item {
 		position: absolute;
 		top: -10px;
 		border-radius: var(--border-radius-round);
 		background-color: var(--base-color-text-primary);
-		animation: snowfall-flake linear infinite;
+		animation: holiday-particles-fall linear infinite;
 
-		@include flakes;
+		@include particles;
 	}
 }
 
-@keyframes snowfall-flake {
+@keyframes holiday-particles-fall {
 	to {
-		transform: translate(var(--snowfall-drift), 220px);
+		transform: translate(var(--holiday-particles-drift), 220px);
 	}
 }

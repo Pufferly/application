@@ -202,7 +202,7 @@ $narrow: 1000px;
 		fill: var(--base-color-floe-side);
 	}
 
-	&__snow {
+	&__effect {
 		position: absolute;
 		inset: 0;
 		mask: linear-gradient(90deg, transparent 42%, black 60%);
@@ -213,11 +213,11 @@ $narrow: 1000px;
 		}
 	}
 
-	&__flakes {
+	&__particles {
 		position: absolute;
 		inset: -400px 0 0;
 		background: url("@/assets/media/snowfall.svg");
-		animation: start-card-snow 16s linear infinite;
+		animation: start-card-effect 16s linear infinite;
 	}
 
 	&__boat {
@@ -317,7 +317,7 @@ $narrow: 1000px;
 	}
 }
 
-@keyframes start-card-snow {
+@keyframes start-card-effect {
 	to {
 		transform: translateY(400px);
 	}

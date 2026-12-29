@@ -14,7 +14,7 @@ const SIZES = {
 	large: { corner: 18, part: 1, hillStep: 180, dropStep: 170, fringe: 1, icicleStep: 26, icicleBase: 24, icicleLength: 16, shade: 4 }
 }
 
-export type SnowSize = keyof typeof SIZES;
+export type CapScale = keyof typeof SIZES;
 
 interface Point {
 	x: number;
@@ -47,7 +47,7 @@ const dropsOf = (start: number, length: number, step: number, drops: number[], r
 
 const scaled = (heights: number[], part: number): number[] => heights.map(height => height * part);
 
-const fringePath = (width: number, size: SnowSize): string => {
+const fringePath = (width: number, size: CapScale): string => {
 	const part = SIZES[size].fringe;
 	const at = (value: number) => short(value * part);
 	const [top, low, right] = [17, 32, 20].map(at);
@@ -61,7 +61,7 @@ const fringePath = (width: number, size: SnowSize): string => {
 	].join("");
 }
 
-const iciclesOf = (start: number, length: number, size: SnowSize): string => {
+const iciclesOf = (start: number, length: number, size: CapScale): string => {
 	const { icicleStep, icicleBase, icicleLength } = SIZES[size];
 	const count = Math.max(1, Math.round(length / icicleStep));
 	const step = length / count;
@@ -73,7 +73,7 @@ const iciclesOf = (start: number, length: number, size: SnowSize): string => {
 	}).join("");
 }
 
-export const snowPath = (width: number, size: SnowSize, shape: CapShape): string => {
+export const capPath = (width: number, size: CapScale, shape: CapShape): string => {
 	if (shape === "fringe") return fringePath(width, size);
 	const { corner, part, hillStep, dropStep, icicleBase } = SIZES[size];
 	const isWave = shape === "wave";
@@ -94,4 +94,4 @@ export const snowPath = (width: number, size: SnowSize, shape: CapShape): string
 	].join("");
 }
 
-export const shadeOffset = (size: SnowSize): number => SIZES[size].shade;
+export const shadeOffset = (size: CapScale): number => SIZES[size].shade;
