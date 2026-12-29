@@ -1,21 +1,16 @@
-use crate::application::storage::saved::Saved;
+use super::popular::Pack;
+use super::search::{CatalogPack, CatalogPage, PAGE_SIZE, Search, Sort};
+use super::{Source, is_image_on, is_slug, loaders_of, newest};
 use crate::backend::CLIENT;
 use crate::backend::api::ApiError;
-use crate::minecraft::versions::is_version;
 use reqwest::Url;
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
 use serde_json::json;
-use tauri::AppHandle;
 
 const SEARCH_URL: &str = "https://api.modrinth.com/v2/search";
 pub const PACK_URL: &str = "https://modrinth.com/modpack/";
 const IMAGE_HOST: &str = "cdn.modrinth.com";
 const POPULAR_COUNT: &str = "12";
-const POPULAR_PACKS: Saved<Vec<Pack>> = Saved::file("popular-packs.json");
-const PAGE_SIZE: usize = 20;
-const LONGEST_TEXT: usize = 100;
-const LAST_PAGE: usize = 500;
-pub const LOADERS: [(&str, &str); 4] = [("fabric", "Fabric"), ("forge", "Forge"), ("neoforge", "NeoForge"), ("quilt", "Quilt")];
 
 #[derive(Deserialize)]
 struct SearchPage {
@@ -44,88 +39,17 @@ struct Hit {
     versions: Vec<String>
 }
 
-#[derive(Debug, PartialEq, Deserialize, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct Pack {
-    slug: String,
-    url: String,
-    title: String,
-    description: String,
-    image: Option<String>,
-    is_icon: bool,
-    loader: Option<String>,
-    minecraft_version: Option<String>
-}
-
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct PopularPacks {
-    packs: Vec<Pack>,
-    is_fresh: bool
-}
-
-#[derive(Clone, Copy, Deserialize)]
-#[serde(rename_all = "kebab-case")]
-pub enum Sort {
-    Popular,
-    Updated,
-    Newest
-}
-
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct Search {
-    text: String,
-    minecraft_version: Option<String>,
-    loader: Option<String>,
-    sort: Sort,
-    page: usize
-}
-
-#[derive(Debug, PartialEq, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct CatalogPack {
-    slug: String,
-    url: String,
-    title: String,
-    author: String,
-    description: String,
-    icon: Option<String>,
-    downloads: u64,
-    updated_at: String,
-    loaders: Vec<&'static str>,
-    minecraft_version: Option<String>
-}
-
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct CatalogPage {
-    packs: Vec<CatalogPack>,
-    has_more: bool
-}
-
 pub fn is_image(url: &str) -> bool {
-    Url::parse(url).is_ok_and(|url| url.scheme() == "https" && url.host_str() == Some(IMAGE_HOST))
-}
-
-pub fn is_slug(slug: &str) -> bool {
-    !slug.is_empty() && slug.bytes().all(|byte| byte.is_ascii_alphanumeric() || b"-_.!+()'".contains(&byte))
-}
-
-fn release_of(version: &str) -> Option<Vec<u32>> {
-    version.split(".").map(|part| part.parse().ok()).collect()
-}
-
-pub fn newest(versions: Vec<String>) -> Option<String> {
-    versions.into_iter().filter_map(|version| Some((release_of(&version)?, version))).max().map(|(_, version)| version)
+    is_image_on(IMAGE_HOST, url)
 }
 
 impl Hit {
     fn into_pack(self) -> Option<Pack> {
         let picture = self.featured_gallery.into_iter().chain(self.gallery).find(|url| is_image(url));
         let is_icon = picture.is_none();
-        let loader = LOADERS.iter().find(|(id, _)| self.categories.iter().any(|category| category == id));
+        let loader = loaders_of(&self.categories).next();
         is_slug(&self.slug).then(|| Pack {
+            source: Source::Modrinth,
             url: format!("{PACK_URL}{}", self.slug),
             slug: self.slug,
             title: self.title,
@@ -138,9 +62,9 @@ impl Hit {
     }
 
     fn into_catalog(self, wanted: Option<&str>) -> Option<CatalogPack> {
-        let has = |id: &str| self.categories.iter().any(|category| category == id);
-        let loaders = LOADERS.iter().map(|(id, _)| *id).filter(|id| has(id)).collect();
+        let loaders = loaders_of(&self.categories).map(|(id, _)| id).collect();
         is_slug(&self.slug).then(|| CatalogPack {
+            source: Source::Modrinth,
             url: format!("{PACK_URL}{}", self.slug),
             slug: self.slug,
             title: self.title,
@@ -156,13 +80,6 @@ impl Hit {
 }
 
 impl Search {
-    fn is_right(&self) -> bool {
-        self.text.chars().count() <= LONGEST_TEXT
-            && self.page < LAST_PAGE
-            && self.minecraft_version.as_deref().is_none_or(is_version)
-            && self.loader.as_deref().is_none_or(|loader| LOADERS.iter().any(|(id, _)| *id == loader))
-    }
-
     fn index(&self) -> &'static str {
         match self.sort {
             Sort::Popular if self.text.trim().is_empty() => "downloads",
@@ -201,27 +118,13 @@ pub async fn author_of(project_id: &str) -> Option<String> {
     ask(url).await.ok()?.hits.into_iter().next().map(|hit| hit.author)
 }
 
-async fn load() -> reqwest::Result<Vec<Pack>> {
+pub async fn popular() -> reqwest::Result<Vec<Pack>> {
     let query = [("facets", r#"[["project_type:modpack"]]"#), ("index", "follows"), ("limit", POPULAR_COUNT)];
     let url = Url::parse_with_params(SEARCH_URL, query).expect("the search address is right");
     Ok(ask(url).await?.hits.into_iter().filter_map(Hit::into_pack).collect())
 }
 
-#[tauri::command]
-pub async fn get_popular_packs(app: AppHandle) -> Result<PopularPacks, ApiError> {
-    if let Ok(packs) = load().await {
-        POPULAR_PACKS.save(&app, &packs);
-        return Ok(PopularPacks { packs, is_fresh: true });
-    }
-    let packs = POPULAR_PACKS.read(&app).ok_or_else(|| ApiError::local("modrinth-unavailable"))?;
-    Ok(PopularPacks { packs, is_fresh: false })
-}
-
-#[tauri::command]
-pub async fn search_packs(search: Search) -> Result<CatalogPage, ApiError> {
-    if !search.is_right() {
-        return Err(ApiError::local("invalid-input"));
-    }
+pub async fn search(search: &Search) -> Result<CatalogPage, ApiError> {
     let found = ask(search.url()).await.map_err(|_| ApiError::local("modrinth-unavailable"))?;
     let wanted = search.minecraft_version.as_deref();
     Ok(CatalogPage {
@@ -257,22 +160,11 @@ mod tests {
     }
 
     #[test]
-    fn finds_the_newest_release_by_number() {
-        let versions = |names: &[&str]| names.iter().map(|name| name.to_string()).collect();
-        assert_eq!(newest(versions(&["1.21.11", "1.21.2", "1.21.9", "25w02a"])).as_deref(), Some("1.21.11"));
-        assert_eq!(newest(versions(&["1.21.9", "26.1", "1.8"])).as_deref(), Some("26.1"));
-        assert_eq!(newest(versions(&["25w02a"])), None);
-    }
-
-    #[test]
     fn asks_modrinth_for_what_was_chosen() {
-        let chosen = search(json!({ "text": " sky ", "minecraftVersion": "1.21.1", "loader": "fabric", "sort": "popular", "page": 2 }));
-        assert!(chosen.is_right());
+        let chosen = search(json!({ "source": "modrinth", "text": " sky ", "minecraftVersion": "1.21.1", "loader": "fabric", "sort": "popular", "page": 2 }));
         assert_eq!(chosen.facets(), r#"[["project_type:modpack"],["versions:1.21.1"],["categories:fabric"]]"#);
         assert!(chosen.url().query().unwrap().contains("query=sky&"));
         assert!(chosen.url().query().unwrap().ends_with("index=relevance&offset=40&limit=20"));
-        assert_eq!(search(json!({ "text": "", "minecraftVersion": null, "loader": null, "sort": "popular", "page": 0 })).index(), "downloads");
-        assert!(!search(json!({ "text": "", "minecraftVersion": "1\"]", "loader": null, "sort": "newest", "page": 0 })).is_right());
-        assert!(!search(json!({ "text": "", "minecraftVersion": null, "loader": "vanilla", "sort": "updated", "page": 0 })).is_right());
+        assert_eq!(search(json!({ "source": "modrinth", "text": "", "minecraftVersion": null, "loader": null, "sort": "popular", "page": 0 })).index(), "downloads");
     }
 }

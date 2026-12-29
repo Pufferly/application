@@ -8,6 +8,7 @@ const SKELETON_CARDS = [0, 1, 2] as const;
 export const PopularPacksWidget = () => {
 	const { t } = useTranslation();
 	const packs = usePopularPacks();
+	const hasCurseForge = packs === null || packs.some(({ source }) => source === "curseforge");
 	if (packs?.length === 0) return null;
 
 	return (
@@ -18,7 +19,7 @@ export const PopularPacksWidget = () => {
 			<div className={styles["popular-packs__header"]}>
 				<h2 className={styles["popular-packs__title"]}>
 					{t("home.popular.title")}
-					<span className={styles["popular-packs__source"]}>{t("home.popular.source")}</span>
+					<span className={styles["popular-packs__source"]}>{t(hasCurseForge ? "home.popular.sources" : "home.popular.source")}</span>
 				</h2>
 				<PopularPacks.CatalogLink />
 			</div>
@@ -26,7 +27,7 @@ export const PopularPacksWidget = () => {
 				{packs === null && SKELETON_CARDS.map(card => <PopularPacks.Skeleton key={card} />)}
 				{packs?.map(pack => (
 					<PopularPacks.Card
-						key={pack.slug}
+						key={pack.url}
 						pack={pack}
 					/>
 				))}

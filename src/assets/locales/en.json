@@ -277,6 +277,7 @@
 		"popular": {
 			"title": "Popular modpacks",
 			"source": "from Modrinth",
+			"sources": "from Modrinth and CurseForge",
 			"catalog": "Full catalog"
 		},
 		"contacts": {
@@ -457,6 +458,7 @@
 		"failed": {
 			"title": "The catalog did not load",
 			"text": "Check your connection. Downloaded modpacks work without it.",
+			"curseforge": "CurseForge is not responding. Check your connection or choose Modrinth.",
 			"retry": "Try again",
 			"instances": "My instances"
 		},

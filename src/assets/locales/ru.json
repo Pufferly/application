@@ -277,6 +277,7 @@
 		"popular": {
 			"title": "Популярные сборки",
 			"source": "с Modrinth",
+			"sources": "с Modrinth и CurseForge",
 			"catalog": "Весь каталог"
 		},
 		"contacts": {
@@ -457,6 +458,7 @@
 		"failed": {
 			"title": "Каталог не загрузился",
 			"text": "Проверьте интернет. Скачанные сборки работают и без него.",
+			"curseforge": "CurseForge сейчас не отвечает. Проверьте интернет или выберите Modrinth.",
 			"retry": "Повторить",
 			"instances": "Мои сборки"
 		},

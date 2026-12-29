@@ -1,7 +1,10 @@
-import { PACK_SORTS } from "@/renderer/main_window/constants/catalog.constant";
+import { PACK_SORTS, PACK_SOURCES } from "@/renderer/main_window/constants/catalog.constant";
 import { Loader } from "@/renderer/main_window/interfaces/instance.interface";
 
+export type PackSource = keyof typeof PACK_SOURCES;
+
 export interface PopularPack {
+	source: PackSource;
 	slug: string;
 	url: string;
 	title: string;
@@ -21,6 +24,7 @@ export type PackSort = typeof PACK_SORTS[number];
 export type PackLoader = Exclude<Loader, "vanilla">;
 
 export interface CatalogFilters {
+	source: PackSource;
 	text: string;
 	minecraftVersion: string | null;
 	loader: PackLoader | null;
@@ -32,6 +36,7 @@ export interface CatalogSearch extends CatalogFilters {
 }
 
 export interface CatalogPack {
+	source: PackSource;
 	slug: string;
 	url: string;
 	title: string;

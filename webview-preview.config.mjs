@@ -35,12 +35,22 @@ const NEWS = [
 ];
 
 const packOf = (slug, title, description, loader, minecraftVersion, isIcon = false) => ({
-	slug, url: `https://modrinth.com/modpack/${slug}`, title, description, loader, minecraftVersion, image: NEWS_IMAGE, isIcon
+	source: "modrinth", slug, url: `https://modrinth.com/modpack/${slug}`, title, description, loader, minecraftVersion, image: NEWS_IMAGE, isIcon
 });
+const curseForgeOf = (slug, title, author, description, loader, minecraftVersion, downloads, icon, picture) => ({
+	source: "curseforge", slug, url: `https://www.curseforge.com/minecraft/modpacks/${slug}`, title, author, description, loaders: [loader], minecraftVersion, downloads,
+	updatedAt: "2026-12-19T10:32:34.997Z", icon: `https://media.forgecdn.net/avatars/thumbnails/${icon}`, image: `https://media.forgecdn.net/attachments/thumbnails/${picture}`
+});
+const CURSEFORGE_PACKS = [
+	curseForgeOf("all-the-mods-10", "All the Mods 10 - ATM10", "ATMTeam", "The top pack of 2026 with around 500 mods!", "neoforge", "1.21.1", 23758017, "1182/438/256/256/638755918649288941.png", "980/939/310/172/2024-10-02_23.png"),
+	curseForgeOf("deceasedcraft", "DeceasedCraft - Urban Zombie Apocalypse", "TqLxQuanZ", "Survive in the ruined cities.", "forge", "1.20.1", 10685208, "missing.png", "missing.png"),
+	curseForgeOf("prominence-2-hasturian-era", "Prominence™ II: Hasturian Era", "LunaPixelStudios", "An RPG adventure with a story.", "fabric", "1.20.1", 5400000, "missing.png", "missing.png")
+];
 const PACKS = {
 	isFresh: true,
 	packs: [
 		packOf("optimized", "Fabulously Optimized", "Beautiful graphics, speedy performance and familiar features in a simple package.", "Fabric", "26.4.1"),
+		{ ...CURSEFORGE_PACKS[0], loader: "NeoForge", isIcon: false },
 		packOf("cobblemon", "Cobblemon Official Modpack [Fabric]", "The official modpack of the Cobblemon mod, for Fabric!", "Fabric", "1.21.1"),
 		packOf("vanilla", "Vanilla Perfected", "A compilation of Vanilla Plus mods & packs to perfect the Minecraft experience.", "NeoForge", "26.3", true),
 		packOf("cobbleverse", "COBBLEVERSE", "A true Pokémon adventure.", "Fabric", "1.21.1"),
@@ -114,7 +124,11 @@ export default {
 			set_holiday_icon: null,
 			get_links: { discord: "https://discord.gg/pufferly", telegram: "https://t.me/pufferly", youtube: "https://www.youtube.com/@pufferly" },
 			get_popular_packs: PACKS,
-			search_packs: async ({ search: { text, minecraftVersion, loader, sort, page } }) => {
+			search_packs: async ({ search: { source, text, minecraftVersion, loader, sort, page } }) => {
+				if (source === "curseforge") {
+					if (window.__previewCurseForgeError) throw { code: "curseforge-unavailable" };
+					return { hasMore: false, packs: window.__previewCurseForge.filter(({ title }) => title.toLowerCase().includes(text.trim().toLowerCase())) };
+				}
 				const facets = ["project_type:modpack", minecraftVersion && `versions:${minecraftVersion}`, loader && `categories:${loader}`].filter(Boolean).map(facet => [facet]);
 				const index = { popular: text.trim() ? "relevance" : "downloads", updated: "updated", newest: "newest" }[sort];
 				const params = new URLSearchParams({ query: text.trim(), facets: JSON.stringify(facets), index, offset: page * 20, limit: 20 });
@@ -122,7 +136,7 @@ export default {
 				return {
 					hasMore: (page + 1) * 20 < found.total_hits,
 					packs: found.hits.map(hit => ({
-						slug: hit.slug, url: `https://modrinth.com/modpack/${hit.slug}`, title: hit.title, author: hit.author, description: hit.description, icon: hit.icon_url,
+						source, slug: hit.slug, url: `https://modrinth.com/modpack/${hit.slug}`, title: hit.title, author: hit.author, description: hit.description, icon: hit.icon_url,
 						downloads: hit.downloads, updatedAt: hit.date_modified, loaders: ["fabric", "forge", "neoforge", "quilt"].filter(name => hit.categories.includes(name)),
 						minecraftVersion: minecraftVersion ?? hit.versions.at(-1)
 					}))
@@ -250,7 +264,7 @@ export default {
 			get_live_state: { status: "online", topics: { maintenance: { isOn: false }, online: 1248 } }
 		}
 	},
-	init: [KEEP_NOTES_EDITABLE],
+	init: [KEEP_NOTES_EDITABLE, `window.__previewCurseForge = ${JSON.stringify(CURSEFORGE_PACKS)}`],
 	locale: "ru-RU",
 	annotate: { keepOpen: true, mentions: { include: ["src/**/*.{ts,tsx}"] } },
 	macros: {

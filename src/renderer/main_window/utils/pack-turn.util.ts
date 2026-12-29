@@ -1,7 +1,7 @@
 import { PopularPack } from "@/renderer/main_window/interfaces/catalog.interface";
 
 const SHOWN = 3;
-const FIRST_TURNS = 4;
+const FIRST_TURNS = 8;
 
 let turn = Math.floor(Math.random() * FIRST_TURNS);
 let lastVisit: string | null = null;

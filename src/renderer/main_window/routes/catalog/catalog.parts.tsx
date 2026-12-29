@@ -1,22 +1,24 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { generatePath, Link, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 import { instancesApi } from "@/api/instances.api";
 import { BoxIcon, CategoryIcon, SearchIcon } from "@/assets/icons/iconly/bold";
-import { PACK_LOADERS, PACK_SORTS } from "@/renderer/main_window/constants/catalog.constant";
+import { PACK_LOADERS, PACK_SORTS, PACK_SOURCES } from "@/renderer/main_window/constants/catalog.constant";
 import { LOADER_NAMES } from "@/renderer/main_window/constants/loader.constant";
 import { ROUTES } from "@/renderer/main_window/constants/routes.constant";
 import { useRequest } from "@/renderer/main_window/hooks/request.use";
-import { CatalogFilters, CatalogPack, PackLoader, PackSort } from "@/renderer/main_window/interfaces/catalog.interface";
+import { CatalogFilters, CatalogPack, PackLoader, PackSort, PackSource } from "@/renderer/main_window/interfaces/catalog.interface";
 import styles from "@/renderer/main_window/routes/catalog/catalog.module.scss";
 import { dayOf } from "@/renderer/main_window/utils/calendar.util";
 import { compactNumberOf } from "@/renderer/main_window/utils/number.util";
 import { EmptyStateWidget } from "@/renderer/main_window/widget/empty-state/empty-state.widget";
 import { FilterChipsWidget } from "@/renderer/main_window/widget/filter-chips/filter-chips.widget";
+import { PackLinkWidget } from "@/renderer/main_window/widget/pack-link/pack-link.widget";
 import { Locale } from "@/shared/interfaces/localization.interface";
 import { ButtonWidget, SelectWidget } from "@/shared/widget";
 
 const ANY = "any";
+const SOURCE_CHIPS = Object.entries(PACK_SOURCES).map(([name, text]) => ({ name: name as PackSource, text }));
 const SKELETON_CARDS = [0, 1, 2, 3, 4, 5] as const;
 
 interface FiltersProps {
@@ -27,18 +29,15 @@ interface FiltersProps {
 const Filters = ({ filters, onChange }: FiltersProps) => {
 	const { t } = useTranslation();
 	const versions = useRequest("minecraft", instancesApi.getMinecraftVersions);
-	const { minecraftVersion, loader, sort } = filters;
+	const { source, minecraftVersion, loader, sort } = filters;
 
 	return (
 		<div className={styles["catalog__filters"]}>
 			<FilterChipsWidget
 				label={t("catalog.source")}
-				chips={[
-					{ name: "modrinth", text: "Modrinth" },
-					{ name: "curseforge", text: "CurseForge", disabledReason: t("auth.soon") }
-				]}
-				selected="modrinth"
-				onSelect={() => undefined}
+				chips={SOURCE_CHIPS}
+				selected={source}
+				onSelect={name => onChange({ ...filters, source: name })}
 			/>
 			<div className={styles["catalog__selects"]}>
 				<div className={styles["catalog__select"]}>
@@ -103,15 +102,14 @@ Icon.displayName = "Catalog.Icon";
 
 const Card = ({ pack }: { pack: CatalogPack }) => {
 	const { t, i18n } = useTranslation();
-	const { slug, title, author, description, icon, downloads, updatedAt, loaders, minecraftVersion } = pack;
+	const { title, author, description, icon, downloads, updatedAt, loaders, minecraftVersion } = pack;
 	const locale = i18n.language as Locale;
 	const updated = new Date(updatedAt);
 
 	return (
 		<li className={styles["catalog__item"]}>
-			<Link
-				to={generatePath(ROUTES.catalogPack, { slug })}
-				draggable={false}
+			<PackLinkWidget
+				pack={pack}
 				className={styles["catalog__card"]}
 			>
 				<Icon url={icon} />
@@ -135,7 +133,7 @@ const Card = ({ pack }: { pack: CatalogPack }) => {
 						{!Number.isNaN(updated.getTime()) && <span>{t("catalog.updated", { day: dayOf(updated, new Date(), locale, "short") })}</span>}
 					</span>
 				</span>
-			</Link>
+			</PackLinkWidget>
 		</li>
 	);
 }
@@ -200,7 +198,7 @@ const Packs = ({ packs, hasMore, status, onMore }: PacksProps) => {
 
 Packs.displayName = "Catalog.Packs";
 
-const Failed = ({ onRetry }: { onRetry: () => void }) => {
+const Failed = ({ source, onRetry }: { source: PackSource; onRetry: () => void }) => {
 	const { t } = useTranslation();
 	const navigate = useNavigate();
 
@@ -208,7 +206,7 @@ const Failed = ({ onRetry }: { onRetry: () => void }) => {
 		<EmptyStateWidget
 			icon={BoxIcon}
 			title={t("catalog.failed.title")}
-			text={t("catalog.failed.text")}
+			text={t(source === "modrinth" ? "catalog.failed.text" : "catalog.failed.curseforge")}
 		>
 			<div className={styles["catalog__actions"]}>
 				<ButtonWidget

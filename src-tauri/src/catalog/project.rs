@@ -1,4 +1,5 @@
-use super::modrinth::{LOADERS, PACK_URL, author_of, is_image, is_slug, newest};
+use super::modrinth::{PACK_URL, author_of, is_image};
+use super::{is_slug, loaders_of, newest};
 use crate::backend::api::ApiError;
 use crate::game::install::download::Download;
 use crate::minecraft::loaders::Loader;
@@ -147,7 +148,7 @@ impl Project {
             downloads: self.downloads,
             updated_at: self.updated,
             license: self.license.map(License::title),
-            loaders: LOADERS.iter().map(|(id, _)| *id).filter(|id| self.loaders.iter().any(|loader| loader == id)).collect(),
+            loaders: loaders_of(&self.loaders).map(|(id, _)| id).collect(),
             minecraft_version: newest(self.game_versions)
         })
     }

@@ -1,4 +1,4 @@
-use super::modrinth::is_slug;
+use super::is_slug;
 use super::mrpack;
 use super::project::{Version, version_of};
 use crate::application::discord;

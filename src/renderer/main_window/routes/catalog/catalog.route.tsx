@@ -37,8 +37,13 @@ export const CatalogRoute = () => {
 				onChange={choose}
 			/>
 			{isEmpty && status === "loading" && <Catalog.Skeletons />}
-			{isEmpty && status === "failed" && <Catalog.Failed onRetry={load} />}
-			{isEmpty && status === "ready" && <Catalog.NothingFound onReset={() => choose(ALL_PACKS)} />}
+			{isEmpty && status === "failed" && (
+				<Catalog.Failed
+					source={filters.source}
+					onRetry={load}
+				/>
+			)}
+			{isEmpty && status === "ready" && <Catalog.NothingFound onReset={() => choose({ ...ALL_PACKS, source: filters.source })} />}
 			{!isEmpty && (
 				<Catalog.Packs
 					packs={packs}
