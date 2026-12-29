@@ -33,7 +33,7 @@ pub fn ask(app: &AppHandle, question: Question) {
 
 #[tauri::command]
 pub async fn open_panel(app: AppHandle) {
-    let url = if cfg!(debug_assertions) { LOCAL_URL } else { PUBLIC_URL };
+    let url = if super::url() == super::PUBLIC_URL { PUBLIC_URL } else { LOCAL_URL };
     let link = link(&app).await.unwrap_or_default();
     let _ = app.opener().open_url(format!("{url}/#launcher={link}"), None::<&str>);
 }
