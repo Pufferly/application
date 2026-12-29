@@ -5,6 +5,7 @@ import { accountApi } from "@/api/account.api";
 import { panelApi } from "@/api/panel.api";
 import { ArrowDown2Icon } from "@/assets/icons/iconly/bold";
 import { useAccountMenu } from "@/renderer/main_window/hooks/account-menu.use";
+import { useSkinWait } from "@/renderer/main_window/hooks/skin-wait.use";
 import { PlayerProps } from "@/renderer/main_window/interfaces/account.interface";
 import { isInTeam, mainNameOf, providerOf } from "@/renderer/main_window/utils/profile.util";
 import styles from "@/renderer/main_window/widget/account-menu/account-menu.module.scss";
@@ -15,6 +16,7 @@ export const AccountMenuWidget = ({ profile, skin }: PlayerProps) => {
 	const { t } = useTranslation();
 	const { ref, controlRef, isOpen, toggle, onKeyDown } = useAccountMenu();
 	const menuId = useId();
+	const isWaiting = useSkinWait(skin);
 	const name = mainNameOf(profile);
 	const provider = providerOf(profile);
 
@@ -43,6 +45,7 @@ export const AccountMenuWidget = ({ profile, skin }: PlayerProps) => {
 				<AccountMenu.Player
 					name={name}
 					skin={skin}
+					isWaiting={isWaiting}
 					provider={provider}
 					role={profile.role}
 				/>
@@ -79,6 +82,7 @@ export const AccountMenuWidget = ({ profile, skin }: PlayerProps) => {
 					name={name}
 					skin={skin}
 					size="small"
+					isWaiting={isWaiting}
 				/>
 				<AccountMenu.Name
 					name={name}

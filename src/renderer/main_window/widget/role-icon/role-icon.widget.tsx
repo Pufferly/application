@@ -12,7 +12,16 @@ interface RoleIconWidgetProps {
 export const RoleIconWidget = ({ role, size = 16 }: RoleIconWidgetProps) => {
 	const { t } = useTranslation();
 	const icons = useRoleIcons();
-	const icon = role && icons[role];
+	if (!icons && role && role !== "user") {
+		return (
+			<span
+				className={styles["role-icon__skeleton"]}
+				style={{ width: size, height: size }}
+				aria-hidden
+			/>
+		);
+	}
+	const icon = role && icons?.[role];
 	if (!icon) return null;
 	const text = t(`roles.${role}`);
 

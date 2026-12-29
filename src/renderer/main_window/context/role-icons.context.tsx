@@ -3,17 +3,19 @@ import { roleIconsApi } from "@/api/role-icons.api";
 import { useLive } from "@/renderer/main_window/context/live.context";
 import { RoleIcons } from "@/renderer/main_window/interfaces/account.interface";
 
-const RoleIconsContext = createContext<RoleIcons>({});
+const RoleIconsContext = createContext<RoleIcons | null>(null);
 
 export const RoleIconsProvider = ({ children }: PropsWithChildren) => {
 	const { status } = useLive();
-	const [icons, setIcons] = useState<RoleIcons>({});
+	const [icons, setIcons] = useState<RoleIcons | null>(null);
 
 	useEffect(() => {
 		let isActive = true;
 		roleIconsApi.getAll().then(answer => {
 			if (isActive) setIcons(answer);
-		}).catch(() => undefined);
+		}).catch(() => {
+			if (isActive) setIcons(current => current ?? {});
+		});
 		return () => {
 			isActive = false;
 		}
@@ -24,4 +26,4 @@ export const RoleIconsProvider = ({ children }: PropsWithChildren) => {
 
 RoleIconsProvider.displayName = "RoleIconsProvider";
 
-export const useRoleIcons = (): RoleIcons => useContext(RoleIconsContext);
+export const useRoleIcons = (): RoleIcons | null => useContext(RoleIconsContext);

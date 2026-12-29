@@ -2,4 +2,11 @@
 	display: block;
 	flex-shrink: 0;
 	image-rendering: pixelated;
+
+	&__skeleton {
+		display: block;
+		flex-shrink: 0;
+		border-radius: var(--border-radius-4px);
+		background-color: var(--base-color-skeleton-shine);
+	}
 }

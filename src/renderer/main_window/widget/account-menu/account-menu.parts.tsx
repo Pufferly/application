@@ -11,24 +11,31 @@ interface HeadProps {
 	name: string;
 	skin: string | null;
 	size: "small" | "medium";
+	isWaiting?: boolean;
 }
 
-const Head = ({ name, skin, size }: HeadProps) => skin ? (
-	<PlayerHeadWidget
-		skinUrl={skin}
-		size={size}
-	/>
-) : (
-	<span
-		aria-hidden
-		className={clsx(
-			styles["account-menu__letter"],
-			styles[`account-menu__letter--${size}`]
-		)}
-	>
-		{name.replace(/^_+/, "").charAt(0).toUpperCase()}
-	</span>
-);
+const Head = ({ name, skin, size, isWaiting = false }: HeadProps) => {
+	if (skin || isWaiting) {
+		return (
+			<PlayerHeadWidget
+				skinUrl={skin}
+				size={size}
+			/>
+		);
+	}
+
+	return (
+		<span
+			aria-hidden
+			className={clsx(
+				styles["account-menu__letter"],
+				styles[`account-menu__letter--${size}`]
+			)}
+		>
+			{name.replace(/^_+/, "").charAt(0).toUpperCase()}
+		</span>
+	);
+}
 
 Head.displayName = "AccountMenu.Head";
 
@@ -52,9 +59,10 @@ Name.displayName = "AccountMenu.Name";
 
 interface PlayerProps extends NameProps {
 	skin: string | null;
+	isWaiting: boolean;
 }
 
-const Player = ({ name, skin, provider, role }: PlayerProps) => {
+const Player = ({ name, skin, isWaiting, provider, role }: PlayerProps) => {
 	const { t } = useTranslation();
 
 	return (
@@ -63,6 +71,7 @@ const Player = ({ name, skin, provider, role }: PlayerProps) => {
 				name={name}
 				skin={skin}
 				size="medium"
+				isWaiting={isWaiting}
 			/>
 			<div className={styles["account-menu__texts"]}>
 				<Name
