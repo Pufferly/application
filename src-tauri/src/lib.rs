@@ -6,6 +6,8 @@ mod game;
 mod instances;
 mod microsoft;
 mod minecraft;
+#[cfg(windows)]
+mod setup;
 mod system;
 
 use application::discord;
@@ -23,6 +25,9 @@ use tauri::Manager;
 use tauri::webview::PageLoadEvent;
 
 pub fn run() {
+    let context = tauri::generate_context!();
+    #[cfg(windows)]
+    let Some(context) = setup::start(context) else { return };
     platform::display_backend::prefer_wayland();
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _, _| windows::focus_current(app)))
@@ -55,7 +60,7 @@ pub fn run() {
                 windows::show(webview.app_handle(), windows::BOOTSTRAP);
             }
         })
-        .build(tauri::generate_context!())
+        .build(context)
         .expect("the launcher could not start")
         .run(|_app, _event| {
             #[cfg(target_os = "macos")]

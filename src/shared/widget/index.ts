@@ -17,3 +17,4 @@ export * from "@/shared/widget/primitive/loader-spinner.widget";
 export * from "@/shared/widget/primitive/logo-mark.widget";
 export * from "@/shared/widget/primitive/title.widget";
 export * from "@/shared/widget/primitive/whole-pixel-text.widget";
+export * from "@/shared/widget/window-control/window-control.widget";

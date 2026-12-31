@@ -137,27 +137,4 @@
 		height: 100%;
 		-webkit-app-region: no-drag;
 	}
-
-	&__control {
-		display: grid;
-		place-items: center;
-		width: 46px;
-		height: 100%;
-		border: 0;
-		color: var(--base-color-text-secondary);
-		background-color: transparent;
-		cursor: pointer;
-		transition:
-			color var(--ease-out-02s),
-			background-color var(--ease-out-02s);
-
-		&:hover {
-			color: var(--base-color-text-primary);
-			background-color: rgba(var(--base-color-text-primary-rgb), 0.08);
-		}
-
-		&--close:hover {
-			background-color: var(--base-color-window-close);
-		}
-	}
 }

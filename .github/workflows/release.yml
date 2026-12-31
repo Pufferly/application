@@ -55,6 +55,9 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: npx tauri build --bundles nsis --config '{"bundle":{"createUpdaterArtifacts":true}}' -- --locked
 
+      - name: Make the setup file
+        run: node scripts/make-setup.mjs src-tauri/target/release/pufferly.exe "$BUNDLE"
+
       - name: Describe the files
         run: node scripts/describe-release.mjs "$BUNDLE"
 

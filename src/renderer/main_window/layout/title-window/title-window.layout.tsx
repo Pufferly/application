@@ -21,34 +21,7 @@ import { SettingsPanelLayout } from "@/renderer/main_window/layout/settings-pane
 import styles from "@/renderer/main_window/layout/title-window/title-window.module.scss";
 import { HolidayMarkWidget } from "@/renderer/main_window/widget/holiday-logo/holiday-logo.widget";
 import { VERSION } from "@/shared/constants/version.constant";
-import { TooltipWidget, WholePixelText } from "@/shared/widget";
-
-interface ControlProps {
-	icon: ComponentType<{ size?: number }>;
-	size: number;
-	label: string;
-	isClose?: boolean;
-	onPress: () => Promise<void>;
-}
-
-const Control = ({ icon: Icon, size, label, isClose = false, onPress }: ControlProps) => (
-	<button
-		type="button"
-		tabIndex={-1}
-		aria-label={label}
-		className={clsx(
-			styles["title-window__control"],
-			{
-				[styles["title-window__control--close"]]: isClose
-			}
-		)}
-		onClick={() => void onPress()}
-	>
-		<Icon size={size} />
-	</button>
-);
-
-Control.displayName = "TitleWindow.Control";
+import { TooltipWidget, WholePixelText, WindowControlWidget } from "@/shared/widget";
 
 interface ActionProps {
 	icon: ComponentType<{ size?: number }>;
@@ -194,19 +167,19 @@ export const TitleWindowLayout = () => {
 					aria-label={t("title-window.label")}
 					className={styles["title-window__controls"]}
 				>
-					<Control
+					<WindowControlWidget
 						icon={MinimizeIcon}
 						size={14}
 						label={t("title-window.minimize")}
 						onPress={windowApi.minimize}
 					/>
-					<Control
+					<WindowControlWidget
 						icon={isMaximized ? RestoreIcon : MaximizeIcon}
 						size={isMaximized ? 12 : 13}
 						label={t(isMaximized ? "title-window.restore" : "title-window.maximize")}
 						onPress={windowApi.toggleMaximize}
 					/>
-					<Control
+					<WindowControlWidget
 						icon={CloseIcon}
 						size={15}
 						label={t("title-window.close")}

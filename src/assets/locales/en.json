@@ -220,6 +220,104 @@
 		},
 		"downloaded": "Downloading the update: {{done}} of {{total}} MB"
 	},
+	"setup": {
+		"version": "Version {{version}} · {{size}}",
+		"close": "Close",
+		"wait": "Please wait, you can close this when it is done",
+		"next": "Next",
+		"back": "Back",
+		"cancel": "Cancel",
+		"retry": "Try again",
+		"copy": "Copy details",
+		"copied": "Copied",
+		"stages": {
+			"welcome": "Start",
+			"folder": "Folder",
+			"progress": "Installation",
+			"done": "Done"
+		},
+		"failures": {
+			"not-unpacked": "The files could not be unpacked. Check the disk space and download the installer again.",
+			"not-installed": "The files were not saved. An antivirus may have blocked them. Try again.",
+			"not-removed": "The launcher could not be removed. Close Pufferly and try again.",
+			"data-in-use": "The launcher is removed, but some game files are in use. Close Minecraft and try again."
+		},
+		"install": {
+			"name": "Pufferly setup",
+			"welcome": {
+				"title": "Welcome to Pufferly",
+				"text": "A Minecraft launcher for your modpacks: it installs them from the catalog, checks the mods and starts the game.",
+				"size": "It needs {{size}} on the disk. Modpacks and worlds take extra space.",
+				"not-accepted": "Accept the terms"
+			},
+			"found": {
+				"title": "Pufferly is already installed",
+				"older": "This computer has version {{installed}}. We will update it to {{version}}. Your modpacks, worlds and sign-in stay in place.",
+				"same": "This computer already has version {{version}}. You can install it again. Your modpacks, worlds and sign-in stay in place.",
+				"newer": "This computer has a newer version, {{installed}}. There is no need to change it to {{version}}.",
+				"older-action": "Update",
+				"same-action": "Install again",
+				"newer-action": "Open Pufferly",
+				"other-folder": "Install to another folder",
+				"closing": "If Pufferly is open, the installer will close it."
+			},
+			"folder": {
+				"title": "Where to install",
+				"choose": "Browse",
+				"action": "Install",
+				"space": "Needs {{needed}} · {{free}} free on disk {{disk}}",
+				"no-space": "Disk {{disk}} has {{free}} free, but {{needed}} is needed. Free up {{missing}} or choose another folder.",
+				"no-space-reason": "Not enough space on disk {{disk}}",
+				"no-access": "Files cannot be saved to this folder. Choose another one.",
+				"no-access-reason": "Choose another folder"
+			},
+			"places": {
+				"desktop": "Desktop shortcut",
+				"startMenu": "Start menu shortcut",
+				"autostart": "Start with Windows"
+			},
+			"progress": {
+				"title": "Installing",
+				"files": "Unpacking files",
+				"shortcuts": "Creating shortcuts",
+				"check": "Checking"
+			},
+			"failed": "Installation failed",
+			"done": {
+				"title": "All done!",
+				"text": "Pufferly is installed on this computer.",
+				"launch-now": "Open Pufferly now",
+				"launch": "Open",
+				"finish": "Finish"
+			}
+		},
+		"uninstall": {
+			"name": "Remove Pufferly",
+			"action": "Remove",
+			"progress": "Removing files…",
+			"failed": "Removal failed",
+			"question": {
+				"title": "Remove Pufferly?",
+				"text": "The launcher will be removed from this computer. Your account stays.",
+				"wipe": "Also delete modpacks, worlds and skins",
+				"size": "{{size}} in {{folder}}",
+				"warning": "Your worlds will be deleted forever. They cannot be restored.",
+				"hint": "If you leave this off, everything stays in place. Install Pufferly again and your modpacks will be there."
+			},
+			"open": {
+				"title": "Pufferly is still open",
+				"text": "The launcher has to be closed before it can be removed.",
+				"warning": "If you are in a game, save your world and leave it first.",
+				"action": "Close and remove"
+			},
+			"done": {
+				"title": "Pufferly is removed",
+				"wiped": "The launcher and all its data are deleted.",
+				"kept": "Your modpacks and worlds are still in the Pufferly folder.",
+				"open-folder": "Open folder"
+			}
+		}
+	},
 	"service": {
 		"no-connection": "No internet. You need it to sign in the first time, then downloaded instances work without it.",
 		"server-unavailable": "The Pufferly server is not responding. You can sign in once it is back.",

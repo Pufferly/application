@@ -24,7 +24,8 @@ export default defineConfig({
 		rolldownOptions: {
 			input: {
 				bootstrap: path.resolve(renderersRoot, "bootstrap_window/index.html"),
-				main: path.resolve(renderersRoot, "main_window/index.html")
+				main: path.resolve(renderersRoot, "main_window/index.html"),
+				setup: path.resolve(renderersRoot, "setup_window/index.html")
 			}
 		}
 	},

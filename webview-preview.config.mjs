@@ -94,6 +94,16 @@ export default {
 	},
 	tauri: {
 		commands: {
+			get_setup: { task: "install", version: "1.0.0", folder: "C:\\Users\\Builder42\\AppData\\Local\\Pufferly", dataFolder: "C:\\Users\\Builder42\\AppData\\Roaming\\net.pufferly.launcher", size: 14 * 1024 * 1024, found: null },
+			close_setup: null,
+			check_setup_folder: { free: 212 * 1024 ** 3, problem: null },
+			choose_setup_folder: "D:\\Games\\Pufferly",
+			install_launcher: null,
+			open_installed: null,
+			get_data_size: 14.6 * 1024 ** 3,
+			is_launcher_open: false,
+			uninstall_launcher: null,
+			open_data_folder: null,
 			get_bootstrap_state: { stage: "server-connecting", progress: 60, download: null, error: null },
 			retry_bootstrap: null,
 			open_offline: null,
