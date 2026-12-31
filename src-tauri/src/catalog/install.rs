@@ -6,6 +6,7 @@ use crate::application::ui::windows;
 use crate::backend::account::Account;
 use crate::backend::api::ApiError;
 use crate::game::activities::{self, Activities, Activity, Game};
+use crate::game::cache::finish_clearing;
 use crate::game::failure::Failure;
 use crate::game::folders::Folders;
 use crate::game::install::download::{self, Download, GameFile};
@@ -159,7 +160,10 @@ async fn run(app: AppHandle, folders: Folders, order: Order, stop: &Notify) {
 
 pub fn clean(app: &AppHandle) {
     if let Some(folders) = Folders::of(app) {
-        spawn_blocking(move || fs::remove_dir_all(folders.installing()));
+        spawn_blocking(move || {
+            let _ = fs::remove_dir_all(folders.installing());
+            finish_clearing(&folders);
+        });
     }
 }
 

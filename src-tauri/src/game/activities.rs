@@ -71,6 +71,10 @@ impl Activities {
         self.entries().get(&id).is_some_and(|entry| !matches!(entry.activity, Activity::Failed { .. }))
     }
 
+    pub fn is_any_busy(&self) -> bool {
+        self.entries().values().any(|entry| !matches!(entry.activity, Activity::Failed { .. }))
+    }
+
     pub fn has_games(&self) -> bool {
         self.entries().values().any(|entry| entry.activity.is_game())
     }
@@ -171,9 +175,9 @@ mod tests {
         let (activities, id) = (Activities::default(), Uuid::nil());
         assert!(activities.begin(id, game("a")).is_some() && activities.begin(id, game("a")).is_none() && !activities.has_games());
         activities.set(id, Activity::Running);
-        assert!(activities.is_busy(id) && activities.has_games());
+        assert!(activities.is_busy(id) && activities.is_any_busy() && activities.has_games());
         activities.end(id, Err(Failure::Crashed));
-        assert!(!activities.is_busy(id) && !activities.has_games());
+        assert!(!activities.is_busy(id) && !activities.is_any_busy() && !activities.has_games());
         assert_eq!(serde_json::to_value(activities.list()).unwrap(), json!({ id.to_string(): { "kind": "failed", "code": "crashed" } }));
         assert!(activities.begin(id, game("a")).is_some());
         activities.end(id, Ok(()));

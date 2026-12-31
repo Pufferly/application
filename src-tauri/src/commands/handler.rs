@@ -62,6 +62,8 @@ macro_rules! handler {
             crate::commands::language::set_language,
             crate::commands::settings::get_settings,
             crate::commands::settings::save_settings,
+            crate::game::cache::clear_cache,
+            crate::game::cache::get_cache_size,
             crate::game::get_game_activities,
             crate::game::open_game_logs,
             crate::game::play_game,

@@ -14,3 +14,5 @@ export const GameProvider = ({ children }: PropsWithChildren) => (
 GameProvider.displayName = "GameProvider";
 
 export const useGameActivity = (id: string): GameActivity | null => useContext(GameContext)[id] ?? null;
+
+export const useIsGameBusy = (): boolean => Object.values(useContext(GameContext)).some(({ kind }) => kind !== "failed");

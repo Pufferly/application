@@ -3,5 +3,7 @@ import { Settings, SettingsInfo } from "@/renderer/main_window/interfaces/settin
 
 export const settingsApi = {
 	get: () => invoke<SettingsInfo>("get_settings"),
-	save: (settings: Settings) => invoke<void>("save_settings", { settings })
+	save: (settings: Settings) => invoke<void>("save_settings", { settings }),
+	getCacheSize: () => invoke<number>("get_cache_size"),
+	clearCache: () => invoke<void>("clear_cache")
 }

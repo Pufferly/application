@@ -4,7 +4,7 @@ import styles from "@/renderer/setup_window/app.module.scss";
 import { useUninstall } from "@/renderer/setup_window/hooks/uninstall.use";
 import { Setup as SetupInfo } from "@/renderer/setup_window/interfaces/setup.interface";
 import { Setup } from "@/renderer/setup_window/setup.parts";
-import { sizeText } from "@/renderer/setup_window/utils/setup.util";
+import { sizeText } from "@/shared/utils/size-text.util";
 import { ButtonWidget, CheckboxWidget, LinearProgressWidget } from "@/shared/widget";
 
 interface PartProps {

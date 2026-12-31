@@ -4,7 +4,7 @@ import styles from "@/renderer/main_window/layout/settings-panel/settings-panel.
 import { SettingsPanel, SettingsSectionProps } from "@/renderer/main_window/layout/settings-panel/settings-panel.parts";
 import { SegmentedControlWidget, ToggleSwitchWidget } from "@/shared/widget";
 
-const AFTER_LAUNCH: AfterLaunch[] = ["minimize", "close"];
+const AFTER_LAUNCH: AfterLaunch[] = ["minimize", "close", "nothing"];
 
 export const BehaviorSection = ({ settings, onChange }: SettingsSectionProps) => {
 	const { t } = useTranslation();

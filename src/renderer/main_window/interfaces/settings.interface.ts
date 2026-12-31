@@ -1,4 +1,4 @@
-export type AfterLaunch = "minimize" | "close";
+export type AfterLaunch = "minimize" | "close" | "nothing";
 
 export interface Settings {
 	isRamAuto: boolean;

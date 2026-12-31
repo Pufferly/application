@@ -277,6 +277,8 @@ export default {
 				gameFolder: "C:\\Users\\Player\\AppData\\Roaming\\net.pufferly.launcher"
 			},
 			save_settings: null,
+			get_cache_size: 760217600,
+			clear_cache: null,
 			set_language: null,
 			get_live_state: { status: "online", topics: { maintenance: { isOn: false }, online: 1248 } }
 		}

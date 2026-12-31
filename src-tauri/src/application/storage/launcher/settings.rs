@@ -16,7 +16,8 @@ const WINDOW_HEIGHT: RangeInclusive<u64> = 600..=4320;
 pub enum AfterLaunch {
     #[default]
     Minimize,
-    Close
+    Close,
+    Nothing
 }
 
 #[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]

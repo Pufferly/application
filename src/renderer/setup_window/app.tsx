@@ -7,7 +7,7 @@ import { Install } from "@/renderer/setup_window/install.parts";
 import { Setup as SetupInfo } from "@/renderer/setup_window/interfaces/setup.interface";
 import { Setup } from "@/renderer/setup_window/setup.parts";
 import { Uninstall } from "@/renderer/setup_window/uninstall.parts";
-import { sizeText } from "@/renderer/setup_window/utils/setup.util";
+import { sizeText } from "@/shared/utils/size-text.util";
 
 const INSTALL_SCREENS = {
 	welcome: Install.Welcome,

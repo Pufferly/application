@@ -45,15 +45,27 @@
 			"title": "Game folder",
 			"text": "Where instances, worlds and game files are stored.",
 			"change": "Change",
-			"clear-cache": "Clear cache"
+			"clear-cache": "Clear cache",
+			"cache": "Downloaded game files",
+			"counting": "Counting the size…",
+			"clear": {
+				"title": "Clear the cache?",
+				"text": "Downloaded game files will be deleted: versions, libraries, assets and Java, {{size}}. They will download again on the next launch. Instances, worlds and mods will stay.",
+				"cancel": "Cancel",
+				"agree": "Clear",
+				"busy": "Close the game and wait for downloads first",
+				"empty": "The cache is empty",
+				"failed": "Couldn't clear the cache: another program is using the files. Nothing was deleted."
+			}
 		},
 		"behavior": {
 			"title": "Behavior",
 			"text": "What the launcher does on its own while you play.",
 			"discord-status": "Show the game in your Discord status",
 			"after-launch": "After the game starts",
-			"minimize": "Minimize the launcher",
-			"close": "Close the launcher"
+			"minimize": "Minimize",
+			"close": "Close",
+			"nothing": "Nothing"
 		},
 		"friends": {
 			"text": "What friends see about you.",

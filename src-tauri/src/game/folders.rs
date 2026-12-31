@@ -53,6 +53,14 @@ impl Folders {
         self.root.join("java")
     }
 
+    pub fn clearing(&self) -> PathBuf {
+        self.root.join("clearing")
+    }
+
+    pub fn downloaded(&self) -> [PathBuf; 5] {
+        [self.root.join("versions"), self.libraries(), self.assets(), self.java(), self.building()]
+    }
+
     pub fn instance(&self, id: Uuid) -> PathBuf {
         self.root.join("instances").join(id.to_string())
     }

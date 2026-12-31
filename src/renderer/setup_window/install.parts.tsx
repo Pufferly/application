@@ -5,9 +5,10 @@ import styles from "@/renderer/setup_window/app.module.scss";
 import { useInstall } from "@/renderer/setup_window/hooks/install.use";
 import { Places, Setup as SetupInfo } from "@/renderer/setup_window/interfaces/setup.interface";
 import { Setup } from "@/renderer/setup_window/setup.parts";
-import { diskOf, sizeText } from "@/renderer/setup_window/utils/setup.util";
+import { diskOf } from "@/renderer/setup_window/utils/setup.util";
 import { Locale } from "@/shared/interfaces/localization.interface";
 import { legalUrl } from "@/shared/utils/site-links.util";
+import { sizeText } from "@/shared/utils/size-text.util";
 import { ButtonWidget, CheckboxWidget, ToggleSwitchWidget } from "@/shared/widget";
 
 const PLACES: (keyof Places)[] = ["desktop", "startMenu", "autostart"];

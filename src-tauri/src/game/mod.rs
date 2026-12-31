@@ -1,4 +1,5 @@
 pub mod activities;
+pub mod cache;
 pub mod failure;
 pub mod folders;
 pub mod install;
@@ -66,7 +67,9 @@ async fn play(app: &AppHandle, folders: &Folders, instance: &Instance, profile: 
     let arguments = arguments_of(folders, instance, &installed, &player, &settings);
     let playtime = Playtime::of(app, &profile.id, id);
     let on_open = || {
-        windows::step_aside(app, settings.after_launch == AfterLaunch::Close);
+        if settings.after_launch != AfterLaunch::Nothing {
+            windows::step_aside(app, settings.after_launch == AfterLaunch::Close);
+        }
         playtime.open();
     };
     let result = tokio::select! {
