@@ -3,6 +3,7 @@ name = "pufferly"
 version = "1.0.0-alpha.1"
 description = "Minecraft launcher"
 authors = ["Pufferly"]
+license-file = "../LICENSE"
 edition = "2024"
 
 [lib]

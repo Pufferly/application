@@ -1,0 +1,40 @@
+Copyright (c) 2026 Bohdan Torubara. All rights reserved.
+
+This repository contains the source code of the Pufferly launcher. It is
+published so that anyone can read it and see how the launcher works. It is not
+open source software.
+
+1. What you may do
+
+   - Read the source code on GitHub, and view and fork this repository there
+     as the GitHub Terms of Service allow.
+   - Install and use the official builds of Pufferly from pufferly.net and from
+     the releases of this repository, under the terms at pufferly.net/terms.
+   - Report bugs and suggest changes.
+
+2. What needs written permission
+
+   Without prior written permission from the copyright holder you may not copy,
+   modify, distribute, sublicense or sell the source code, or any part of it,
+   or publish your own builds of it. To ask for permission, write to
+   support@pufferly.net.
+
+3. Name and artwork
+
+   The Pufferly name, logo and artwork may not be used for other products or in
+   a way that suggests a connection with Pufferly.
+
+4. Third-party work
+
+   Libraries, fonts, icons and pictures made by others belong to their authors
+   and stay under their own licenses. Nothing here limits the rights that those
+   licenses give you.
+
+5. No warranty
+
+   The software is provided "as is", without warranty of any kind, express or
+   implied, to the extent permitted by law. To the same extent, the copyright
+   holder is not liable for any damages arising from its use.
+
+Pufferly is not an official Minecraft product. It is not approved by or
+associated with Mojang or Microsoft.

@@ -1,6 +1,7 @@
 {
 	"name": "pufferly-application",
 	"version": "1.0.0-alpha.1",
+	"license": "SEE LICENSE IN LICENSE",
 	"private": true,
 	"type": "module",
 	"scripts": {
