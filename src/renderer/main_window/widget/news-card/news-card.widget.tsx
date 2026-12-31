@@ -6,9 +6,8 @@ import { NewsCard } from "@/renderer/main_window/widget/news-card/news-card.part
 
 export const NewsCardWidget = () => {
 	const maintenanceText = useMaintenanceText();
-	const { news, state } = useLatestNews();
-	const latest = news ? "latest" : state === "loading" && "loading";
-	const shown = maintenanceText ? "maintenance" : latest;
+	const news = useLatestNews();
+	const shown = maintenanceText ? "maintenance" : news && "latest";
 
 	return (
 		<div role="status">
@@ -26,7 +25,6 @@ export const NewsCardWidget = () => {
 					>
 						{shown === "maintenance" && maintenanceText && <NewsCard.Maintenance text={maintenanceText} />}
 						{shown === "latest" && news && <NewsCard.Latest news={news} />}
-						{shown === "loading" && <NewsCard.Skeleton />}
 					</motion.div>
 				)}
 			</AnimatePresence>

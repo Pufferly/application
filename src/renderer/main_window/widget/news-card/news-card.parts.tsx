@@ -103,16 +103,4 @@ const Maintenance = ({ text }: { text: string }) => {
 
 Maintenance.displayName = "NewsCard.Maintenance";
 
-const Skeleton = () => (
-	<div
-		aria-hidden
-		className={styles["news-card"]}
-	>
-		<span className={styles["news-card__line"]} />
-		<span className={styles["news-card__line"]} />
-	</div>
-);
-
-Skeleton.displayName = "NewsCard.Skeleton";
-
-export const NewsCard = { Corner, Latest, Maintenance, Skeleton }
+export const NewsCard = { Corner, Latest, Maintenance }
