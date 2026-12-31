@@ -27,8 +27,18 @@ struct NicknameAnswer {
     is_available: bool
 }
 
+#[derive(Deserialize)]
+struct Legal {
+    version: String
+}
+
 fn is_nickname(text: &str) -> bool {
     text.chars().all(|char| char.is_ascii_alphanumeric() || "_".contains(char))
+}
+
+#[tauri::command]
+pub async fn get_terms_version() -> Result<String, ApiError> {
+    Ok(GUEST.get::<Legal>("legal").await?.version)
 }
 
 #[tauri::command]

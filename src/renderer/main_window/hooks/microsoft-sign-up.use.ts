@@ -25,12 +25,14 @@ export const useMicrosoftSignUp = () => {
 		setError(problem);
 	}
 
+	const signUp = async () => microsoftApi.signUp(ACCOUNT_LOCALES[i18n.language as Locale], await termsVersion());
+
 	return {
 		error, isLoading, isAccepted,
 		accept: (next: boolean) => {
 			setIsAccepted(next);
 			setError(null);
 		},
-		submit: () => void send(() => microsoftApi.signUp(ACCOUNT_LOCALES[i18n.language as Locale], termsVersion), undefined, showError)
+		submit: () => void send(signUp, undefined, showError)
 	}
 }

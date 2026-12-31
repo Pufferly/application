@@ -108,6 +108,7 @@ export default {
 			verify_password_reset: null,
 			complete_password_reset: null,
 			cancel_password_reset: null,
+			get_terms_version: "2026-12-29",
 			is_nickname_taken: false,
 			start_sign_up: { pendingToken: "preview" },
 			resend_sign_up: null,

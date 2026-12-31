@@ -1,7 +1,6 @@
 import { SignUpDraft } from "@/renderer/main_window/interfaces/sign-up.interface";
 import { Locale } from "@/shared/interfaces/localization.interface";
 
-export const TERMS_VERSION = "2026-10-18";
 export const MIN_AGE = 13;
 export const MIN_BIRTH_YEAR = 1900;
 export const NICKNAME_LENGTH = 16;

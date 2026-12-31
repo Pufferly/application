@@ -50,7 +50,7 @@ export const useSignUpForm = (initial: SignUpState | null) => {
 			password: values.password,
 			birthDate: isoDateOf(values.birthDate) ?? "",
 			locale: ACCOUNT_LOCALES[i18n.language as Locale],
-			termsVersion
+			termsVersion: await termsVersion()
 		});
 		const draft = { email, nickname, birthDate: values.birthDate }
 		const state: SignUpCodeState = { email, token: pendingToken, resendAt: secondsAfter(RESEND_DELAY), draft }
