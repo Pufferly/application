@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://pufferly.net"><img src=".github/assets/banner.webp" alt="Pufferly, a free Minecraft launcher. Every instance in one place." width="100%"></a>
+  <a href="https://pufferly.net"><img src="https://raw.githubusercontent.com/Pufferly/.github/main/profile/assets/banner.svg" alt="Pufferly, a free Minecraft launcher. Every instance in one place." width="100%"></a>
 </p>
 
 <p align="center">
@@ -8,6 +8,8 @@
   <a href="https://pufferly.net/help">Help</a> &nbsp;·&nbsp;
   <a href="https://pufferly.net/support">Support</a>
 </p>
+
+<p><a href="https://pufferly.net/download"><picture><source media="(prefers-color-scheme: light)" srcset="https://api.pufferly.net/api/v1/readme/version?lang=en&theme=light"><img src="https://api.pufferly.net/api/v1/readme/version?lang=en&theme=dark" alt="Latest version of Pufferly" width="50%"></picture></a><a href="https://pufferly.net/news"><picture><source media="(prefers-color-scheme: light)" srcset="https://api.pufferly.net/api/v1/readme/news?lang=en&theme=light"><img src="https://api.pufferly.net/api/v1/readme/news?lang=en&theme=dark" alt="Latest news about Pufferly" width="50%"></picture></a></p>
 
 **Pufferly** is a free launcher for Minecraft: Java Edition. Create an instance, pick a version and a loader, and the launcher sets up everything else, including Java.
 
