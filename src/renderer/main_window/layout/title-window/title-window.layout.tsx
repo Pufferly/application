@@ -1,10 +1,10 @@
 import clsx from "clsx";
 import { AnimatePresence, motion } from "framer-motion";
-import { ComponentType } from "react";
+import { ComponentType, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { windowApi } from "@/api/window.api";
 import { CloseIcon, MaximizeIcon, MinimizeIcon, RestoreIcon } from "@/assets/icons/custom";
-import { ArrowLeft2Icon, SettingIcon, UsersIcon } from "@/assets/icons/iconly/bold";
+import { ArrowLeft2Icon, DownloadIcon, SettingIcon, UsersIcon } from "@/assets/icons/iconly/bold";
 import { fadeRiseAnimated } from "@/renderer/main_window/animated/fade-rise.animated";
 import { titleBackAnimated } from "@/renderer/main_window/animated/title-back.animated";
 import { SETTINGS_SHORTCUT } from "@/renderer/main_window/constants/shortcut.constant";
@@ -15,10 +15,12 @@ import { useServiceStatus } from "@/renderer/main_window/hooks/service-status.us
 import { useMaximized } from "@/renderer/main_window/hooks/title-window/maximized.use";
 import { useTitleBack } from "@/renderer/main_window/hooks/title-window/title-back.use";
 import { useTitlePanels } from "@/renderer/main_window/hooks/title-window/title-panels.use";
+import { useUpdateCheck } from "@/renderer/main_window/hooks/update-check.use";
 import { ServiceStatus } from "@/renderer/main_window/interfaces/live.interface";
 import { FriendsPanelLayout } from "@/renderer/main_window/layout/friends-panel/friends-panel.layout";
 import { SettingsPanelLayout } from "@/renderer/main_window/layout/settings-panel/settings-panel.layout";
 import styles from "@/renderer/main_window/layout/title-window/title-window.module.scss";
+import { UpdatePopup } from "@/renderer/main_window/layout/title-window/update-popup.parts";
 import { HolidayMarkWidget } from "@/renderer/main_window/widget/holiday-logo/holiday-logo.widget";
 import { VERSION } from "@/shared/constants/version.constant";
 import { TooltipWidget, WholePixelText, WindowControlWidget } from "@/shared/widget";
@@ -92,6 +94,8 @@ export const TitleWindowLayout = () => {
 	const goBack = useTitleBack(isSignedIn, opened !== null);
 	const offlineReason = useOfflineReason();
 	const friends = useFriends();
+	const nextVersion = useUpdateCheck();
+	const [isUpdateOpen, setIsUpdateOpen] = useState(false);
 	const requests = friends.lists?.incoming.length ?? 0;
 	const online = friends.lists?.friends.filter(({ isOnline }) => isOnline).length ?? 0;
 	const friendsLabel = online > 0 ? t("friends.title-online", { number: online }) : t("friends.title");
@@ -145,6 +149,24 @@ export const TitleWindowLayout = () => {
 				</div>
 				{isSignedIn && (
 					<div className={styles["title-window__actions"]}>
+						<AnimatePresence initial={false}>
+							{nextVersion && (
+								<motion.div
+									variants={fadeRiseAnimated}
+									initial="initial"
+									animate="animate"
+									exit="exit"
+								>
+									<Action
+										icon={DownloadIcon}
+										label={t("update.label", { version: nextVersion })}
+										isOpen={isUpdateOpen}
+										isMarked
+										onPress={() => setIsUpdateOpen(true)}
+									/>
+								</motion.div>
+							)}
+						</AnimatePresence>
 						<Action
 							icon={UsersIcon}
 							label={requests > 0 ? t("friends.title-requests", { number: requests }) : friendsLabel}
@@ -198,6 +220,14 @@ export const TitleWindowLayout = () => {
 				friends={friends}
 				onClose={close}
 			/>
+			<AnimatePresence>
+				{isSignedIn && isUpdateOpen && nextVersion && (
+					<UpdatePopup
+						version={nextVersion}
+						onClose={() => setIsUpdateOpen(false)}
+					/>
+				)}
+			</AnimatePresence>
 		</>
 	);
 }

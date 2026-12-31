@@ -132,6 +132,14 @@
 		box-shadow: 0 0 0 2px var(--base-color-bg-secondary);
 	}
 
+	&__news {
+		margin-right: auto;
+		align-self: center;
+		font-size: 14px;
+		line-height: 20px;
+		color: var(--base-color-text-primary);
+	}
+
 	&__controls {
 		display: flex;
 		height: 100%;

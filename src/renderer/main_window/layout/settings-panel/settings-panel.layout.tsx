@@ -6,6 +6,7 @@ import { BehaviorSection } from "@/renderer/main_window/layout/settings-panel/se
 import { FolderSection } from "@/renderer/main_window/layout/settings-panel/sections/folder.section";
 import { FriendsSection } from "@/renderer/main_window/layout/settings-panel/sections/friends.section";
 import { LanguageSection } from "@/renderer/main_window/layout/settings-panel/sections/language.section";
+import { LinksSection } from "@/renderer/main_window/layout/settings-panel/sections/links.section";
 import { MemorySection } from "@/renderer/main_window/layout/settings-panel/sections/memory.section";
 import { WindowSection } from "@/renderer/main_window/layout/settings-panel/sections/window.section";
 import { SlideInPanelWidget } from "@/renderer/main_window/widget/slide-in-panel/slide-in-panel.widget";
@@ -47,6 +48,7 @@ export const SettingsPanelLayout = ({ isOpen, friends, onClose }: SettingsPanelL
 			)}
 			<FriendsSection state={friends} />
 			<LanguageSection />
+			<LinksSection onClose={onClose} />
 		</SlideInPanelWidget>
 	);
 }

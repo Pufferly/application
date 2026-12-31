@@ -48,6 +48,10 @@ pub async fn find(app: &AppHandle) -> Result<Option<FoundUpdate>> {
 }
 
 impl FoundUpdate {
+    pub fn version(&self) -> &str {
+        &self.update.version
+    }
+
     pub async fn download(&self, mut on_progress: impl FnMut(u64, Option<u64>)) -> Result<Vec<u8>> {
         let mut done = 0;
         self.update

@@ -5,6 +5,7 @@ export * from "@/assets/icons/iconly/bold/icons/box.icon";
 export * from "@/assets/icons/iconly/bold/icons/category.icon";
 export * from "@/assets/icons/iconly/bold/icons/chat.icon";
 export * from "@/assets/icons/iconly/bold/icons/danger.icon";
+export * from "@/assets/icons/iconly/bold/icons/download.icon";
 export * from "@/assets/icons/iconly/bold/icons/hide.icon";
 export * from "@/assets/icons/iconly/bold/icons/home.icon";
 export * from "@/assets/icons/iconly/bold/icons/info-circle.icon";

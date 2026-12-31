@@ -98,4 +98,24 @@
 		flex-direction: column;
 		gap: var(--spacing-small);
 	}
+
+	&__links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--spacing-small) var(--spacing-large);
+		margin-top: var(--spacing-extra-large);
+		padding-top: var(--spacing-extra-large);
+		border-top: 1px solid var(--base-color-border-faint);
+	}
+
+	&__link {
+		font-size: 14px;
+		line-height: 20px;
+		color: var(--base-color-text-secondary);
+		transition: color var(--ease-out-02s);
+
+		&:hover {
+			color: var(--base-color-text-primary);
+		}
+	}
 }

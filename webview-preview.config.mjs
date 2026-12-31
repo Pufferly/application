@@ -279,6 +279,8 @@ export default {
 			save_settings: null,
 			get_cache_size: 760217600,
 			clear_cache: null,
+			find_update: null,
+			restart_to_update: null,
 			set_language: null,
 			get_live_state: { status: "online", topics: { maintenance: { isOn: false }, online: 1248 } }
 		}

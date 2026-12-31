@@ -74,7 +74,20 @@
 		},
 		"language": {
 			"text": "The launcher interface language."
+		},
+		"links": {
+			"label": "Documents and news",
+			"terms": "Terms",
+			"privacy": "Privacy"
 		}
+	},
+	"update": {
+		"label": "Version {{version}} is out",
+		"title": "Update the launcher?",
+		"text": "Version {{version}} is out. The launcher will close, install the update and open again. Your instances and worlds will stay in place.",
+		"news": "What's new",
+		"later": "Later",
+		"restart": "Restart"
 	},
 	"language": {
 		"label": "Language"
