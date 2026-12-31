@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://pufferly.net"><img src="https://raw.githubusercontent.com/Pufferly/.github/main/profile/assets/banner.svg" alt="Pufferly, a free Minecraft launcher. Every instance in one place." width="100%"></a>
+  <a href="https://pufferly.net"><img src="https://api.pufferly.net/api/v1/readme/banner" alt="Pufferly, a free Minecraft launcher. Every instance in one place." width="100%"></a>
 </p>
 
 <p align="center">
@@ -42,8 +42,8 @@ Pufferly is free. Support pays for the servers and new features and gives no adv
 <p align="center">
   <a href="https://pufferly.net/support">
     <picture>
-      <source media="(prefers-color-scheme: light)" srcset="https://api.pufferly.net/api/v1/support/widget/small?lang=en&theme=light">
-      <img src="https://api.pufferly.net/api/v1/support/widget/small?lang=en&theme=dark" alt="Support Pufferly">
+      <source media="(prefers-color-scheme: light)" srcset="https://api.pufferly.net/api/v1/support/widget/button?lang=en&theme=light">
+      <img src="https://api.pufferly.net/api/v1/support/widget/button?lang=en&theme=dark" alt="Support Pufferly">
     </picture>
   </a>
 </p>
