@@ -1,3 +1,4 @@
+import { HolidayOutfit, imageOf, spotOf } from "@pufferly/holiday";
 import clsx from "clsx";
 import boat from "@/assets/media/boat.webp";
 import santaHat from "@/assets/media/santa-hat.webp";
@@ -7,8 +8,6 @@ import { useHolidayPicture } from "@/renderer/main_window/hooks/holiday-picture.
 import { holidayLook, holidayEffect } from "@/renderer/main_window/utils/holiday-look.util";
 import { HolidayEffectWidget } from "@/renderer/main_window/widget/holiday-effect/holiday-effect.widget";
 import styles from "@/renderer/main_window/widget/start-card/start-card.module.scss";
-import { HolidayOutfit } from "@/shared/interfaces/holiday.interface";
-import { holidayImage } from "@/shared/utils/holiday.util";
 
 const GLINTS = ["first", "second", "third", "fourth", "fifth"] as const;
 const FLOES = [
@@ -90,7 +89,7 @@ const LAYERS: HolidayOutfit[] = ["bow", "hat"];
 const Outfit = ({ outfit, hasOwnBoat }: { outfit: HolidayOutfit; hasOwnBoat: boolean }) => {
 	const holiday = useHoliday();
 	const picture = useHolidayPicture(outfit);
-	const { size, x, y, turn } = holidayLook(holiday).spots[outfit];
+	const { size, x, y, turn } = spotOf(holiday?.decor, outfit);
 
 	if (picture) {
 		return (
@@ -102,7 +101,7 @@ const Outfit = ({ outfit, hasOwnBoat }: { outfit: HolidayOutfit; hasOwnBoat: boo
 			/>
 		);
 	}
-	return !hasOwnBoat && !holidayImage(holiday, outfit) && (
+	return !hasOwnBoat && !imageOf(holiday, outfit) && (
 		<img
 			src={OUTFIT_PICTURES[outfit]}
 			alt=""

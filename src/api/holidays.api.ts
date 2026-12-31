@@ -1,5 +1,5 @@
+import { Holiday } from "@pufferly/holiday";
 import { invoke } from "@tauri-apps/api/core";
-import { Holiday } from "@/shared/interfaces/holiday.interface";
 
 export const holidaysApi = {
 	getAll: () => invoke<Holiday[]>("get_holidays"),

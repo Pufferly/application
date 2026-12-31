@@ -13,6 +13,7 @@
 		"preview:ui": "webview-preview"
 	},
 	"dependencies": {
+		"@pufferly/holiday": "github:Pufferly/holiday#0eea014afa7a083cbe8f52696b7a7b34cd5ff6c0",
 		"@pufferly/skin-viewer": "git+https://github.com/Pufferly/skin-viewer.git#main",
 		"@tauri-apps/api": "^2",
 		"clsx": "^2.1.1",

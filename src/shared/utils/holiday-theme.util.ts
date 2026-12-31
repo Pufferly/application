@@ -1,15 +1,11 @@
-import { Holiday } from "@/shared/interfaces/holiday.interface";
-import { channelsOf, lighten } from "@/shared/utils/color.util";
-
-const MID_PART = 0.25;
-const LIGHT_PART = 0.45;
+import { channelsOf, Holiday, shadesOf } from "@pufferly/holiday";
 
 const accentsOf = (color: string): Record<string, string> => {
-	const light = lighten(color, LIGHT_PART);
+	const [accent, mid, light] = shadesOf(color);
 	return {
-		"--base-color-accent": color,
-		"--base-color-accent-rgb": channelsOf(color).join(", "),
-		"--base-color-accent-mid": lighten(color, MID_PART),
+		"--base-color-accent": accent,
+		"--base-color-accent-rgb": channelsOf(accent).join(", "),
+		"--base-color-accent-mid": mid,
 		"--base-color-accent-light": light,
 		"--base-color-accent-light-rgb": channelsOf(light).join(", ")
 	}

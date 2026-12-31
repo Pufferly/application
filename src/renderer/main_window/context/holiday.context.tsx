@@ -1,9 +1,8 @@
+import { activeOf, endOf, Holiday, imageOf, untilTomorrow } from "@pufferly/holiday";
 import { createContext, PropsWithChildren, useContext, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { holidaysApi } from "@/api/holidays.api";
 import { useLive } from "@/renderer/main_window/context/live.context";
-import { Holiday } from "@/shared/interfaces/holiday.interface";
-import { holidayImage, readHolidays } from "@/shared/utils/holiday.util";
-import { activeOf, endOf, untilTomorrow } from "@/shared/utils/holiday-dates.util";
+import { readHolidays } from "@/shared/utils/holiday.util";
 import { showHolidayTheme } from "@/shared/utils/holiday-theme.util";
 
 const HolidayContext = createContext<Holiday | null>(null);
@@ -32,7 +31,7 @@ export const HolidayProvider = ({ children }: PropsWithChildren) => {
 
 	useEffect(() => {
 		if (!holidays) return;
-		holidaysApi.setIcon(holidayImage(holiday, "site-icon"), holiday ? endOf(holiday, now) : 0).catch(() => undefined);
+		holidaysApi.setIcon(imageOf(holiday, "site-icon"), holiday ? endOf(holiday, now).getTime() : 0).catch(() => undefined);
 	}, [holidays, holiday, now]);
 
 	useEffect(() => {
