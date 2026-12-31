@@ -1,0 +1,1 @@
+export const hiddenEmail = (email: string): string => email.replace(/^(.)[^@]*/, "$1•••••");

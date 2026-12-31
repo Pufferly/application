@@ -7,7 +7,7 @@ use reqwest::Method;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 use std::sync::{Mutex, MutexGuard, PoisonError};
-use tauri::{AppHandle, State};
+use tauri::{AppHandle, Manager, State};
 use tauri_plugin_opener::OpenerExt;
 use tokio::select;
 use tokio::sync::watch;
@@ -104,6 +104,17 @@ async fn enter(app: &AppHandle, token: String, tokens: Tokens) -> Result<(), Api
     if let Some(refresh_token) = tokens.refresh_token {
         token::save(app, Secret::Microsoft, refresh_token).await;
     }
+    Ok(())
+}
+
+pub async fn open_restored(app: &AppHandle, token: String) -> Result<(), ApiError> {
+    let microsoft = app.state::<Microsoft>();
+    let tokens = microsoft.progress().tokens.clone();
+    match tokens {
+        Some(tokens) => enter(app, token, tokens).await?,
+        None => account::open(app, token).await?
+    }
+    microsoft.restart();
     Ok(())
 }
 

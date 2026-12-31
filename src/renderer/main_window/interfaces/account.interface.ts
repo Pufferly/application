@@ -21,6 +21,11 @@ export interface AccountState {
 	ended: ApiError | null;
 }
 
+export interface AccountDetails {
+	email: string | null;
+	createdAt: string;
+}
+
 export interface PlayerProps {
 	profile: Profile;
 	skin: string | null;

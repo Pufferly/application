@@ -201,6 +201,14 @@
 		"question": "Wrong account?",
 		"other-way": "Sign in another way"
 	},
+	"restore": {
+		"title": "The account is being deleted",
+		"text": "You can still get it back: friends, skins and play time are in place.",
+		"notice": "You deleted the account {{name}}. It will be gone on {{date}}.",
+		"submit": "Restore account",
+		"cancel": "Don't restore",
+		"again": "Sign in again"
+	},
 	"bootstrap": {
 		"label": "Starting the launcher",
 		"retry": "Try again",
@@ -358,7 +366,11 @@
 		"xbox-child": "This is a child account. An adult has to add it to a Microsoft family group.",
 		"xbox-country": "Xbox is not available in this account's country. Use another one.",
 		"xbox-no-account": "This account has no Xbox profile. Create one at xbox.com or use another account.",
-		"minecraft-not-owned-email": "{{email}} has no Minecraft: Java Edition. Use another account."
+		"minecraft-not-owned-email": "{{email}} has no Minecraft: Java Edition. Use another account.",
+		"account-deleting": "The account {{name}} will be deleted on {{date}}. To get it back, sign in before that day.",
+		"account-in-team": "You are on the Pufferly team. The owner has to remove your role first.",
+		"restore-expired": "More than 15 minutes have passed. Sign in again.",
+		"account-restored": "The account is restored, but signing in failed. Sign in again."
 	},
 	"home": {
 		"title": "Home",
@@ -403,6 +415,42 @@
 		"account": "Account",
 		"panel": "Team panel",
 		"sign-out": "Sign out"
+	},
+	"account": {
+		"title": "Account",
+		"sections": {
+			"profile": "Profile",
+			"security": "Security",
+			"devices": "Devices"
+		},
+		"since": "With us since {{date}}",
+		"email-since": "{{email}} · with us since {{date}}",
+		"delete": {
+			"heading": "Delete account",
+			"text": "The account is deleted after 14 days. You can change your mind until then.",
+			"team": "You are on the Pufferly team. The owner has to remove your role first.",
+			"title": "Delete the account {{name}}?",
+			"warning": "You will be signed out on all devices right away. To get the account back, sign in to it within 14 days.",
+			"gone": "Will be deleted",
+			"gone-items": [
+				"nickname and sign-in details",
+				"skins and capes in Pufferly",
+				"friends and play time"
+			],
+			"stays": "Will stay",
+			"stays-items": [
+				"instances and worlds on this computer",
+				"Microsoft account and Minecraft"
+			],
+			"password": "Password",
+			"name": "Type the nickname {{name}}",
+			"no-password": "Enter your password",
+			"no-name": "Type your nickname",
+			"wrong-password": "Wrong password.",
+			"wrong-name": "The nickname does not match.",
+			"cancel": "Cancel",
+			"agree": "Delete account"
+		}
 	},
 	"panel-question": {
 		"title": "Sign in to the panel?",

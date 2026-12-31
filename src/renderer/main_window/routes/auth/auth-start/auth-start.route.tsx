@@ -7,14 +7,16 @@ import { useAuthNotice } from "@/renderer/main_window/hooks/auth-notice.use";
 import { AuthRoute } from "@/renderer/main_window/layout/route/auth-route/auth-route.parts";
 import styles from "@/renderer/main_window/routes/auth/auth-start/auth-start.module.scss";
 import { AuthStart } from "@/renderer/main_window/routes/auth/auth-start/auth-start.parts";
+import { apiErrorText } from "@/renderer/main_window/utils/api-error.util";
 import { HolidayMarkWidget } from "@/renderer/main_window/widget/holiday-logo/holiday-logo.widget";
 import { NoticeWidget } from "@/renderer/main_window/widget/notice/notice.widget";
 
 export const AuthStartRoute = () => {
-	const { t } = useTranslation();
+	const { t, i18n } = useTranslation();
 	const navigate = useNavigate();
 	const { ended } = useAccount();
-	const { notice, isOffline } = useAuthNotice(ended);
+	const isDeleting = ended?.code === "account-deleting";
+	const { notice, isOffline } = useAuthNotice(isDeleting ? null : ended, isDeleting ? apiErrorText(t, i18n.language, ended) : null);
 
 	return (
 		<AuthRoute.Card

@@ -7,6 +7,7 @@ export const ROUTES = {
 	catalog: "/catalog",
 	catalogPack: "/catalog/:slug",
 	skins: "/skins",
+	account: "/account",
 	auth: "/auth",
 	signIn: "/auth/sign-in",
 	forgotPassword: "/auth/forgot-password",
@@ -15,5 +16,6 @@ export const ROUTES = {
 	signUp: "/auth/sign-up",
 	signUpCode: "/auth/sign-up-code",
 	microsoft: "/auth/microsoft",
-	microsoftSignUp: "/auth/microsoft-sign-up"
+	microsoftSignUp: "/auth/microsoft-sign-up",
+	restore: "/auth/restore"
 }

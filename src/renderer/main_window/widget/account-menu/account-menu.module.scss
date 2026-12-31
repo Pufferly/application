@@ -54,6 +54,14 @@
 			font-size: 18px;
 			line-height: 24px;
 		}
+
+		&--large {
+			width: 48px;
+			height: 48px;
+			border-radius: var(--border-radius-8px);
+			font-size: 20px;
+			line-height: 28px;
+		}
 	}
 
 	&__title {

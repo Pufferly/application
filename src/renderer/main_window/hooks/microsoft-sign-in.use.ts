@@ -44,6 +44,10 @@ export const useMicrosoftSignIn = (initialError: ApiError | null) => {
 		} catch (problem) {
 			if (!isCurrent()) return;
 			const failure = apiErrorOf(problem);
+			if (failure.code === "account-deleting") {
+				navigate(ROUTES.restore, { replace: true, state: failure });
+				return;
+			}
 			isConfirmedRef.current = isConfirmedRef.current && TEMPORARY.includes(failure.code);
 			show("failed", failure);
 		}

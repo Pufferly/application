@@ -1,4 +1,5 @@
 pub mod capes;
+pub mod deletion;
 pub mod password_reset;
 pub mod sign_up;
 pub mod wardrobe;

@@ -5,5 +5,7 @@ export interface ApiError {
 	until?: number | null;
 	version?: string;
 	email?: string;
+	name?: string;
+	restoreToken?: string;
 	reason?: string | null;
 }

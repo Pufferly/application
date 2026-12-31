@@ -4,12 +4,14 @@ import { ROUTES } from "@/renderer/main_window/constants/routes.constant";
 import { useAccount } from "@/renderer/main_window/context/account.context";
 import { AuthRouteLayout } from "@/renderer/main_window/layout/route/auth-route/auth-route.layout";
 import { HomeRouteLayout } from "@/renderer/main_window/layout/route/home-route/home-route.layout";
+import { AccountRoute } from "@/renderer/main_window/routes/account/account.route";
 import { AuthStartRoute } from "@/renderer/main_window/routes/auth/auth-start/auth-start.route";
 import { ForgotPasswordRoute } from "@/renderer/main_window/routes/auth/forgot-password/forgot-password.route";
 import { MicrosoftRoute } from "@/renderer/main_window/routes/auth/microsoft/microsoft.route";
 import { MicrosoftSignUpRoute } from "@/renderer/main_window/routes/auth/microsoft-sign-up/microsoft-sign-up.route";
 import { NewPasswordRoute } from "@/renderer/main_window/routes/auth/new-password/new-password.route";
 import { ResetCodeRoute } from "@/renderer/main_window/routes/auth/reset-code/reset-code.route";
+import { RestoreRoute } from "@/renderer/main_window/routes/auth/restore/restore.route";
 import { SignInRoute } from "@/renderer/main_window/routes/auth/sign-in/sign-in.route";
 import { SignUpRoute } from "@/renderer/main_window/routes/auth/sign-up/sign-up.route";
 import { SignUpCodeRoute } from "@/renderer/main_window/routes/auth/sign-up-code/sign-up-code.route";
@@ -85,6 +87,10 @@ export const AppRoutes = () => {
 								path={ROUTES.skins}
 								element={<SkinsRoute />}
 							/>
+							<Route
+								path={ROUTES.account}
+								element={<AccountRoute />}
+							/>
 						</Route>
 						{redirectTo(ROUTES.home)}
 					</Routes>
@@ -128,6 +134,10 @@ export const AppRoutes = () => {
 							<Route
 								path={ROUTES.microsoftSignUp}
 								element={<MicrosoftSignUpRoute />}
+							/>
+							<Route
+								path={ROUTES.restore}
+								element={<RestoreRoute />}
 							/>
 						</Route>
 						{redirectTo(ROUTES.auth)}

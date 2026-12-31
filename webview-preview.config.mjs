@@ -111,6 +111,12 @@ export default {
 			get_account_state: { isKnown: true, profile: null, ended: null },
 			sign_in: null,
 			sign_out: null,
+			get_account_details: { email: "builder42@gmail.com", createdAt: "2026-11-10T12:00:00.000Z" },
+			delete_account: () => {
+				if (window.__previewDeleteError) throw { code: window.__previewDeleteError };
+				return null;
+			},
+			restore_account: null,
 			open_panel: null,
 			answer_panel: null,
 			start_password_reset: { resetToken: "preview" },
@@ -118,7 +124,7 @@ export default {
 			verify_password_reset: null,
 			complete_password_reset: null,
 			cancel_password_reset: null,
-			get_terms_version: "2026-12-29",
+			get_terms_version: "2026-12-31",
 			is_nickname_taken: false,
 			start_sign_up: { pendingToken: "preview" },
 			resend_sign_up: null,

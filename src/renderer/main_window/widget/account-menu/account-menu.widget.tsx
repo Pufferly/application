@@ -1,9 +1,11 @@
 import clsx from "clsx";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router";
 import { accountApi } from "@/api/account.api";
 import { panelApi } from "@/api/panel.api";
 import { ArrowDown2Icon } from "@/assets/icons/iconly/bold";
+import { ROUTES } from "@/renderer/main_window/constants/routes.constant";
 import { useAccountMenu } from "@/renderer/main_window/hooks/account-menu.use";
 import { useSkinWait } from "@/renderer/main_window/hooks/skin-wait.use";
 import { PlayerProps } from "@/renderer/main_window/interfaces/account.interface";
@@ -15,10 +17,16 @@ import { HolidayCapWidget } from "@/renderer/main_window/widget/holiday-cap/holi
 export const AccountMenuWidget = ({ profile, skin }: PlayerProps) => {
 	const { t } = useTranslation();
 	const { ref, controlRef, isOpen, toggle, onKeyDown } = useAccountMenu();
+	const navigate = useNavigate();
 	const menuId = useId();
 	const isWaiting = useSkinWait(skin);
 	const name = mainNameOf(profile);
 	const provider = providerOf(profile);
+
+	const openAccount = () => {
+		toggle();
+		void navigate(ROUTES.account);
+	}
 
 	const openPanel = () => {
 		toggle();
@@ -50,7 +58,10 @@ export const AccountMenuWidget = ({ profile, skin }: PlayerProps) => {
 					role={profile.role}
 				/>
 				<AccountMenu.Divider />
-				<AccountMenu.Item text={t("account-menu.account")} />
+				<AccountMenu.Item
+					text={t("account-menu.account")}
+					onPress={openAccount}
+				/>
 				{isInTeam(profile) && (
 					<AccountMenu.Item
 						text={t("account-menu.panel")}

@@ -10,7 +10,7 @@ import { TooltipWidget } from "@/shared/widget";
 interface HeadProps {
 	name: string;
 	skin: string | null;
-	size: "small" | "medium";
+	size: "small" | "medium" | "large";
 	isWaiting?: boolean;
 }
 

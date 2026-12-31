@@ -1,0 +1,75 @@
+.account {
+	display: flex;
+	flex-direction: column;
+	gap: var(--spacing-extra-large);
+
+	&__header {
+		display: flex;
+		align-items: center;
+		min-height: 40px;
+	}
+
+	&__title {
+		font-size: 24px;
+		font-weight: 700;
+		line-height: 32px;
+	}
+
+	&__player {
+		display: flex;
+		gap: var(--spacing-large);
+		align-items: center;
+	}
+
+	&__texts {
+		display: flex;
+		flex-direction: column;
+		gap: var(--spacing-extra-small);
+		min-width: 0;
+	}
+
+	&__caption {
+		font-size: 16px;
+		font-weight: 600;
+		line-height: 24px;
+	}
+
+	&__details {
+		min-height: 20px;
+		font-size: 14px;
+		line-height: 20px;
+		color: var(--base-color-text-secondary);
+		overflow-wrap: anywhere;
+	}
+
+	&__delete {
+		display: flex;
+		gap: var(--spacing-extra-large);
+		align-items: center;
+		justify-content: space-between;
+		padding-top: var(--spacing-extra-large);
+		border-top: 1px solid var(--base-color-border-faint);
+	}
+
+	&__lists {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: var(--spacing-large);
+		margin: var(--spacing-large) 0;
+	}
+
+	&__list-title {
+		font-size: 14px;
+		font-weight: 600;
+		line-height: 20px;
+	}
+
+	&__items {
+		margin-top: var(--spacing-extra-small);
+		padding-left: 18px;
+		font-size: 14px;
+		line-height: 20px;
+		color: var(--base-color-text-secondary);
+		list-style: disc;
+	}
+}
