@@ -8,6 +8,12 @@ const FRINGE_DROPS = [22.3, 22.6, 22.9, 21.7, 21.5, 22.8, 21.4, 21, 21.7, 20.8, 
 const FRINGE_RISES = [16.5, 16.2, 16.8, 15.3, 15.2, 16.7, 15.8, 14.6, 16.8, 15.2, 15.8, 15.6, 15.8, 15.5, 15.4];
 const ICICLES = [0.55, 1, 0.4, 0.75, 0.3, 0.9, 0.5];
 
+const MIN_BEND = 8;
+const MAX_BEND = 20;
+const OVERHANG = 3;
+const ARM = 6;
+const DROOP = 0.75;
+
 const SIZES = {
 	small: { corner: 12, part: 0.5, hillStep: 100, dropStep: 90, fringe: 0.8, icicleStep: 12, icicleBase: 13, icicleLength: 8, shade: 2 },
 	medium: { corner: 14, part: 0.75, hillStep: 160, dropStep: 130, fringe: 1, icicleStep: 20, icicleBase: 17, icicleLength: 13, shade: 2 },
@@ -73,24 +79,68 @@ const iciclesOf = (start: number, length: number, size: CapScale): string => {
 	}).join("");
 }
 
-export const capPath = (width: number, size: CapScale, shape: CapShape): string => {
+const bendOf = (radius: number): number => Math.min(Math.max(radius, MIN_BEND), MAX_BEND);
+
+export const isHugging = (size: CapScale, shape: CapShape): boolean => size === "small" && shape !== "fringe";
+
+export const hugInset = (radius: number): number => {
+	const depth = Math.max(0, radius - MAX_BEND);
+	return short(radius - Math.sqrt(radius ** 2 - depth ** 2) - OVERHANG);
+}
+
+interface CapEnds {
+	corner: number;
+	start: string;
+	right: string;
+	left: string;
+}
+
+const hugEnds = (width: number, radius: number, top: number, low: number): CapEnds => {
+	const bend = bendOf(radius);
+	const corner = bend + 2 * OVERHANG;
+	const end = short(low + bend * DROOP);
+	const tip = short(end + ARM * 0.65);
+	const shoulder = short(top + (end - top) * 0.4);
+	const elbow = short(low + (end - low) * 0.4);
+	const reach = short(ARM + (corner - ARM) * 0.4);
+	return {
+		corner,
+		start: `M0 ${end}C0 ${shoulder} ${short(corner * 0.4)} ${top} ${corner} ${top}`,
+		right: `C${short(width - corner * 0.4)} ${top} ${width} ${shoulder} ${width} ${end}C${width} ${tip} ${width - ARM} ${tip} ${width - ARM} ${end}`
+			+ `C${width - ARM} ${elbow} ${short(width - reach)} ${low} ${width - corner} ${low}`,
+		left: `C${reach} ${low} ${ARM} ${elbow} ${ARM} ${end}C${ARM} ${tip} 0 ${tip} 0 ${end}Z`
+	}
+}
+
+const softEnds = (width: number, size: CapScale, isWave: boolean, top: number, low: number): CapEnds => {
+	const { corner, part } = SIZES[size];
+	const side = 13 * part;
+	const end = isWave ? 24 * part : low - 2;
+	const tail = isWave ? 32 * part : low + 1;
+	return {
+		corner,
+		start: `M0 ${end}C0 ${side} ${corner * 0.4} ${top} ${corner} ${top}`,
+		right: `C${width - corner * 0.4} ${top} ${width} ${side} ${width} ${end}C${width} ${tail} ${width - corner * 0.45} ${low} ${width - corner} ${low}`,
+		left: `C${corner * 0.45} ${low} 0 ${tail} 0 ${end}Z`
+	}
+}
+
+export const capPath = (width: number, radius: number, size: CapScale, shape: CapShape): string => {
 	if (shape === "fringe") return fringePath(width, size);
-	const { corner, part, hillStep, dropStep, icicleBase } = SIZES[size];
+	const { part, hillStep, dropStep, icicleBase } = SIZES[size];
 	const isWave = shape === "wave";
-	const [top, side] = [7 * part, 13 * part];
+	const top = 7 * part;
 	const low = isWave ? 28 * part : icicleBase;
-	const end = isWave ? 24 * part : icicleBase - 2;
-	const tail = isWave ? 32 * part : icicleBase + 1;
+	const { corner, start, right, left } = isHugging(size, shape) ? hugEnds(width, radius, top, low) : softEnds(width, size, isWave, top, low);
 	const length = width - 2 * corner;
 	return [
-		`M0 ${end}C0 ${side} ${corner * 0.4} ${top} ${corner} ${top}`,
+		start,
 		waves({ x: corner, y: top }, hillsOf(corner, length, hillStep, scaled(HILLS, part), top)),
-		`C${width - corner * 0.4} ${top} ${width} ${side} ${width} ${end}`,
-		`C${width} ${tail} ${width - corner * 0.45} ${low} ${width - corner} ${low}`,
+		right,
 		isWave
 			? waves({ x: width - corner, y: low }, dropsOf(width - corner, length, dropStep, scaled(DROPS, part), scaled(RISES, part), low))
 			: iciclesOf(width - corner, length, size),
-		`C${corner * 0.45} ${low} 0 ${tail} 0 ${end}Z`
+		left
 	].join("");
 }
 

@@ -1,6 +1,8 @@
 import clsx from "clsx";
-import { useLayoutEffect, useRef, useState } from "react";
-import { shadeOffset, capPath } from "@/renderer/main_window/utils/holiday-cap.util";
+import { useRef } from "react";
+import { useCapFit } from "@/renderer/main_window/hooks/cap-fit.use";
+import { cornerShift } from "@/renderer/main_window/utils/cap-fit.util";
+import { capPath, hugInset, isHugging, shadeOffset } from "@/renderer/main_window/utils/holiday-cap.util";
 import styles from "@/renderer/main_window/widget/holiday-edge/holiday-edge.module.scss";
 import { CapShape } from "@/shared/interfaces/holiday.interface";
 import { darken } from "@/shared/utils/color.util";
@@ -8,6 +10,9 @@ import { darken } from "@/shared/utils/color.util";
 const SHADE = "#BFE3FB";
 const WHITE = "#FFFFFF";
 const SHADE_PART = 0.25;
+const OVERHANG = 3;
+
+const insetOf = (radius: number, isHugged: boolean): number => isHugged ? hugInset(radius) : cornerShift(radius) - OVERHANG;
 
 interface HolidayEdgeWidgetProps {
 	color: string;
@@ -17,19 +22,11 @@ interface HolidayEdgeWidgetProps {
 
 export const HolidayEdgeWidget = ({ color, shape = "wave", isSmall = false }: HolidayEdgeWidgetProps) => {
 	const edgeRef = useRef<SVGSVGElement>(null);
-	const [width, setWidth] = useState(0);
+	const fit = useCapFit(edgeRef);
 	const size = isSmall ? "small" : "large";
-	const path = width ? capPath(width, size, shape) : undefined;
-
-	useLayoutEffect(() => {
-		const edge = edgeRef.current;
-		if (!edge) return;
-		const measure = () => setWidth(edge.clientWidth);
-		const sizes = new ResizeObserver(measure);
-		measure();
-		sizes.observe(edge);
-		return () => sizes.disconnect();
-	}, []);
+	const inset = fit ? insetOf(fit.radius, isHugging(size, shape)) : 0;
+	const width = fit ? fit.width - inset * 2 : 0;
+	const path = fit ? capPath(width, fit.radius, size, shape) : undefined;
 
 	return (
 		<svg
@@ -40,6 +37,7 @@ export const HolidayEdgeWidget = ({ color, shape = "wave", isSmall = false }: Ho
 					[styles["holiday-edge--small"]]: isSmall
 				}
 			)}
+			style={fit ? { left: inset, width } : undefined}
 			aria-hidden
 		>
 			<path
