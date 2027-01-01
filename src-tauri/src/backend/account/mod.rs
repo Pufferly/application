@@ -2,6 +2,7 @@ pub mod capes;
 pub mod deletion;
 pub mod password_reset;
 pub mod sign_up;
+pub mod terms;
 pub mod wardrobe;
 
 use super::api::{Api, ApiError, GUEST};
@@ -16,6 +17,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
+use terms::Terms;
 use tauri::{AppHandle, Emitter, Manager, State, async_runtime};
 use tokio::sync::watch;
 use tokio::time::{Instant, timeout};
@@ -45,6 +47,7 @@ pub struct AccountState {
     #[serde(flatten)]
     worn: Worn,
     ended: Option<ApiError>,
+    terms: Option<Terms>,
     #[serde(skip)]
     is_fresh: bool
 }
@@ -100,6 +103,13 @@ impl Account {
 }
 
 #[derive(Deserialize)]
+struct Me {
+    #[serde(flatten)]
+    profile: Profile,
+    terms: Option<Terms>
+}
+
+#[derive(Deserialize)]
 pub struct SignedIn {
     pub token: String
 }
@@ -111,7 +121,16 @@ fn show(app: &AppHandle, state: AccountState) {
     discord::refresh(app);
 }
 
-fn show_signed_in(app: &AppHandle, profile: Profile, is_fresh: bool) {
+fn show_terms(app: &AppHandle, token: &str, terms: Option<Terms>) {
+    let account = app.state::<Account>();
+    if account.has(token) {
+        let mut state = account.state();
+        state.terms = terms;
+        let _ = app.emit_to(windows::MAIN, STATE_EVENT, state.clone());
+    }
+}
+
+fn show_signed_in(app: &AppHandle, Me { profile, terms }: Me, is_fresh: bool) {
     PROFILE.save(app, &profile);
     let worn = {
         let account = app.state::<Account>();
@@ -119,7 +138,7 @@ fn show_signed_in(app: &AppHandle, profile: Profile, is_fresh: bool) {
         if state.wears(&profile) { state.worn.clone() } else { Worn::default() }
     };
     let is_settled = worn.changed_at.is_none_or(|changed_at| changed_at.elapsed() > MOJANG_DELAY);
-    show(app, AccountState { profile: Some(profile.clone()), worn, is_fresh, ..Default::default() });
+    show(app, AccountState { profile: Some(profile.clone()), worn, terms, is_fresh, ..Default::default() });
     if is_settled {
         async_runtime::spawn(refresh_skin(app.clone(), profile));
     }
@@ -167,12 +186,12 @@ pub async fn confirm(app: AppHandle, token: String) {
     if std::mem::take(&mut app.state::<Account>().state().is_fresh) {
         return;
     }
-    let answer = Api::signed(token.clone()).get::<Profile>("me").await;
+    let answer = Api::signed(token.clone()).get::<Me>("me").await;
     if !app.state::<Account>().has(&token) {
         return;
     }
     match answer {
-        Ok(profile) => show_signed_in(&app, profile, false),
+        Ok(me) => show_signed_in(&app, me, false),
         Err(error) if error.ends_session() => forget(&app, Some(error)).await,
         Err(_) => {}
     }
@@ -200,15 +219,15 @@ pub fn get_account_state(account: State<Account>) -> AccountState {
 
 pub async fn open(app: &AppHandle, token: String) -> Result<(), ApiError> {
     let api = Api::signed(token.clone());
-    let profile = match api.get::<Profile>("me").await {
-        Ok(profile) => profile,
+    let me = match api.get::<Me>("me").await {
+        Ok(me) => me,
         Err(error) => {
             let _ = api.change(Method::POST, "auth/sign-out").await;
             return Err(error);
         }
     };
     token::save(app, Secret::Account, token.clone()).await;
-    show_signed_in(app, profile, true);
+    show_signed_in(app, me, true);
     app.state::<Account>().token.send_replace(Some(token));
     Ok(())
 }
@@ -238,6 +257,20 @@ mod tests {
         assert_eq!(device_name("Дім\n"), "Дім");
         assert_eq!(device_name(" "), "PC");
         assert_eq!(device_name(&"x".repeat(80)).len(), LONGEST_NAME);
+    }
+
+    #[test]
+    fn reads_the_player_with_and_without_new_terms() {
+        let me = |terms: Value| {
+            let mut answer = json!({ "id": "1", "nickname": "Notch", "email": null });
+            answer["terms"] = terms;
+            serde_json::from_value::<Me>(answer).unwrap()
+        };
+        let change = json!({ "title": { "ru": "a" }, "text": { "ru": "b" } });
+        let terms = json!({ "version": "2027-01-15", "isInForce": true, "changes": [change] });
+        assert_eq!(serde_json::to_value(me(terms.clone()).terms).unwrap(), terms);
+        assert!(me(Value::Null).terms.is_none() && me(Value::Null).profile.nickname.is_some());
+        assert!(serde_json::from_value::<Me>(json!({ "id": "1" })).unwrap().terms.is_none());
     }
 
     #[test]

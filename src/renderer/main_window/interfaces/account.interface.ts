@@ -1,5 +1,6 @@
 import type { SkinModel } from "@pufferly/skin-viewer";
 import { ApiError } from "@/renderer/main_window/interfaces/api-error.interface";
+import { Locale } from "@/shared/interfaces/localization.interface";
 
 export type Role = "user" | "moderator" | "administrator" | "owner";
 export type Provider = "microsoft" | "pufferly";
@@ -12,6 +13,17 @@ export interface Profile {
 	role: Role | null;
 }
 
+export interface TermsChange {
+	title: Record<Locale, string>;
+	text: Record<Locale, string>;
+}
+
+export interface Terms {
+	version: string;
+	isInForce: boolean;
+	changes: TermsChange[];
+}
+
 export interface AccountState {
 	isKnown: boolean;
 	profile: Profile | null;
@@ -19,6 +31,7 @@ export interface AccountState {
 	skinId: string | null;
 	skinModel: SkinModel | null;
 	ended: ApiError | null;
+	terms: Terms | null;
 }
 
 export interface AccountDetails {

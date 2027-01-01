@@ -12,7 +12,7 @@ interface PopupWidgetProps {
 	text: string;
 	actions: ReactNode;
 	focusRef?: RefObject<HTMLElement | null>;
-	onClose: () => void;
+	onClose?: () => void;
 }
 
 export const PopupWidget = ({ title, text, actions, focusRef, children, onClose }: PropsWithChildren<PopupWidgetProps>) => {
@@ -35,7 +35,7 @@ export const PopupWidget = ({ title, text, actions, focusRef, children, onClose 
 				isPressedOutsideRef.current = event.target === event.currentTarget;
 			}}
 			onClick={event => {
-				if (event.target === event.currentTarget && isPressedOutsideRef.current) onClose();
+				if (event.target === event.currentTarget && isPressedOutsideRef.current) onClose?.();
 			}}
 		>
 			<motion.div

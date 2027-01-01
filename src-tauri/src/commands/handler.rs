@@ -44,6 +44,7 @@ macro_rules! handler {
             crate::backend::account::sign_up::resend_sign_up,
             crate::backend::account::sign_up::verify_sign_up,
             crate::backend::account::sign_up::cancel_sign_up,
+            crate::backend::account::terms::accept_terms,
             crate::backend::account::wardrobe::get_game_skins,
             crate::backend::account::wardrobe::wear_skin,
             crate::backend::account::wardrobe::get_own_skins,

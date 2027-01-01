@@ -183,7 +183,22 @@
 	},
 	"terms": {
 		"accept": "I accept the <terms>Terms</terms> and the <privacy>Privacy Policy</privacy>",
-		"accept-with-age": "I am {{age}} or older and accept the <terms>Terms</terms> and the <privacy>Privacy Policy</privacy>"
+		"accept-with-age": "I am {{age}} or older and accept the <terms>Terms</terms> and the <privacy>Privacy Policy</privacy>",
+		"notice": {
+			"title": "The terms change on {{date}}",
+			"text": "You don't need to do anything now, but you can read them in advance.",
+			"text-changes": "You don't need to do anything now. Here is what changes:",
+			"agree": "Got it"
+		},
+		"consent": {
+			"title": "We updated the terms",
+			"text": "To keep using Pufferly, read and accept them.",
+			"text-changes": "To keep using Pufferly, read and accept them. Here is what changed:",
+			"delete": "Delete account",
+			"sign-out": "Sign out",
+			"agree": "Accept",
+			"reason": "Tick the box first"
+		}
 	},
 	"sign-up": {
 		"title": "Create an account",

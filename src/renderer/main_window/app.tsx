@@ -7,6 +7,7 @@ import { HolidayProvider } from "@/renderer/main_window/context/holiday.context"
 import { LiveProvider } from "@/renderer/main_window/context/live.context";
 import { RoleIconsProvider } from "@/renderer/main_window/context/role-icons.context";
 import { SettingsProvider } from "@/renderer/main_window/context/settings.context";
+import { TermsPopupLayout } from "@/renderer/main_window/layout/terms-popup/terms-popup.layout";
 import { TitleWindowLayout } from "@/renderer/main_window/layout/title-window/title-window.layout";
 import { AppRoutes } from "@/renderer/main_window/routes/app.routes";
 import { hideLoading } from "@/renderer/main_window/utils/loading.util";
@@ -25,6 +26,7 @@ export const App = () => {
 					<main className={styles["app__content"]}>
 						<AppRoutes />
 					</main>
+					<TermsPopupLayout />
 				</div>
 			</HashRouter>
 		</ComposeProvidersWidget>
