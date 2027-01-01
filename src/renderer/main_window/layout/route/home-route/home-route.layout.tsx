@@ -1,5 +1,4 @@
 import { Outlet } from "react-router";
-import { GameProvider } from "@/renderer/main_window/context/game.context";
 import { InstancesProvider } from "@/renderer/main_window/context/instances.context";
 import { PackInstallsProvider } from "@/renderer/main_window/context/pack-installs.context";
 import { UnreadNewsProvider } from "@/renderer/main_window/context/unread-news.context";
@@ -12,20 +11,18 @@ import { PanelQuestionWidget } from "@/renderer/main_window/widget/panel-questio
 export const HomeRouteLayout = ({ profile, skin }: PlayerProps) => (
 	<UnreadNewsProvider key={profile.id}>
 		<InstancesProvider>
-			<GameProvider>
-				<PackInstallsProvider>
-					<div className={styles["home"]}>
-						<HomeSidebarLayout
-							profile={profile}
-							skin={skin}
-						/>
-						<div className={styles["home__content"]}>
-							<Outlet />
-						</div>
+			<PackInstallsProvider>
+				<div className={styles["home"]}>
+					<HomeSidebarLayout
+						profile={profile}
+						skin={skin}
+					/>
+					<div className={styles["home__content"]}>
+						<Outlet />
 					</div>
-					<PanelQuestionWidget name={mainNameOf(profile)} />
-				</PackInstallsProvider>
-			</GameProvider>
+				</div>
+				<PanelQuestionWidget name={mainNameOf(profile)} />
+			</PackInstallsProvider>
 		</InstancesProvider>
 	</UnreadNewsProvider>
 );
