@@ -3,6 +3,7 @@ name: Release
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -32,7 +33,14 @@ jobs:
           node-version: 24
 
       - name: Check the version and the update key
-        run: node scripts/check-release.mjs "$GITHUB_REF_NAME"
+        env:
+          IS_TRIAL: ${{ github.event_name == 'workflow_dispatch' }}
+        run: |
+          if [ "$IS_TRIAL" = true ]; then
+            node scripts/check-release.mjs "v$(jq -r .version package.json)"
+          else
+            node scripts/check-release.mjs "$GITHUB_REF_NAME"
+          fi
 
       - name: Install packages
         env:
@@ -55,13 +63,28 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: npx tauri build --bundles nsis --config '{"bundle":{"createUpdaterArtifacts":true}}' -- --locked
 
+      - name: Check the signature
+        run: node scripts/check-signature.mjs "$BUNDLE"
+
       - name: Make the setup file
         run: node scripts/make-setup.mjs src-tauri/target/release/pufferly.exe "$BUNDLE"
 
       - name: Describe the files
         run: node scripts/describe-release.mjs "$BUNDLE"
 
+      - name: Keep the trial installer
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v7
+        with:
+          name: pufferly-trial
+          path: |
+            ${{ env.BUNDLE }}/*.exe
+            ${{ env.BUNDLE }}/release.json
+          if-no-files-found: error
+          retention-days: 3
+
       - name: Publish on GitHub
+        if: github.event_name == 'push'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
