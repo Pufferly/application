@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { generatePath, useNavigate } from "react-router";
 import { DangerIcon } from "@/assets/icons/iconly/bold";
-import { ArrowRightCircleIcon, SettingIcon } from "@/assets/icons/iconly/bulk";
+import { PlayIcon, SettingIcon } from "@/assets/icons/iconly/bulk";
 import { LOADER_NAMES } from "@/renderer/main_window/constants/loader.constant";
 import { ROUTES } from "@/renderer/main_window/constants/routes.constant";
 import { useGameActivity } from "@/renderer/main_window/context/game.context";
@@ -155,7 +155,7 @@ const Actions = ({ instance: { id, loader } }: InstanceProps) => {
 							text={t("instance.play")}
 							variant="primary"
 							size="medium"
-							icon={ArrowRightCircleIcon}
+							icon={PlayIcon}
 							isWide
 							onPress={play}
 						/>

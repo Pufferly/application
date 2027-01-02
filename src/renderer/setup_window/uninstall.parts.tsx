@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { setupApi } from "@/api/setup.api";
+import { DeleteIcon } from "@/assets/icons/iconly/bulk";
 import styles from "@/renderer/setup_window/app.module.scss";
 import { useUninstall } from "@/renderer/setup_window/hooks/uninstall.use";
 import { Setup as SetupInfo } from "@/renderer/setup_window/interfaces/setup.interface";
@@ -39,6 +40,7 @@ const Question = ({ setup: { dataFolder }, uninstall }: PartProps & { setup: Set
 					<ButtonWidget
 						text={t("setup.uninstall.action")}
 						variant="danger"
+						icon={DeleteIcon}
 						isLoading={isAsking}
 						onPress={ask}
 					/>
@@ -78,6 +80,7 @@ const Open = ({ uninstall }: PartProps) => {
 					<ButtonWidget
 						text={t("setup.uninstall.open.action")}
 						variant="danger"
+						icon={DeleteIcon}
 						onPress={() => void uninstall.uninstall()}
 					/>
 				</>

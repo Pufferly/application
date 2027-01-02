@@ -1,5 +1,6 @@
 import { AnimatePresence } from "framer-motion";
 import { useTranslation } from "react-i18next";
+import { DeleteIcon } from "@/assets/icons/iconly/bulk";
 import { useCacheClear } from "@/renderer/main_window/hooks/cache-clear.use";
 import styles from "@/renderer/main_window/layout/settings-panel/settings-panel.module.scss";
 import { SettingsPanel } from "@/renderer/main_window/layout/settings-panel/settings-panel.parts";
@@ -26,6 +27,7 @@ const ClearCachePopup = ({ clearing, size }: { clearing: ReturnType<typeof useCa
 					<ButtonWidget
 						text={t("settings.folder.clear.agree")}
 						variant="danger"
+						icon={DeleteIcon}
 						disabledReason={isBusy ? t("settings.folder.clear.busy") : undefined}
 						isLoading={isClearing}
 						onPress={() => void clear()}
@@ -78,6 +80,7 @@ export const FolderSection = ({ folder }: { folder: string }) => {
 				<ButtonWidget
 					variant="secondary"
 					text={t("settings.folder.clear-cache")}
+					icon={DeleteIcon}
 					isDisabled={size === null}
 					disabledReason={reasonOf()}
 					onPress={ask}

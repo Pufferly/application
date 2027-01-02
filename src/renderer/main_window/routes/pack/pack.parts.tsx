@@ -156,7 +156,7 @@ const Actions = ({ progress: { activity, isInstalling, installed, stop }, versio
 						text={t("pack.open")}
 						variant="primary"
 						size="medium"
-						icon={ArrowRightCircleIcon}
+						endIcon={ArrowRightCircleIcon}
 						onPress={() => void navigate(generatePath(ROUTES.instance, { id: installed.id }))}
 					/>
 				)}
@@ -238,6 +238,7 @@ const Version = ({ version, isLatest, isInstalling, onInstall }: VersionProps) =
 			<ButtonWidget
 				text={t("pack.install")}
 				variant="secondary"
+				icon={DownloadIcon}
 				disabledReason={isInstalling ? t("pack.busy") : undefined}
 				onPress={onInstall}
 			/>
@@ -415,6 +416,7 @@ const Failed = ({ onRetry }: { onRetry: () => void }) => {
 				<ButtonWidget
 					text={t("pack.unavailable.catalog")}
 					variant="secondary"
+					icon={BoxIcon}
 					onPress={() => void navigate(ROUTES.catalog)}
 				/>
 			</div>

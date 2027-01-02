@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router";
-import { TickCircleIcon } from "@/assets/icons/iconly/bold";
+import { TickCircleIcon } from "@/assets/icons/iconly/bulk";
 import { useUnreadNews } from "@/renderer/main_window/context/unread-news.context";
 import { useNewsArticle } from "@/renderer/main_window/hooks/news-article.use";
 import { useNewsFeed } from "@/renderer/main_window/hooks/news-feed.use";

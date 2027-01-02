@@ -2,7 +2,7 @@ import { AnimatePresence } from "framer-motion";
 import { FormEvent, useId } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
-import { ArrowRightCircleIcon, DeleteIcon } from "@/assets/icons/iconly/bulk";
+import { DeleteIcon, TickCircleIcon } from "@/assets/icons/iconly/bulk";
 import { ROUTES } from "@/renderer/main_window/constants/routes.constant";
 import { useInstances } from "@/renderer/main_window/context/instances.context";
 import { useGameLaunch } from "@/renderer/main_window/hooks/game-launch.use";
@@ -98,7 +98,7 @@ const Form = ({ instance, cover, onReset }: FormProps) => {
 					text={t("instance-form.save")}
 					variant="primary"
 					type="submit"
-					icon={ArrowRightCircleIcon}
+					icon={TickCircleIcon}
 					disabledReason={form.disabledReason}
 					isLoading={form.isSaving}
 				/>
@@ -162,6 +162,7 @@ const Delete = ({ instance }: InstanceProps) => {
 			<ButtonWidget
 				text={t("instance-configure.delete.heading")}
 				variant="danger"
+				icon={DeleteIcon}
 				disabledReason={isIdle ? undefined : t("instance-configure.delete.running")}
 				onPress={deleting.ask}
 			/>

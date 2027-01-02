@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { microsoftApi } from "@/api/microsoft.api";
+import { ArrowUpRightIcon } from "@/assets/icons/custom";
 import styles from "@/renderer/main_window/routes/auth/microsoft/microsoft.module.scss";
 import { useCopyText } from "@/shared/hooks/copy-text.use";
 import { ButtonWidget, LoaderSpinnerWidget } from "@/shared/widget";
@@ -43,6 +44,7 @@ const Code = ({ userCode }: { userCode: string }) => {
 					text={t("microsoft.open")}
 					variant="primary"
 					size="medium"
+					endIcon={ArrowUpRightIcon}
 					isWide
 					onPress={openPage}
 				/>

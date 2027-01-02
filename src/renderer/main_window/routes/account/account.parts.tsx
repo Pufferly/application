@@ -152,6 +152,7 @@ const Delete = ({ profile }: { profile: Profile }) => {
 			<ButtonWidget
 				text={t("account.delete.heading")}
 				variant="danger"
+				icon={DeleteIcon}
 				disabledReason={isInTeam(profile) ? t("account.delete.team") : offlineReason}
 				onPress={deleting.ask}
 			/>

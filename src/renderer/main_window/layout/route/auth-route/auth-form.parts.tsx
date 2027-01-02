@@ -94,7 +94,7 @@ const Submit = ({ text, isOffline, isLoading, disabledReason }: SubmitProps) => 
 		text={text}
 		variant="primary"
 		size="medium"
-		icon={ArrowRightCircleIcon}
+		endIcon={ArrowRightCircleIcon}
 		isDisabled={isOffline}
 		isLoading={isLoading}
 		disabledReason={isOffline ? undefined : disabledReason ?? undefined}

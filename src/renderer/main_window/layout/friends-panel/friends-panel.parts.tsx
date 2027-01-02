@@ -4,7 +4,7 @@ import { KeyboardEvent, PropsWithChildren, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { CheckIcon, CloseIcon } from "@/assets/icons/custom";
 import { AddUserIcon, UnlockIcon, UsersIcon } from "@/assets/icons/iconly/bold";
-import { LockIcon } from "@/assets/icons/iconly/bulk";
+import { DeleteIcon, LockIcon } from "@/assets/icons/iconly/bulk";
 import { NICKNAME_LENGTH } from "@/renderer/main_window/constants/friends.constant";
 import { useFriendsPanel } from "@/renderer/main_window/hooks/friends-panel.use";
 import { FriendLists, FriendsState, Player } from "@/renderer/main_window/interfaces/friends.interface";
@@ -348,7 +348,7 @@ const Overlays = ({ panel: { menu, confirm, closeMenu, closeConfirm, setConfirm,
 								<ButtonWidget
 									variant="danger"
 									text={t(`friends.menu.${confirm.change}`)}
-									icon={confirm.change === "block" ? LockIcon : undefined}
+									icon={confirm.change === "block" ? LockIcon : DeleteIcon}
 									onPress={agree}
 								/>
 							</>

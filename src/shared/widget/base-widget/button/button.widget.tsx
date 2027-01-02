@@ -12,6 +12,7 @@ interface ButtonWidgetProps {
 	form?: string;
 	size?: "small" | "medium";
 	icon?: ComponentType<{ size?: number }>;
+	endIcon?: ComponentType<{ size?: number }>;
 	isWide?: boolean;
 	isDisabled?: boolean;
 	disabledReason?: string;
@@ -20,9 +21,11 @@ interface ButtonWidgetProps {
 }
 
 export const ButtonWidget = ({
-	text, variant, type = "button", form, size = "small", icon: Icon, isWide = false, isDisabled = false, disabledReason, isLoading = false, onPress
+	text, variant, type = "button", form, size = "small", icon: Icon, endIcon: EndIcon, isWide = false, isDisabled = false,
+	disabledReason, isLoading = false, onPress
 }: ButtonWidgetProps) => {
 	const isOff = isDisabled || disabledReason !== undefined;
+	const iconSize = size === "small" ? 18 : 20;
 	const button = (
 		<button
 			type={isOff ? "button" : type}
@@ -41,8 +44,9 @@ export const ButtonWidget = ({
 			onClick={isOff || isLoading ? undefined : onPress}
 		>
 			<span className={styles["button-link__content"]}>
-				{Icon && <Icon size={size === "small" ? 18 : 20} />}
+				{Icon && <Icon size={iconSize} />}
 				<WholePixelText>{text}</WholePixelText>
+				{EndIcon && <EndIcon size={iconSize} />}
 			</span>
 			<span className={styles["button-link__loader"]}>
 				<LoaderSpinnerWidget

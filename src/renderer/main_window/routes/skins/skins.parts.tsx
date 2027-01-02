@@ -479,6 +479,7 @@ const AddPopup = ({ file, adding }: { file: SkinFile; adding: ReturnType<typeof 
 					<ButtonWidget
 						text={t("skins.add.agree")}
 						variant="primary"
+						icon={PlusIcon}
 						disabledReason={offlineReason}
 						isLoading={isAdding}
 						onPress={() => void add()}

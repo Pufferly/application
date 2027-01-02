@@ -32,7 +32,7 @@ export const RestoreRoute = () => {
 							text={t("restore.again")}
 							variant="primary"
 							size="medium"
-							icon={ArrowRightCircleIcon}
+							endIcon={ArrowRightCircleIcon}
 							isWide
 							onPress={leave}
 						/>
@@ -42,7 +42,7 @@ export const RestoreRoute = () => {
 								text={t("restore.submit")}
 								variant="primary"
 								size="medium"
-								icon={ArrowRightCircleIcon}
+								endIcon={ArrowRightCircleIcon}
 								isWide
 								isDisabled={isOffline}
 								isLoading={isLoading}

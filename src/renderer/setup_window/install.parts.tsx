@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { setupApi } from "@/api/setup.api";
+import { ArrowRightCircleIcon, DownloadIcon, PlayIcon } from "@/assets/icons/iconly/bulk";
 import styles from "@/renderer/setup_window/app.module.scss";
 import { useInstall } from "@/renderer/setup_window/hooks/install.use";
 import { Places, Setup as SetupInfo } from "@/renderer/setup_window/interfaces/setup.interface";
@@ -37,6 +38,7 @@ const Welcome = ({ setup, install }: PartProps) => {
 				<ButtonWidget
 					text={t("setup.next")}
 					variant="primary"
+					endIcon={ArrowRightCircleIcon}
 					disabledReason={isAccepted ? undefined : t("setup.install.welcome.not-accepted")}
 					onPress={() => install.open("folder")}
 				/>
@@ -80,6 +82,7 @@ const Found = ({ setup: { version, found }, install }: PartProps) => {
 					<ButtonWidget
 						text={t(`setup.install.found.${kind}-action`)}
 						variant="primary"
+						icon={kind === "newer" ? PlayIcon : DownloadIcon}
 						onPress={kind === "newer" ? () => void setupApi.openInstalled() : () => void install.install(true)}
 					/>
 				</>
@@ -112,6 +115,7 @@ const Folder = ({ setup: { size, found }, install }: PartProps) => {
 					<ButtonWidget
 						text={t("setup.install.folder.action")}
 						variant="primary"
+						icon={DownloadIcon}
 						isDisabled={folderState === null}
 						disabledReason={problem ? t(`setup.install.folder.${problem}-reason`, numbers) : undefined}
 						onPress={() => void install.install(false)}
@@ -206,6 +210,7 @@ const Done = () => {
 				<ButtonWidget
 					text={t(isLaunching ? "setup.install.done.launch" : "setup.install.done.finish")}
 					variant="primary"
+					icon={isLaunching ? PlayIcon : undefined}
 					onPress={() => void (isLaunching ? setupApi.openInstalled() : setupApi.close())}
 				/>
 			)}
