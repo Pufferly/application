@@ -1,10 +1,12 @@
 mod arguments;
 mod closing;
 mod memory;
+mod options;
 pub mod player;
 pub mod process;
 
 pub use arguments::{SEPARATOR, fill};
+pub use options::skip_welcome;
 pub use process::{FOREIGN_SETTINGS, hide_console};
 
 use super::folders::{Folders, inside};

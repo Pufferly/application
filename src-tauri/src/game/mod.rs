@@ -20,7 +20,7 @@ use failure::Failure;
 use folders::Folders;
 use install::install;
 use launch::player::Player;
-use launch::{arguments_of, process};
+use launch::{arguments_of, process, skip_welcome};
 use playtime::Playtime;
 use std::collections::HashMap;
 use std::fs;
@@ -65,6 +65,7 @@ async fn play(app: &AppHandle, folders: &Folders, instance: &Instance, profile: 
     activities::change(app, id, Activity::Launching);
     let settings = SETTINGS.read(app).unwrap_or_default().checked(most_ram_mb());
     let arguments = arguments_of(folders, instance, &installed, &player, &settings);
+    let _ = skip_welcome(&game_dir);
     let playtime = Playtime::of(app, &profile.id, id);
     let on_open = || {
         if settings.after_launch != AfterLaunch::Nothing {
