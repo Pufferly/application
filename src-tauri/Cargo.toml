@@ -1,6 +1,6 @@
 [package]
 name = "pufferly"
-version = "1.0.0-alpha.1"
+version = "1.0.0-alpha.2"
 description = "Minecraft launcher"
 authors = ["Pufferly"]
 license-file = "../LICENSE"
