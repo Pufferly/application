@@ -1,6 +1,6 @@
 use super::tray;
 #[cfg(windows)]
-use super::window::icon;
+use super::window::{icon, shortcut};
 use crate::application::storage::launcher::holidays::{self, HOLIDAY_ICON, SavedIcon};
 use std::path::PathBuf;
 use std::sync::{Mutex, PoisonError};
@@ -39,6 +39,8 @@ fn current(app: &AppHandle) -> Option<PathBuf> {
 }
 
 fn choose(app: &AppHandle, path: Option<PathBuf>) {
+    #[cfg(windows)]
+    shortcut::show_icon(app, path.as_deref());
     *app.state::<HolidayIcon>().0.lock().unwrap_or_else(PoisonError::into_inner) = path;
 }
 

@@ -6,6 +6,7 @@ use windows_registry::CURRENT_USER;
 const UNINSTALL_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Uninstall";
 const AUTOSTART_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
 const START_MENU: &str = r"Microsoft\Windows\Start Menu\Programs";
+const TASKBAR: &str = r"Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar";
 
 pub const UNINSTALLER: &str = "uninstall.exe";
 
@@ -33,11 +34,21 @@ pub fn installed(config: &Config) -> Option<Installed> {
     launcher_in(config, &folder).is_file().then_some(Installed { folder, version })
 }
 
+fn shortcut_file(app: &AppHandle) -> String {
+    format!("{}.lnk", name(app.config()))
+}
+
+fn shortcut_in(app: &AppHandle, folder: &str) -> Option<PathBuf> {
+    app.path().data_dir().ok().map(|dir| dir.join(folder).join(shortcut_file(app)))
+}
+
 pub fn shortcuts(app: &AppHandle) -> [Option<PathBuf>; 2] {
-    let file = format!("{}.lnk", name(app.config()));
-    let desktop = app.path().desktop_dir().ok().map(|dir| dir.join(&file));
-    let start_menu = app.path().data_dir().ok().map(|dir| dir.join(START_MENU).join(&file));
-    [desktop, start_menu]
+    let desktop = app.path().desktop_dir().ok().map(|dir| dir.join(shortcut_file(app)));
+    [desktop, shortcut_in(app, START_MENU)]
+}
+
+pub fn taskbar_shortcuts(app: &AppHandle) -> [Option<PathBuf>; 2] {
+    [shortcut_in(app, START_MENU), shortcut_in(app, TASKBAR)]
 }
 
 pub fn start_with_system(config: &Config, folder: &Path) -> windows_registry::Result<()> {

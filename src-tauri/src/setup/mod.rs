@@ -1,7 +1,7 @@
 mod folder;
 mod install;
 mod package;
-mod product;
+pub mod product;
 mod uninstall;
 mod work;
 
